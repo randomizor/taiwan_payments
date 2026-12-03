@@ -1,0 +1,15 @@
+/.bundle/
+/coverage/
+/doc/
+/.yardoc/
+/pkg/
+/tmp/
+/spec/examples.txt
+/Gemfile.lock
+/gemfiles/*.lock
+.env
+.env.*
+!.env.example
+.DS_Store
+/vendor/bundle/
+.ruby-version

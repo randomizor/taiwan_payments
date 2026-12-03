@@ -1,0 +1,52 @@
+# frozen_string_literal: true
+
+require "json"
+require "openssl"
+require "digest"
+
+require_relative "taiwan_payments/version"
+require_relative "taiwan_payments/errors"
+require_relative "taiwan_payments/validation"
+require_relative "taiwan_payments/php_compat"
+require_relative "taiwan_payments/money"
+require_relative "taiwan_payments/taipei_time"
+require_relative "taiwan_payments/credentials"
+require_relative "taiwan_payments/environment"
+require_relative "taiwan_payments/redactor"
+require_relative "taiwan_payments/instrumentation"
+require_relative "taiwan_payments/http_client"
+require_relative "taiwan_payments/hosted_form"
+
+# Payments and e-invoicing for Taiwan: ECPay (綠界) today, NewebPay (藍新) and
+# ezPay (簡單付) next. See README.md for a quick start.
+module TaiwanPayments
+  class << self
+    # Language used for Error#message. Vendor messages are Chinese, so English
+    # is the default for the audience that cannot read them.
+    #
+    # @return [Symbol] :en or :zh_tw
+    def locale
+      Thread.current[:taiwan_payments_locale] || @locale || :en
+    end
+
+    def locale=(value)
+      @locale = normalize_locale(value)
+    end
+
+    def with_locale(value)
+      previous = Thread.current[:taiwan_payments_locale]
+      Thread.current[:taiwan_payments_locale] = normalize_locale(value)
+      yield
+    ensure
+      Thread.current[:taiwan_payments_locale] = previous
+    end
+
+    private
+
+    # Accepts whatever an app already has to hand ("zh-TW", :"zh-TW", :zh_tw,
+    # I18n.locale) so callers do not need a mapping table of their own.
+    def normalize_locale(value)
+      value.to_s.downcase.start_with?("zh") ? :zh_tw : :en
+    end
+  end
+end
