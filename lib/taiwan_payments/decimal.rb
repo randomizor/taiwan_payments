@@ -18,7 +18,8 @@ module TaiwanPayments
         end
       return rational if rational
 
-      Validation.fail!(field, "#{field} must be a number (got #{value.inspect})", "#{field} 必須是數字（收到 #{value.inspect}）")
+      Validation.fail!(field, "#{field} must be a number (got #{value.inspect})", "#{field} 必須是數字（收到 #{value.inspect}）",
+        "#{field} は数値である必要があります（受け取った値: #{value.inspect}）")
     end
 
     # @return [Integer, Float] a JSON-friendly number; the vendors accept at

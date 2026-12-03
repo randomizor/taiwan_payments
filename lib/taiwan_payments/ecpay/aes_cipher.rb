@@ -28,7 +28,8 @@ module TaiwanPayments
         JSON.parse(PhpCompat.urldecode(plaintext))
       rescue OpenSSL::Cipher::CipherError, JSON::ParserError, ArgumentError => error
         raise DecryptionError.new("could not decrypt ECPay data (#{error.class}); check hash_key and hash_iv",
-          zh: "無法解密綠界資料（#{error.class}），請確認 hash_key 與 hash_iv")
+          zh: "無法解密綠界資料（#{error.class}），請確認 hash_key 與 hash_iv",
+          ja: "ECPay のデータを復号できませんでした（#{error.class}）。hash_key と hash_iv を確認してください")
       end
     end
   end

@@ -61,7 +61,7 @@ module TaiwanPayments
 
         unless CheckMacValue.valid?(fields, hash_key: credentials.hash_key, hash_iv: credentials.hash_iv)
           raise SignatureError.new("ECPay notification failed CheckMacValue verification",
-            zh: "綠界通知的 CheckMacValue 驗證失敗")
+            zh: "綠界通知的 CheckMacValue 驗證失敗", ja: "ECPay からの通知の CheckMacValue 検証に失敗しました")
         end
 
         PaymentNotification.new(fields)
@@ -144,7 +144,8 @@ module TaiwanPayments
         response = @http.post_form(url(path), fields, log: {provider: PROVIDER, operation: operation, params: fields})
         if response.status == 403
           raise RateLimitedError.new("ECPay refused the request (HTTP 403): too many calls; wait about 30 minutes",
-            status: 403, body: response.body, zh: "綠界拒絕請求（HTTP 403）：呼叫過於頻繁，請約 30 分鐘後再試")
+            status: 403, body: response.body, zh: "綠界拒絕請求（HTTP 403）：呼叫過於頻繁，請約 30 分鐘後再試",
+            ja: "ECPay がリクエストを拒否しました（HTTP 403）。呼び出しが多すぎます。30 分ほど待ってから再試行してください")
         end
         response
       end
@@ -169,17 +170,18 @@ module TaiwanPayments
         return if CheckMacValue.valid_body?(body, **keys) || CheckMacValue.valid?(fields, **keys)
 
         raise SignatureError.new("ECPay response failed CheckMacValue verification",
-          zh: "綠界回應的 CheckMacValue 驗證失敗")
+          zh: "綠界回應的 CheckMacValue 驗證失敗", ja: "ECPay のレスポンスの CheckMacValue 検証に失敗しました")
       end
 
       def api_error(code, vendor_message, raw)
         ApiError.new(code: code, provider: PROVIDER, vendor_message: vendor_message,
-          translation: ErrorCodes.translate(:ecpay_payment, code), raw: raw)
+          translation: ErrorCodes.translate(:ecpay_payment, code), translation_ja: ErrorCodes.translate(:ecpay_payment, code, :ja), raw: raw)
       end
 
       def unexpected_response(response)
         HttpError.new("unexpected response from ECPay (HTTP #{response.status})", status: response.status,
-          body: response.body, zh: "綠界回應格式不符預期（HTTP #{response.status}）")
+          body: response.body, zh: "綠界回應格式不符預期（HTTP #{response.status}）",
+          ja: "ECPay から想定外のレスポンスが返されました（HTTP #{response.status}）")
       end
     end
   end

@@ -14,6 +14,23 @@ RSpec.describe TaiwanPayments::Validation do
     expect(error.field).to eq(:order_no)
     expect(error.message_en).to eq("order_no (MerchantTradeNo) is required")
     expect(error.message_zh).to eq("order_no (MerchantTradeNo) 為必填")
+    expect(error.message_ja).to eq("order_no (MerchantTradeNo) は必須です")
+  end
+
+  it "explains each kind of failure in Japanese too" do
+    messages = [
+      -> { described_class.max_length!("abcd", 3, :remark) },
+      -> { described_class.http_url!("ftp://a.test", :return_url, "ReturnURL") },
+      -> { described_class.one_of!(:x, %i[a b], :kind) },
+      -> { described_class.format!("12", /\A\d{8}\z/, :tax_id, nil, "must be 8 digits", "必須為 8 碼數字", "8 桁の数字である必要があります") }
+    ].map { |check| error_from(&check).message_ja }
+
+    expect(messages).to eq([
+      "remark は 3 文字以内で指定してください（現在 4 文字）",
+      "return_url (ReturnURL) はhttp(s) の URL である必要があります（受け取った値: \"ftp://a.test\"）",
+      "kind は :a, :b のいずれかである必要があります（受け取った値: :x）",
+      "tax_id は8 桁の数字である必要があります（受け取った値: \"12\"）"
+    ])
   end
 
   it "returns the value when it passes, so guards can be chained" do

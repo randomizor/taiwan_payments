@@ -19,7 +19,7 @@ module TaiwanPayments
 
     def self.required(value, name)
       string = value.to_s.strip
-      raise ConfigurationError.new("#{name} is required", zh: "#{name} 為必填") if string.empty?
+      raise ConfigurationError.new("#{name} is required", zh: "#{name} 為必填", ja: "#{name} は必須です") if string.empty?
 
       string.freeze
     end

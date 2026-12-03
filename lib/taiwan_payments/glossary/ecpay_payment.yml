@@ -3,221 +3,276 @@
 # docs/glossary/ecpay-payment.md is generated from this file by `rake docs:glossary`.
 title: ECPay payment fields
 title_zh: 綠界全方位金流欄位對照表
+title_ja: ECPay 決済のフィールド一覧
 reference: https://developers.ecpay.com.tw/?p=2862
 fields:
   MerchantID:
     zh: 特店編號
     en: Merchant ID issued by ECPay. Payments and e-invoices each have their own.
+    ja: ECPay が発行する加盟店 ID です。決済用と電子発票用でそれぞれ別の ID があります。
     gem: '`merchant_id:` on the client'
   PlatformID:
     zh: 特約合作平台商代號
     en: Platform merchant ID, only for marketplaces acting for sub-merchants.
+    ja: プラットフォーム加盟店 ID です。配下の加盟店を代理するマーケットプレイス専用です。
     gem: '`platform_id:` on the client'
   CheckMacValue:
     zh: 檢查碼
     en: SHA256 signature over every other field. The gem adds it to requests and verifies it on callbacks.
+    ja: ほかのすべてのフィールドから計算する SHA256 署名（チェックサム）です。gem がリクエストに付加し、コールバックでは検証します。
     gem: '`client.check_mac_value`'
   EncryptType:
     zh: CheckMacValue 加密類型
     en: Signature algorithm. Always 1 (SHA256).
+    ja: 署名アルゴリズムです。常に 1（SHA256）です。
     gem: 'set automatically'
   MerchantTradeNo:
     zh: 特店訂單編號
     en: Your unique order number, 1 to 20 letters and digits. ECPay rejects a reused one.
+    ja: 加盟店側で一意に決める注文番号で、1〜20 文字の英数字です。使用済みの番号は ECPay に拒否されます。
     gem: '`order_no`'
   MerchantTradeDate:
     zh: 特店交易時間
     en: When the order was created, in Taiwan time (yyyy/MM/dd HH:mm:ss).
+    ja: 注文の作成日時です。台湾時間で指定します（yyyy/MM/dd HH:mm:ss）。
     gem: '`trade_date:`'
   PaymentType:
     zh: 交易類型 / 付款方式
     en: Always "aio" in a checkout request. In callbacks it is the detailed method used, such as Credit_CreditCard or ATM_TAISHIN.
+    ja: '決済リクエストでは常に "aio" です。コールバックでは、Credit_CreditCard や ATM_TAISHIN のように、実際に使われた支払い方法の詳細が入ります。'
     gem: '`payment_type`, `payment_method`'
   TotalAmount:
     zh: 交易金額
     en: Amount in whole TWD.
+    ja: 金額です。新台湾ドル（TWD）の整数で指定します。
     gem: '`amount:`'
   TradeDesc:
     zh: 交易描述
     en: Order description. Not shown to the customer on most payment pages.
+    ja: 注文の説明です。ほとんどの決済ページでは購入者に表示されません。
     gem: '`description:`'
   ItemName:
     zh: 商品名稱
     en: Item names shown on the payment page, joined with "#".
+    ja: '決済ページに表示される商品名です。"#" で連結します。'
     gem: '`items:`'
   ReturnURL:
     zh: 付款完成通知回傳網址
     en: Server-to-server webhook that receives the payment result. Answer it with "1|OK".
+    ja: '決済結果を受け取るサーバー間の Webhook です。"1|OK" と応答してください。'
     gem: '`return_url:`'
   ChoosePayment:
     zh: 選擇預設付款方式
     en: Which payment method the page offers. ALL lets the customer choose.
+    ja: 決済ページで提示する支払い方法です。ALL にすると購入者が選択できます。
     gem: '`payment_method:`'
   ChooseSubPayment:
     zh: 付款子項目
     en: Narrows the method further, for example one bank for ATM transfers.
+    ja: 支払い方法をさらに絞り込みます。たとえば ATM 振込で使う銀行を 1 つに限定できます。
     gem: '`sub_method:`'
   IgnorePayment:
     zh: 隱藏付款方式
     en: Methods to hide when ChoosePayment is ALL, joined with "#".
+    ja: 'ChoosePayment が ALL のときに非表示にする支払い方法です。"#" で連結します。'
     gem: '`ignore_methods:`'
   OrderResultURL:
     zh: Client 端回傳付款結果網址
     en: The customer's browser is POSTed here with the result after paying. Must differ from ReturnURL.
+    ja: 支払い後、購入者のブラウザーが決済結果とともにここへ POST されます。ReturnURL とは異なる URL を指定する必要があります。
     gem: '`order_result_url:`'
   ClientBackURL:
     zh: Client 端返回特店的按鈕連結
     en: Target of the "back to shop" button on ECPay's page. Carries no payment result.
+    ja: ECPay のページにある「ショップに戻る」ボタンのリンク先です。決済結果は渡されません。
     gem: '`client_back_url:`'
   PaymentInfoURL:
     zh: Server 端回傳付款相關資訊
     en: Webhook that receives the ATM account or convenience store code the customer must pay to.
+    ja: 購入者が支払いに使う ATM 振込用のバーチャル口座またはコンビニ決済コード（超商代碼）を受け取る Webhook です。
     gem: '`payment_info_url:`'
   ClientRedirectURL:
     zh: Client 端回傳付款相關資訊
     en: The customer's browser is POSTed here with the ATM account or store code, instead of seeing ECPay's page.
+    ja: ECPay のページを表示する代わりに、購入者のブラウザーが ATM 振込用のバーチャル口座またはコンビニ決済コードとともにここへ POST されます。
     gem: '`client_redirect_url:`'
   ItemURL:
     zh: 商品銷售網址
     en: Link to the product page.
+    ja: 商品ページへのリンクです。
     gem: '`item_url:`'
   Remark:
     zh: 備註欄位
     en: Free-form note stored with the order.
+    ja: 注文とともに保存される自由記述のメモです。
     gem: '`remark:`'
   StoreID:
     zh: 特店旗下店舖代號
     en: Your own branch or store code, echoed back in callbacks.
+    ja: 加盟店独自の支店コードまたは店舗コードです。コールバックでそのまま返されます。
     gem: '`store_id:`'
   Language:
     zh: 語系設定
     en: Language of the payment page. ENG, KOR, JPN or CHI; Traditional Chinese when omitted.
+    ja: 決済ページの言語です。ENG、KOR、JPN、CHI のいずれかで、省略時は繁体字中国語になります。
     gem: '`language:`'
   NeedExtraPaidInfo:
     zh: 是否需要額外的付款資訊
     en: Y adds details such as card digits and bank codes to the callback.
+    ja: Y にすると、カード番号の一部や銀行コードなどの詳細がコールバックに追加されます。
     gem: '`extra_paid_info:`'
   CustomField1:
     zh: 自訂名稱欄位 1
     en: Up to 50 characters of your own data, echoed back in callbacks.
+    ja: 加盟店が自由に使える最大 50 文字のデータです。コールバックでそのまま返されます。
     gem: '`custom_fields:`'
   CustomField2:
     zh: 自訂名稱欄位 2
     en: See CustomField1.
+    ja: CustomField1 を参照してください。
     gem: '`custom_fields:`'
   CustomField3:
     zh: 自訂名稱欄位 3
     en: See CustomField1.
+    ja: CustomField1 を参照してください。
     gem: '`custom_fields:`'
   CustomField4:
     zh: 自訂名稱欄位 4
     en: See CustomField1.
+    ja: CustomField1 を参照してください。
     gem: '`custom_fields:`'
   ExpireDate:
     zh: 允許繳費有效天數 / 繳費期限
     en: In a checkout request, days allowed to pay an ATM transfer (1 to 60). In callbacks, the payment deadline.
+    ja: 決済リクエストでは、ATM 振込の支払い猶予日数（1〜60）です。コールバックでは支払い期限です。
     gem: '`atm_expire_days:`, `payment_instructions.expires_at`'
   StoreExpireDate:
     zh: 超商繳費截止時間
     en: Time allowed to pay at a convenience store. Minutes for a store code, days for a barcode.
+    ja: コンビニでの支払い猶予時間です。コンビニ決済コードの場合は分単位、コンビニバーコード（超商條碼）の場合は日単位です。
     gem: '`store_expire:`'
   Desc_1:
     zh: 交易描述 1
     en: Line printed on the convenience store kiosk slip.
+    ja: コンビニの店頭端末で出力される伝票に印字される行です。
     gem: '`store_descriptions:`'
   Desc_2:
     zh: 交易描述 2
     en: See Desc_1.
+    ja: Desc_1 を参照してください。
     gem: '`store_descriptions:`'
   Desc_3:
     zh: 交易描述 3
     en: See Desc_1.
+    ja: Desc_1 を参照してください。
     gem: '`store_descriptions:`'
   Desc_4:
     zh: 交易描述 4
     en: See Desc_1.
+    ja: Desc_1 を参照してください。
     gem: '`store_descriptions:`'
   CreditInstallment:
     zh: 刷卡分期期數
     en: Instalment terms to offer, for example 3,6,12.
+    ja: 提示する分割払いの回数です。たとえば 3,6,12 のように指定します。
     gem: '`installments:`'
   Redeem:
     zh: 信用卡是否使用紅利折抵
     en: Y lets the customer pay partly with card reward points.
+    ja: Y にすると、購入者は代金の一部をカードのポイントで支払えます。
     gem: '`redeem:`'
   UnionPay:
     zh: 銀聯卡交易選項
     en: 0 lets the customer choose, 1 forces UnionPay, 2 hides it.
+    ja: 0 は購入者が選択、1 は UnionPay（銀聯）に固定、2 は UnionPay を非表示にします。
     gem: '`union_pay:`'
   RtnCode:
     zh: 交易狀態
     en: Result code. 1 is paid, 2 means an ATM account was issued, 10100073 means a store code or barcode was issued. Anything else failed.
+    ja: 結果コードです。1 は支払い済み、2 は ATM 振込用のバーチャル口座の発行済み、10100073 はコンビニ決済コードまたはバーコードの発行済みを表します。それ以外は失敗です。
     gem: '`status_code`, `status`, `paid?`'
   RtnMsg:
     zh: 交易訊息
     en: ECPay's message for the result, usually Chinese.
+    ja: 結果に対する ECPay のメッセージです。通常は中国語です。
     gem: '`message`'
   TradeNo:
     zh: 綠界的交易編號
     en: ECPay's own number for the transaction. Keep it; refunds need it.
+    ja: ECPay 側の取引番号です。返金に必要なので保存しておいてください。
     gem: '`trade_no`'
   TradeAmt:
     zh: 交易金額
     en: Amount of the transaction in TWD. Compare it with your order before fulfilling.
+    ja: 新台湾ドル（TWD）建ての取引金額です。商品やサービスを提供する前に、自社の注文の金額と照合してください。
     gem: '`amount`'
   TradeDate:
     zh: 訂單成立時間
     en: When ECPay created the transaction.
+    ja: ECPay が取引を作成した日時です。
     gem: '`ordered_at`'
   PaymentDate:
     zh: 付款時間
     en: When the customer paid. Empty until then.
+    ja: 購入者が支払った日時です。支払われるまでは空です。
     gem: '`paid_at`'
   PaymentTypeChargeFee:
     zh: 交易手續費金額
     en: ECPay's fee for this transaction.
+    ja: この取引に対する ECPay の手数料です。
     gem: '`fee`'
   HandlingCharge:
     zh: 手續費合計
     en: Total handling charge, as reported by a query.
+    ja: 照会で返される手数料の合計です。
     gem: '`raw["HandlingCharge"]`'
   SimulatePaid:
     zh: 是否為模擬付款
     en: 1 when the callback was triggered from the back office "simulate payment" button. No money moved, so do not ship.
+    ja: 管理画面の支払いシミュレーション（模擬付款）ボタンから送信されたコールバックの場合は 1 です。実際の入金はないため、商品を発送しないでください。
     gem: '`simulated?`'
   TradeStatus:
     zh: 交易狀態
     en: In a query, 0 is unpaid and 1 is paid. Anything else is a failure code.
+    ja: 照会では、0 は未払い、1 は支払い済みです。それ以外は失敗コードです。
     gem: '`status_code`, `status`'
   TimeStamp:
     zh: 驗證時間
     en: Unix time of a query. ECPay rejects it after three minutes.
+    ja: 照会の Unix 時間です。3 分を過ぎると ECPay に拒否されます。
     gem: 'set automatically'
   BankCode:
     zh: 繳費銀行代碼
     en: Bank code of the virtual account the customer must transfer to.
+    ja: 購入者の振込先となるバーチャル口座の銀行コードです。
     gem: '`payment_instructions.bank_code`'
   vAccount:
     zh: 繳費虛擬帳號
     en: Virtual account number for the ATM transfer.
+    ja: ATM 振込用のバーチャル口座番号です。
     gem: '`payment_instructions.virtual_account`'
   PaymentNo:
     zh: 繳費代碼
     en: Code the customer enters at a convenience store kiosk.
+    ja: 購入者がコンビニの店頭端末に入力するコードです。
     gem: '`payment_instructions.payment_no`'
   Barcode1:
     zh: 條碼第一段號碼
     en: First of three barcodes the customer shows at a convenience store counter.
+    ja: 購入者がコンビニのレジで提示する 3 つのバーコードのうち 1 つ目です。
     gem: '`payment_instructions.barcodes`'
   Barcode2:
     zh: 條碼第二段號碼
     en: See Barcode1.
+    ja: Barcode1 を参照してください。
     gem: '`payment_instructions.barcodes`'
   Barcode3:
     zh: 條碼第三段號碼
     en: See Barcode1.
+    ja: Barcode1 を参照してください。
     gem: '`payment_instructions.barcodes`'
   Action:
     zh: 執行動作
     en: Card operation. C captures (關帳), R refunds (退刷), E cancels a capture (取消關帳), N releases the authorisation (放棄).
+    ja: カードに対する操作です。C は売上確定（關帳）、R は返金（退刷）、E は売上確定の取消（取消關帳）、N はオーソリの取消（放棄）です。
     gem: '`capture`, `refund`, `cancel_capture`, `void_authorization`'

@@ -195,7 +195,8 @@ module TaiwanPayments
           next if value.bytesize == AesCipher::KEY_BYTES
 
           raise ConfigurationError.new("#{name} must be #{AesCipher::KEY_BYTES} characters for ECPay e-invoices (got #{value.bytesize})",
-            zh: "綠界電子發票的 #{name} 必須為 #{AesCipher::KEY_BYTES} 個字元（目前 #{value.bytesize}）")
+            zh: "綠界電子發票的 #{name} 必須為 #{AesCipher::KEY_BYTES} 個字元（目前 #{value.bytesize}）",
+            ja: "ECPay 電子発票の #{name} は #{AesCipher::KEY_BYTES} 文字である必要があります（現在 #{value.bytesize} 文字）")
         end
       end
 
@@ -239,12 +240,13 @@ module TaiwanPayments
 
       def api_error(code, vendor_message, raw)
         ApiError.new(code: code, provider: PROVIDER, vendor_message: vendor_message,
-          translation: ErrorCodes.translate(:ecpay_invoice, code), raw: raw)
+          translation: ErrorCodes.translate(:ecpay_invoice, code), translation_ja: ErrorCodes.translate(:ecpay_invoice, code, :ja), raw: raw)
       end
 
       def unexpected_response(response)
         HttpError.new("unexpected response from ECPay e-invoice (HTTP #{response.status})", status: response.status,
-          body: response.body, zh: "綠界電子發票回應格式不符預期（HTTP #{response.status}）")
+          body: response.body, zh: "綠界電子發票回應格式不符預期（HTTP #{response.status}）",
+          ja: "ECPay 電子発票から想定外のレスポンスが返されました（HTTP #{response.status}）")
       end
     end
   end

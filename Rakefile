@@ -13,10 +13,10 @@ namespace :docs do
   task :glossary do
     require_relative "lib/taiwan_payments/glossary"
 
-    TaiwanPayments::Glossary::TABLES.each_key do |name|
-      path = File.join(__dir__, "docs", "glossary", TaiwanPayments::Glossary.file_name(name))
+    TaiwanPayments::Glossary::TABLES.keys.product(%i[en ja]).each do |name, locale|
+      path = File.join(__dir__, "docs", "glossary", TaiwanPayments::Glossary.file_name(name, locale))
       FileUtils.mkdir_p(File.dirname(path))
-      File.write(path, TaiwanPayments::Glossary.markdown(name))
+      File.write(path, TaiwanPayments::Glossary.markdown(name, locale))
       puts "wrote #{path}"
     end
   end

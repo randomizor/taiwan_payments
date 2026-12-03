@@ -1,15 +1,17 @@
 # frozen_string_literal: true
 
 module TaiwanPayments
-  # Every error carries both languages so an app can show the vendor's original
-  # Chinese to local support staff and English to engineers who cannot read it.
+  # Every error carries each language so an app can show the vendor's original
+  # Chinese to local support staff, and English or Japanese to engineers who
+  # cannot read it.
   class Error < StandardError
-    attr_reader :message_en, :message_zh
+    attr_reader :message_en, :message_zh, :message_ja
 
-    def initialize(message_en = nil, zh: nil)
+    def initialize(message_en = nil, zh: nil, ja: nil)
       @message_en = (message_en || self.class.name).to_s
       @message_zh = (zh || @message_en).to_s
-      super((TaiwanPayments.locale == :zh_tw) ? @message_zh : @message_en)
+      @message_ja = (ja || @message_en).to_s
+      super({zh_tw: @message_zh, ja: @message_ja}.fetch(TaiwanPayments.locale, @message_en))
     end
   end
 
@@ -20,9 +22,9 @@ module TaiwanPayments
   class ValidationError < Error
     attr_reader :field
 
-    def initialize(message_en = nil, field: nil, zh: nil)
+    def initialize(message_en = nil, field: nil, zh: nil, ja: nil)
       @field = field
-      super(message_en, zh: zh)
+      super(message_en, zh: zh, ja: ja)
     end
   end
 
@@ -37,10 +39,10 @@ module TaiwanPayments
   class HttpError < TransportError
     attr_reader :status, :body
 
-    def initialize(message_en = nil, status:, body: nil, zh: nil)
+    def initialize(message_en = nil, status:, body: nil, zh: nil, ja: nil)
       @status = status
       @body = body
-      super(message_en, zh: zh)
+      super(message_en, zh: zh, ja: ja)
     end
   end
 
@@ -54,14 +56,16 @@ module TaiwanPayments
 
     # @param vendor_message [String] the vendor's own text, usually Chinese
     # @param translation [String, nil] our English rendering when the code is known
-    def initialize(code:, provider:, vendor_message:, translation: nil, raw: nil)
+    # @param translation_ja [String, nil] our Japanese rendering when the code is known
+    def initialize(code:, provider:, vendor_message:, translation: nil, translation_ja: nil, raw: nil)
       @code = code.to_s
       @provider = provider
       @raw = raw
       vendor_message = vendor_message.to_s
       english = translation || (vendor_message.empty? ? "request failed" : vendor_message)
       chinese = vendor_message.empty? ? english : vendor_message
-      super("#{provider} error #{@code}: #{english}", zh: "#{provider} 錯誤 #{@code}：#{chinese}")
+      super("#{provider} error #{@code}: #{english}", zh: "#{provider} 錯誤 #{@code}：#{chinese}",
+                                                      ja: "#{provider} エラー #{@code}：#{translation_ja || english}")
     end
   end
 end

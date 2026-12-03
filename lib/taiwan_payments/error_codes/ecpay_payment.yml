@@ -1,45 +1,59 @@
 # ECPay all-in-one payment (全方位金流) status codes.
-# zh is ECPay's wording; en is our translation.
+# zh is ECPay's wording; en and ja are our translations.
 # Sources: https://developers.ecpay.com.tw/5740/ and responses observed on the stage environment.
 "10100058":
   zh: "Pay fail."
   en: "Payment failed."
+  ja: "決済に失敗しました。"
 "10100248":
   zh: "因應資訊安全及避免有心人利用錯誤訊息進行測試。故錯誤代碼及訊息無法詳盡告知。"
   en: "The card issuer declined the transaction. ECPay withholds the detailed reason for security."
+  ja: "カード発行会社が取引を拒否しました。ECPay はセキュリティ上の理由から詳しい原因を開示しません。"
 "10200047":
   zh: "查無訂單資料"
   en: "No trade exists for this order number."
+  ja: "この注文番号の取引は存在しません。"
 "10200073":
   zh: "CheckMacValue Error"
   en: "CheckMacValue verification failed. Check hash_key and hash_iv, and that they belong to this environment."
+  ja: "CheckMacValue の検証に失敗しました。hash_key と hash_iv が正しいか、この環境のものかを確認してください。"
 "10200084":
   zh: "TimeStamp 已逾時"
   en: "The request TimeStamp is outside ECPay's 3-minute window. Check the server clock."
+  ja: "リクエストの TimeStamp が ECPay の許容時間（3 分）を過ぎています。サーバーの時刻を確認してください。"
 "10200095":
   zh: "交易訂單未成立，消費者未完成付款作業"
   en: "The order was not completed: the customer did not finish paying."
+  ja: "注文は成立していません。購入者が支払いを完了していません。"
 "10200141":
   zh: "商店未開啟收款服務"
   en: "The merchant has not enabled payment collection."
+  ja: "この加盟店では決済サービスが有効になっていません。"
 "10200146":
   zh: "此商店不支援信用卡分期"
   en: "This merchant does not support credit card instalments."
+  ja: "この加盟店はクレジットカードの分割払いに対応していません。"
 "10200163":
   zh: "無卡分期申請失敗"
   en: "The buy-now-pay-later application was not approved."
+  ja: "後払い（BNPL）の申し込みが承認されませんでした。"
 "10300023":
   zh: "本次交易未提供任何付款方式"
   en: "No payment method is available for this transaction."
+  ja: "この取引で利用できる支払い方法がありません。"
 "10300024":
   zh: "資料驗證錯誤，請回到原廠商頁面重新操作"
   en: "Data validation failed. Return to the merchant site and start again."
+  ja: "データの検証に失敗しました。加盟店のサイトに戻ってやり直してください。"
 "10800001":
   zh: "此刷卡行為已觸動綠界風險控管條件(連續刷卡，可疑電話號碼..等)。"
   en: "The card activity triggered ECPay's risk controls (repeated charges, suspicious phone number, etc.)."
+  ja: "このカード利用は ECPay のリスク管理の条件に該当しました（連続決済、不審な電話番号など）。"
 "5100070":
   zh: "建立訂單失敗"
   en: "Order creation failed: the amount is outside the allowed range or no payment method supports it."
+  ja: "注文の作成に失敗しました。金額が許容範囲外か、対応する支払い方法がありません。"
 "5100071":
   zh: "建立訂單失敗"
   en: "Order creation failed: the service is not enabled for embedded checkout."
+  ja: "注文の作成に失敗しました。埋め込み型決済のサービスが有効になっていません。"

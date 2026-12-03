@@ -58,6 +58,18 @@ RSpec.describe TaiwanPayments::CLI do
       TEXT
     end
 
+    it "explains it in Japanese with --ja" do
+      entry = TaiwanPayments::Glossary.search("RelateNumber").first
+
+      expect(run("--ja", "glossary", "RelateNumber")).to eq(0)
+      expect(out.string).to eq(<<~TEXT)
+        RelateNumber  特店自訂編號  [ECPay 電子発票のフィールド一覧]
+          #{entry.ja}
+          この gem では: order_no:
+
+      TEXT
+    end
+
     it "searches by Chinese term" do
       expect(run("glossary", "載具")).to eq(0)
       expect(out.string).to include("Carrier  載具  [Taiwan payment and invoice terms]", "CarrierType  載具類別  [ECPay e-invoice fields]")
@@ -292,10 +304,18 @@ RSpec.describe TaiwanPayments::CLI do
         "Error: ECPay 錯誤 5070357：B2C開立發票 自訂編號重覆，請重新設定\n")
     end
 
+    it "reports ECPay's refusal in Japanese with --ja" do
+      stub_request(:post, url).to_return(body: invoice_fixture("issue_duplicate_order_no"))
+
+      expect(run("--ja", "ecpay", "invoice")).to eq(1)
+      expect(err.string).to eq("Error: ECPay エラー 5070357：この注文番号（RelateNumber）の発票はすでに発行されています。\n")
+    end
+
     it "leaves the process locale as it found it" do
       stub_request(:post, url).to_return(body: invoice_fixture("issue_success"))
 
       run("--zh", "ecpay", "invoice")
+      run("--ja", "ecpay", "invoice")
 
       expect(TaiwanPayments.locale).to eq(:en)
     end

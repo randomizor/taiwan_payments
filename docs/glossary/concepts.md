@@ -31,4 +31,4 @@ Reference / 參考資料: https://www.einvoice.nat.gov.tw/
 | **Refund** | 退刷（退款） | Returning money on a captured card payment. | `refund` |
 | **Instalments** | 分期付款 | Card payment spread over 3 to 30 months, widely used in Taiwan and often interest-free for the customer. | `installments:` |
 | **Reward points** | 紅利折抵 | Paying part of a purchase with credit card reward points. | `redeem:` |
-| **Simulated payment** | 模擬付款 | A button in the vendor's test back office that sends a fake "paid" callback, for testing without paying. | `simulated?` |
+| **Simulated payment** | 模擬付款 | A button in the vendor's back office, in production as well as in testing, that sends a fake "paid" callback without any money moving. | `simulated?` |

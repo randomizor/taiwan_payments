@@ -112,24 +112,34 @@ RSpec.describe TaiwanPayments::Glossary do
   end
 
   describe "the tables" do
-    it "gives every entry a Chinese name, an English meaning and a place in the gem" do
+    it "gives every entry a Chinese name, a meaning in English and Japanese, and a place in the gem" do
       described_class.entries.each do |entry|
-        expect([entry.zh, entry.en, entry.gem]).to all(match(/\S/)), "incomplete entry: #{entry.term}"
+        expect([entry.zh, entry.en, entry.ja, entry.gem]).to all(match(/\S/)), "incomplete entry: #{entry.term}"
         expect(entry.zh).to match(/\p{Han}/), "#{entry.term} has no Chinese name"
+        expect(entry.ja).to match(/[\p{Hiragana}\p{Katakana}]/), "#{entry.term} has no Japanese meaning"
+      end
+    end
+
+    # A translator must not turn a field name or a value into prose.
+    it "keeps the code in a Japanese meaning that its English has" do
+      described_class.entries.each do |entry|
+        entry.en.scan(/\b[A-Z][a-z]+[A-Z]\w*\b|\b\w+_\w+\b|:\w+/).uniq.each do |identifier|
+          expect(entry.ja).to include(identifier), "#{entry.term}: Japanese meaning lost #{identifier}"
+        end
       end
     end
 
     it "keeps every entry on one line, as a Markdown table row must be" do
       described_class.entries.each do |entry|
-        expect([entry.term, entry.zh, entry.en, entry.gem].join).not_to include("\n"), "line break in #{entry.term}"
+        expect([entry.term, entry.zh, entry.en, entry.ja, entry.gem].join).not_to include("\n"), "line break in #{entry.term}"
       end
     end
 
     it "matches the committed docs; run `rake docs:glossary` after editing the YAML" do
-      described_class::TABLES.each_key do |name|
-        path = File.expand_path("../../docs/glossary/#{described_class.file_name(name)}", __dir__)
+      described_class::TABLES.keys.product(%i[en ja]).each do |name, locale|
+        path = File.expand_path("../../docs/glossary/#{described_class.file_name(name, locale)}", __dir__)
 
-        expect(File.read(path)).to eq(described_class.markdown(name)), "#{path} is out of date"
+        expect(File.read(path)).to eq(described_class.markdown(name, locale)), "#{path} is out of date"
       end
     end
   end
@@ -150,6 +160,20 @@ RSpec.describe TaiwanPayments::Glossary do
     it "sets concept terms as words, not code" do
       expect(described_class.markdown(:concepts)).to include("| **Carrier** | 載具 |")
     end
+
+    it "renders a Japanese page with Japanese meanings" do
+      page = described_class.markdown(:ecpay_invoice, :ja)
+      entry = described_class.search("RelateNumber").first
+
+      expect(page).to include("# ECPay 電子発票のフィールド一覧", "| 用語 | 中国語 | 意味 | この gem での書き方 |")
+      expect(page).to include("| `RelateNumber` | 特店自訂編號 | #{entry.ja} | `order_no:` |")
+      expect(page).not_to include(entry.en)
+    end
+
+    it "names the Japanese page after its language" do
+      expect(described_class.file_name(:ecpay_invoice)).to eq("ecpay-invoice.md")
+      expect(described_class.file_name(:ecpay_invoice, :ja)).to eq("ecpay-invoice.ja.md")
+    end
   end
 
   describe ".search" do
@@ -165,6 +189,10 @@ RSpec.describe TaiwanPayments::Glossary do
     it "finds entries by English meaning or gem attribute" do
       expect(described_class.search("lottery").map(&:term)).to include("Uniform invoice", "IIS_Award_Flag")
       expect(described_class.search("donation_code:").map(&:term)).to include("LoveCode", "Donation code")
+    end
+
+    it "finds entries by Japanese meaning" do
+      expect(described_class.search("宝くじ").map(&:term)).to include("Uniform invoice")
     end
 
     it "returns nothing for a blank or unknown query" do

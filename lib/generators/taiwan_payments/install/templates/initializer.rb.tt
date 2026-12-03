@@ -35,4 +35,4 @@ end
 # Error messages are in English by default. To get the vendors' original
 # Chinese wording instead:
 #
-# TaiwanPayments.locale = :zh_tw
+# TaiwanPayments.locale = :zh_tw # or :ja

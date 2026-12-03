@@ -70,7 +70,7 @@ module TaiwanPayments
       # @return [Hash] the `Data` payload for /B2CInvoice/Allowance
       def allowance(invoice_no:, issued_on:, items:, email: nil, phone: nil, buyer_name: nil, extra: {})
         lines = (items.is_a?(Hash) ? [items] : Array(items)).map { |item| Invoice::Item.coerce(item) }
-        Validation.fail!(:items, "items must contain at least one item", "items 至少需要一個品項") if lines.empty?
+        Validation.fail!(:items, "items must contain at least one item", "items 至少需要一個品項", "items には少なくとも 1 つの品目が必要です") if lines.empty?
 
         {
           "InvoiceNo" => invoice_no!(invoice_no),
@@ -111,7 +111,8 @@ module TaiwanPayments
 
       def invoice_no!(value)
         Validation.format!(value, INVOICE_NO, :invoice_no, "InvoiceNo",
-          "must be 2 capital letters followed by 8 digits", "必須為 2 碼大寫英文加 8 碼數字").to_s
+          "must be 2 capital letters followed by 8 digits", "必須為 2 碼大寫英文加 8 碼數字",
+          "大文字の英字 2 文字に続けて数字 8 桁である必要があります").to_s
       end
 
       # ECPay looks an invoice up by number and the day it was issued.
@@ -171,11 +172,13 @@ module TaiwanPayments
       def validate_contact!(buyer)
         if buyer.email.nil? && buyer.phone.nil?
           Validation.fail!(:buyer, "buyer needs an email or a phone number (CustomerEmail / CustomerPhone)",
-            "買受人的電子信箱與手機號碼不可同時為空白（CustomerEmail / CustomerPhone）")
+            "買受人的電子信箱與手機號碼不可同時為空白（CustomerEmail / CustomerPhone）",
+            "buyer にはメールアドレスか電話番号のどちらかが必要です（CustomerEmail / CustomerPhone）")
         end
         return unless buyer.phone
 
-        Validation.format!(buyer.phone, /\A\d+\z/, :"buyer.phone", "CustomerPhone", "must contain digits only", "只能包含數字")
+        Validation.format!(buyer.phone, /\A\d+\z/, :"buyer.phone", "CustomerPhone", "must contain digits only", "只能包含數字",
+          "数字のみである必要があります")
       end
 
       # How the buyer receives the invoice: on paper, in a carrier, or (for a
@@ -184,20 +187,23 @@ module TaiwanPayments
         carrier = invoice.carrier
         if invoice.business? && carrier.nil? && !invoice.print?
           Validation.fail!(:carrier, "an invoice with a tax ID needs a carrier or print: true (CarrierType / Print)",
-            "有統一編號的發票須選擇載具或索取紙本（CarrierType / Print）")
+            "有統一編號的發票須選擇載具或索取紙本（CarrierType / Print）",
+            "統一編号のある発票には、キャリア（carrier）か print: true のどちらかが必要です（CarrierType / Print）")
         end
         return unless invoice.print?
 
         # Only a business invoice saved to a mobile barcode may also be printed.
         if carrier && !(invoice.business? && carrier.type == :mobile_barcode)
           Validation.fail!(:print, "a printed invoice cannot use a #{carrier.type.inspect} carrier (Print / CarrierType); " \
-            "pass print: false or carrier: false", "列印的發票不可使用 #{carrier.type.inspect} 載具（Print / CarrierType），請設定 print: false 或 carrier: false")
+            "pass print: false or carrier: false", "列印的發票不可使用 #{carrier.type.inspect} 載具（Print / CarrierType），請設定 print: false 或 carrier: false",
+            "印刷する発票では #{carrier.type.inspect} キャリアを使用できません（Print / CarrierType）。print: false または carrier: false を指定してください")
         end
         {name: "CustomerName", address: "CustomerAddr"}.each do |attribute, vendor_field|
           next if invoice.buyer.public_send(attribute)
 
           Validation.fail!(:"buyer.#{attribute}", "buyer.#{attribute} (#{vendor_field}) is required for a printed invoice",
-            "列印發票時 buyer.#{attribute}（#{vendor_field}）為必填")
+            "列印發票時 buyer.#{attribute}（#{vendor_field}）為必填",
+            "印刷する発票では buyer.#{attribute}（#{vendor_field}）が必須です")
         end
       end
 
@@ -206,7 +212,8 @@ module TaiwanPayments
 
         if invoice.customs_clearance.nil?
           Validation.fail!(:customs_clearance, "customs_clearance (ClearanceMark) is required for zero-rated sales: :customs or :non_customs",
-            "零稅率銷售必須指定 customs_clearance（ClearanceMark）：:customs 或 :non_customs")
+            "零稅率銷售必須指定 customs_clearance（ClearanceMark）：:customs 或 :non_customs",
+            "ゼロ税率の販売では customs_clearance（ClearanceMark）が必須です。:customs または :non_customs を指定してください")
         end
         Validation.one_of!(invoice.zero_tax_rate_reason, ZERO_TAX_RATE_REASONS, :zero_tax_rate_reason, "ZeroTaxRateReason")
       end

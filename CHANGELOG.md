@@ -14,9 +14,10 @@ First release. ECPay payments and e-invoices.
 - `TaiwanPayments::ECPay::InvoiceClient`: issue, schedule and trigger, void, allowance, void allowance, lookup, print link, and donation code and mobile barcode checks.
 - `TaiwanPayments::Invoice`, a provider-neutral invoice model with exact decimal arithmetic and sensible defaults for carriers.
 - `TaiwanPayments::TaxId.valid?` for company tax IDs (統一編號).
-- Errors that carry an English and a Chinese message, with English explanations for common ECPay codes.
+- Errors that carry an English, a Chinese and a Japanese message, with English and Japanese explanations for common ECPay codes. `TaiwanPayments.locale` chooses which one `message` returns.
 - `TaiwanPayments::Testing`: signed callbacks and encrypted API responses for application specs.
 - Optional Rails integration: `taiwan_payments_form`, the `TaiwanPayments::Webhooks` concern, an install generator and an `ActiveSupport::Notifications` bridge.
 - `TaiwanPayments.configure` for apps with one merchant per product.
 - The `taiwan_payments` command: glossary lookup, tax ID check, CheckMacValue and e-invoice payload debugging, and test checkouts, queries and invoices against ECPay's stage environment.
-- Glossaries that map every ECPay field to its Chinese name and meaning, and a primer on payments and invoices in Taiwan, in English and Traditional Chinese.
+- Glossaries that map every ECPay field to its Chinese name and its meaning in English and Japanese.
+- A README and a primer on payments and invoices in Taiwan, in English, Traditional Chinese and Japanese.

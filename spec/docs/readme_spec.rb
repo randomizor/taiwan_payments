@@ -30,7 +30,9 @@ RSpec.describe "README examples" do
     stub_request(:post, "#{invoice_api}/GetIssue").to_return(body: invoice_fixture("find_success"))
   end
 
-  %w[README.md README.zh-TW.md].each do |name|
+  readmes = %w[README.md README.zh-TW.md README.ja.md]
+
+  readmes.each do |name|
     describe name do
       blocks = code_blocks.call(File.join(root, name))
 
@@ -62,16 +64,16 @@ RSpec.describe "README examples" do
     end
   end
 
-  it "shows the same code in both languages, comments aside" do
-    english, chinese = %w[README.md README.zh-TW.md].map do |name|
+  it "shows the same code in every language, comments aside" do
+    english, *translations = readmes.map do |name|
       code_blocks.call(File.join(root, name)).map { |block| [block[:language], block[:runnable], without_comments.call(block[:code])] }
     end
 
-    expect(chinese).to eq(english)
+    expect(translations).to all(eq(english))
   end
 
   it "links only to files that exist" do
-    %w[README.md README.zh-TW.md].each do |name|
+    readmes.each do |name|
       File.read(File.join(root, name)).scan(/\]\(([^)#\s]+)\)/).flatten.reject { |target| target.start_with?("http") }.each do |target|
         expect(File).to exist(File.join(root, target)), "#{name} links to missing #{target}"
       end

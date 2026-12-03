@@ -14,7 +14,8 @@ module TaiwanPayments
     def normalize(env)
       ALIASES.fetch(env.to_s.downcase.to_sym) do
         raise ConfigurationError.new("unknown env #{env.inspect}; use :sandbox or :production",
-          zh: "未知的環境 #{env.inspect}，請使用 :sandbox 或 :production")
+          zh: "未知的環境 #{env.inspect}，請使用 :sandbox 或 :production",
+          ja: "不明な環境 #{env.inspect} です。:sandbox または :production を指定してください")
       end
     end
   end

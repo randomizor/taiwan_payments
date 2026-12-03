@@ -1,58 +1,76 @@
 # ECPay B2C e-invoice (電子發票) codes.
-# zh is ECPay's wording; en is our translation.
+# zh is ECPay's wording; en and ja are our translations.
 # Sources: https://developers.ecpay.com.tw/7954/ and responses observed on the stage environment.
 # TransCode values (request envelope) are prefixed with "T" to keep them apart from RtnCode values.
 "T104":
   zh: "Timestamp is over 10 minutes than it just produced."
   en: "The request Timestamp is more than 10 minutes old. Check the server clock."
+  ja: "リクエストの Timestamp が 10 分以上前のものです。サーバーの時刻を確認してください。"
 "T110":
   zh: "The parameter [Data] decrypt fail."
   en: "ECPay could not decrypt Data. Check hash_key and hash_iv; the e-invoice product has its own keys, separate from payments."
+  ja: "ECPay が Data を復号できませんでした。hash_key と hash_iv を確認してください。電子発票のキーは決済用のキーとは別に発行されます。"
 "2":
   zh: "查無發票資料，請重新確認"
   en: "No invoice found."
+  ja: "発票が見つかりません。"
 "7":
   zh: "查無資料"
   en: "No data found. Only invoices issued with print enabled can be printed."
+  ja: "データが見つかりません。印刷できるのは、印刷を有効にして発行した発票だけです。"
 "1200024":
   zh: "客戶(買受人)電子信箱及手機號碼不可同時為空白"
   en: "Customer email and mobile number cannot both be blank."
+  ja: "購入者のメールアドレスと携帯電話番号の両方を空にすることはできません。"
 "1500047":
   zh: "字軌設定錯誤"
   en: "Invoice number track (字軌) problem: not added, not enabled, or used up."
+  ja: "発票番号の割当枠（字軌）に問題があります。未登録、未有効化、または使い切りのいずれかです。"
 "2001016":
   zh: "捐贈碼格式錯誤"
   en: "The donation code (捐贈碼) format is invalid."
+  ja: "寄付コード（捐贈碼）の形式が正しくありません。"
 "2001098":
   zh: "零稅率原因格式錯誤"
   en: "The zero tax rate reason (ZeroTaxRateReason) is invalid. Use a code from 71 to 79."
+  ja: "ゼロ税率の理由（ZeroTaxRateReason）が正しくありません。71 から 79 のコードを指定してください。"
 "2019001":
   zh: "手機條碼為8碼，以/開頭的0-9A-Z+-.所組成之字串"
   en: "A mobile barcode is 8 characters: '/' followed by 7 of 0-9, A-Z, '+', '-' or '.'."
+  ja: "モバイルバーコードは 8 文字です。「/」に続けて 0-9、A-Z、「+」「-」「.」のいずれかを 7 文字指定します。"
 "4000001":
   zh: "不存在此交易單號"
   en: "No scheduled invoice has this reference (Tsr)."
+  ja: "この参照番号（Tsr）の予約発票は存在しません。"
 "5000022":
   zh: "驗證發票金額發現錯誤，與商品合計金額不符"
   en: "The invoice total does not match the sum of the item amounts."
+  ja: "発票の合計金額が品目の金額の合計と一致しません。"
 "5000028":
   zh: "客戶資訊已填入統編，須請選擇載具類別或索取紙本發票"
   en: "A tax ID was given, so the invoice needs either a carrier or print enabled."
+  ja: "統一編号が指定されているため、キャリアを指定するか、紙の発票の印刷を有効にする必要があります。"
 "5000032":
   zh: "無效的手機條碼"
   en: "Invalid mobile barcode."
+  ja: "無効なモバイルバーコードです。"
 "5000034":
   zh: "客戶統一編號格式不正確，請確認"
   en: "The customer tax ID (統一編號) is not valid."
+  ja: "購入者の統一編号（統一編號）が正しくありません。"
 "5070350":
   zh: "字軌設定錯誤"
   en: "Invoice number track (字軌) problem: not added, not enabled, or used up."
+  ja: "発票番号の割当枠（字軌）に問題があります。未登録、未有効化、または使い切りのいずれかです。"
 "5070357":
   zh: "B2C開立發票 自訂編號重覆，請重新設定"
   en: "This order number (RelateNumber) already has an invoice."
+  ja: "この注文番号（RelateNumber）の発票はすでに発行されています。"
 "5070453":
   zh: "B2C作廢發票 該發票已被作廢過"
   en: "This invoice has already been voided."
+  ja: "この発票はすでに無効化されています。"
 "9000001":
   zh: "財政部API呼叫失敗"
   en: "The Ministry of Finance verification service could not be reached. Try again later."
+  ja: "財政部の検証サービスに接続できませんでした。しばらくしてからもう一度お試しください。"

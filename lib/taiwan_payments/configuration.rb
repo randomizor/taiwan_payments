@@ -33,7 +33,8 @@ module TaiwanPayments
       settings = settings.to_h.transform_keys(&:to_sym)
       if settings.empty?
         raise ConfigurationError.new("TaiwanPayments.#{name} is not configured; set config.#{name} inside TaiwanPayments.configure",
-          zh: "TaiwanPayments.#{name} 尚未設定，請在 TaiwanPayments.configure 中設定 config.#{name}")
+          zh: "TaiwanPayments.#{name} 尚未設定，請在 TaiwanPayments.configure 中設定 config.#{name}",
+          ja: "TaiwanPayments.#{name} が設定されていません。TaiwanPayments.configure の中で config.#{name} を設定してください")
       end
 
       client_class.new(env: env, **settings)

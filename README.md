@@ -1,6 +1,6 @@
 # taiwan_payments
 
-**English** | [繁體中文](README.zh-TW.md)
+**English** | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
 
 Take payments and issue e-invoices in Taiwan from Ruby. ECPay (綠界) payments and e-invoices work today. NewebPay (藍新) payments and ezPay e-invoices are next.
 
@@ -15,7 +15,7 @@ form.to_html # send this to the customer's browser and they land on ECPay's paym
 
 - **Runs in a minute.** ECPay's public test merchants are built in, so a checkout and an invoice work before you have an account.
 - **Payments and e-invoices together.** Selling in Taiwan needs both: a payment, then a government-regulated invoice (統一發票) for it.
-- **Written for people who do not read Chinese, and those who do.** English API and docs, errors in both languages, and a [glossary](docs/glossary/) that maps every vendor field to its Chinese name and its meaning.
+- **Written for people who do not read Chinese, and those who do.** English API and docs, errors in English, Chinese and Japanese, and a [glossary](docs/glossary/) that maps every vendor field to its Chinese name and its meaning.
 - **No dependencies.** Plain Ruby on the standard library. The Rails integration loads only when Rails is there.
 - **Verified, not guessed.** Signatures and encryption are checked against ECPay's published test vectors. Every API call was run against ECPay's stage environment and its real responses are the spec fixtures. 100% line and branch coverage.
 - **Safe by default.** Callbacks must pass signature verification before you can read them. Keys and customer details are masked in logs. Nothing that moves money is retried automatically.
@@ -28,6 +28,8 @@ form.to_html # send this to the customer's browser and they land on ECPay's paym
 | ezPay 簡單付 | | Planned for 0.3 |
 
 New to payments in Taiwan? Read [Taiwan payments 101](docs/taiwan-payments-101.md) first. It explains carriers, tax IDs, convenience store payments and the receipt lottery in ten minutes.
+
+Not writing Ruby? The [API guide](https://randomizor.github.io/taiwan_payments/) explains the same requests, signatures and callbacks for any language, with curl examples, in English, 繁體中文 and 日本語.
 
 ## Install
 
@@ -193,9 +195,9 @@ record.total   # => 1050
 
 [ECPay e-invoices](docs/ecpay-invoices.md) covers tax types, zero-rated sales, scheduled invoices, printing, and checking donation codes and mobile barcodes.
 
-## Errors in two languages
+## Errors in three languages
 
-Everything the gem raises is a `TaiwanPayments::Error` carrying an English and a Chinese message. ECPay's own messages are Chinese, so common codes come with an English explanation.
+Everything the gem raises is a `TaiwanPayments::Error` carrying an English, a Chinese and a Japanese message. ECPay's own messages are Chinese, so common codes come with an English and a Japanese explanation.
 
 <!-- runnable -->
 ```ruby
@@ -205,6 +207,7 @@ rescue TaiwanPayments::ApiError => error
   error.code       # => "5070357"
   error.message    # => "ECPay error 5070357: This order number (RelateNumber) already has an invoice."
   error.message_zh # => "ECPay 錯誤 5070357：B2C開立發票 自訂編號重覆，請重新設定"
+  error.message_ja # => "ECPay エラー 5070357：この注文番号（RelateNumber）の発票はすでに発行されています。"
 end
 ```
 
@@ -216,7 +219,7 @@ end
 | `TransportError` | The network failed. `HttpError` and `RateLimitedError` are subclasses. |
 | `ConfigurationError` | Missing or malformed credentials. |
 
-Set `TaiwanPayments.locale = :zh_tw` to make `message` return the Chinese text.
+Set `TaiwanPayments.locale = :zh_tw` or `:ja` to make `message` return that language.
 
 ## Testing your app
 
@@ -254,14 +257,15 @@ taiwan_payments ecpay decrypt 'BASE64'   # read an e-invoice payload
 
 ## Documentation
 
-- [Taiwan payments 101](docs/taiwan-payments-101.md) ([繁體中文](docs/taiwan-payments-101.zh-TW.md))
+- [API guide](https://randomizor.github.io/taiwan_payments/): the vendors' APIs explained for any language, in English, 繁體中文 and 日本語
+- [Taiwan payments 101](docs/taiwan-payments-101.md) ([繁體中文](docs/taiwan-payments-101.zh-TW.md), [日本語](docs/taiwan-payments-101.ja.md))
 - [ECPay payments](docs/ecpay-payments.md)
 - [ECPay e-invoices](docs/ecpay-invoices.md)
 - [Webhooks](docs/webhooks.md)
 - [Rails](docs/rails.md)
 - [Testing](docs/testing.md)
 - [Sandbox setup](docs/sandbox-setup.md)
-- Glossaries: [concepts](docs/glossary/concepts.md), [ECPay payment fields](docs/glossary/ecpay-payment.md), [ECPay e-invoice fields](docs/glossary/ecpay-invoice.md)
+- Glossaries: [concepts](docs/glossary/concepts.md), [ECPay payment fields](docs/glossary/ecpay-payment.md), [ECPay e-invoice fields](docs/glossary/ecpay-invoice.md). In Japanese: [用語](docs/glossary/concepts.ja.md), [決済フィールド](docs/glossary/ecpay-payment.ja.md), [電子発票フィールド](docs/glossary/ecpay-invoice.ja.md)
 
 ## Development
 

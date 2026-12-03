@@ -181,4 +181,4 @@ The payload has `:provider`, `:operation`, `:url`, `:status`, `:duration_ms`, `:
 around_action { |_controller, action| TaiwanPayments.with_locale(I18n.locale, &action) }
 ```
 
-`error.message` then follows the request's locale: Chinese for any `zh` locale, English otherwise. `message_en` and `message_zh` are always both available.
+`error.message` then follows the request's locale: Chinese for any `zh` locale, Japanese for `ja`, English otherwise. `message_en`, `message_zh` and `message_ja` are always available.

@@ -55,7 +55,8 @@ module TaiwanPayments
       Response.new(status: response.code.to_i, body: response.body.to_s.dup.force_encoding(Encoding::UTF_8))
     rescue *NETWORK_ERRORS => error
       raise TransportError.new("#{error.class}: #{error.message} (POST #{url})",
-        zh: "連線失敗 #{error.class}: #{error.message}（POST #{url}）")
+        zh: "連線失敗 #{error.class}: #{error.message}（POST #{url}）",
+        ja: "接続に失敗しました #{error.class}: #{error.message}（POST #{url}）")
     end
   end
 end

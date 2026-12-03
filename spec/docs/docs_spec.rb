@@ -8,8 +8,9 @@ RSpec.describe "documentation" do
 
   it "covers the pages the README promises" do
     expect(pages.map { |page| page.delete_prefix("#{root}/") }).to include(
-      "README.md", "README.zh-TW.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md",
-      "docs/taiwan-payments-101.md", "docs/taiwan-payments-101.zh-TW.md", "docs/ecpay-payments.md", "docs/ecpay-invoices.md",
+      "README.md", "README.zh-TW.md", "README.ja.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md",
+      "docs/taiwan-payments-101.md", "docs/taiwan-payments-101.zh-TW.md", "docs/taiwan-payments-101.ja.md",
+      "docs/ecpay-payments.md", "docs/ecpay-invoices.md",
       "docs/webhooks.md", "docs/rails.md", "docs/testing.md", "docs/sandbox-setup.md"
     )
   end
@@ -36,12 +37,12 @@ RSpec.describe "documentation" do
     end
   end
 
-  it "keeps both versions of the primer in step, section for section" do
-    english, chinese = %w[taiwan-payments-101.md taiwan-payments-101.zh-TW.md].map do |file|
+  it "keeps every version of the primer in step, section for section" do
+    english, *translations = %w[taiwan-payments-101.md taiwan-payments-101.zh-TW.md taiwan-payments-101.ja.md].map do |file|
       File.read(File.join(root, "docs", file)).lines.grep(/\A#+ /).map { |heading| heading[/\A#+/] }
     end
 
-    expect(chinese).to eq(english)
+    expect(translations).to all(eq(english))
   end
 
   it "does not print anything that looks like a production secret" do

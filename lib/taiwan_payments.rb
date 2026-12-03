@@ -36,7 +36,7 @@ module TaiwanPayments
     # Language used for Error#message. Vendor messages are Chinese, so English
     # is the default for the audience that cannot read them.
     #
-    # @return [Symbol] :en or :zh_tw
+    # @return [Symbol] :en, :zh_tw or :ja
     def locale
       Thread.current[:taiwan_payments_locale] || @locale || :en
     end
@@ -56,9 +56,12 @@ module TaiwanPayments
     private
 
     # Accepts whatever an app already has to hand ("zh-TW", :"zh-TW", :zh_tw,
-    # I18n.locale) so callers do not need a mapping table of their own.
+    # "ja-JP", I18n.locale) so callers do not need a mapping table of their own.
     def normalize_locale(value)
-      value.to_s.downcase.start_with?("zh") ? :zh_tw : :en
+      text = value.to_s.downcase
+      return :zh_tw if text.start_with?("zh")
+
+      text.start_with?("ja") ? :ja : :en
     end
   end
 end

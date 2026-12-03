@@ -1,6 +1,6 @@
 # 台灣金流入門
 
-[English](taiwan-payments-101.md) | **繁體中文**
+[English](taiwan-payments-101.md) | **繁體中文** | [日本語](taiwan-payments-101.ja.md)
 
 寫給第一次在台灣做線上銷售的開發者，十分鐘看完。內容說明你在 `taiwan_payments` 與廠商文件中會遇到的欄位背後的觀念。想逐一查詢名詞，請見[名詞對照表](glossary/concepts.md)。
 
@@ -111,7 +111,7 @@ ATM 與超商付款會多一個步驟：
 - 不能對獎，
 - 通常會列印或寄給公司，也可以存入手機條碼。
 
-統編的最後一碼是檢查碼。`TaiwanPayments::TaxId.valid?` 可以驗證，讓你在自己的表單就能擋下打錯的號碼。
+統編的八碼本身帶有檢查規則。`TaiwanPayments::TaxId.valid?` 可以驗證，讓你在自己的表單就能擋下打錯的號碼。
 
 ### 更正錯誤：作廢與折讓
 

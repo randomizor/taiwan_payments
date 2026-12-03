@@ -1,6 +1,6 @@
 # taiwan_payments
 
-[English](README.md) | **繁體中文**
+[English](README.md) | **繁體中文** | [日本語](README.ja.md)
 
 用 Ruby 在台灣收款並開立電子發票。目前支援綠界（ECPay）金流與電子發票，接下來會加入藍新（NewebPay）金流與 ezPay 電子發票。
 
@@ -15,7 +15,7 @@ form.to_html # 把這段 HTML 送到消費者的瀏覽器，就會進入綠界�
 
 - **一分鐘就能跑起來。** 內建綠界公開的測試特店，還沒申請帳號就能完成結帳與開立發票。
 - **金流與電子發票一次搞定。** 在台灣做生意兩者缺一不可：先收款，再為這筆交易開立統一發票。
-- **看不懂中文的人能用，看得懂的人也好用。** API 與文件以英文為主，錯誤訊息中英並列，並附上[欄位對照表](docs/glossary/)，每個廠商欄位都有中文名稱與說明。
+- **看不懂中文的人能用，看得懂的人也好用。** API 與文件以英文為主，錯誤訊息提供英文、中文與日文，並附上[欄位對照表](docs/glossary/)，每個廠商欄位都有中文名稱與說明。
 - **沒有任何相依套件。** 只用 Ruby 標準函式庫。Rails 整合只有在 Rails 存在時才會載入。
 - **有驗證，不靠猜。** 簽章與加密都以綠界公布的測試向量驗證。每一支 API 都實際呼叫過綠界測試環境，測試用的就是當時的真實回應。行覆蓋率與分支覆蓋率皆為 100%。
 - **預設就安全。** 通知必須先通過簽章驗證才能讀取。金鑰與消費者個資在紀錄中會被遮蔽。任何牽涉金流的動作都不會自動重試。
@@ -28,6 +28,8 @@ form.to_html # 把這段 HTML 送到消費者的瀏覽器，就會進入綠界�
 | ezPay 簡單付 | | 預計 0.3 版 |
 
 第一次接觸台灣的金流嗎？請先讀[台灣金流入門](docs/taiwan-payments-101.zh-TW.md)，十分鐘了解載具、統編、超商付款與統一發票對獎。
+
+不寫 Ruby？[API 指南](https://randomizor.github.io/taiwan_payments/)以不限程式語言的方式說明同樣的請求、簽章與通知，附 curl 範例，提供 English、繁體中文與日本語三種版本。
 
 ## 安裝
 
@@ -193,9 +195,9 @@ record.total   # => 1050
 
 課稅類別、零稅率、延遲開立、列印，以及捐贈碼與手機條碼的驗證，請見 [ECPay e-invoices](docs/ecpay-invoices.md)。
 
-## 中英並列的錯誤訊息
+## 三種語言的錯誤訊息
 
-這個 gem 拋出的例外都是 `TaiwanPayments::Error`，同時帶有英文與中文訊息。綠界原本的訊息是中文，所以常見的代碼都附上英文說明。
+這個 gem 拋出的例外都是 `TaiwanPayments::Error`，同時帶有英文、中文與日文訊息。綠界原本的訊息是中文，所以常見的代碼都附上英文與日文說明。
 
 <!-- runnable -->
 ```ruby
@@ -205,6 +207,7 @@ rescue TaiwanPayments::ApiError => error
   error.code       # => "5070357"
   error.message    # => "ECPay error 5070357: This order number (RelateNumber) already has an invoice."
   error.message_zh # => "ECPay 錯誤 5070357：B2C開立發票 自訂編號重覆，請重新設定"
+  error.message_ja # => "ECPay エラー 5070357：この注文番号（RelateNumber）の発票はすでに発行されています。"
 end
 ```
 
@@ -216,7 +219,7 @@ end
 | `TransportError` | 網路連線失敗。`HttpError` 與 `RateLimitedError` 是它的子類別。 |
 | `ConfigurationError` | 金鑰缺漏或格式不正確。 |
 
-設定 `TaiwanPayments.locale = :zh_tw` 之後，`message` 會回傳中文訊息。
+設定 `TaiwanPayments.locale = :zh_tw` 之後，`message` 會回傳中文訊息；設定為 `:ja` 則回傳日文訊息。
 
 ## 測試你的應用程式
 
@@ -256,14 +259,15 @@ taiwan_payments ecpay decrypt 'BASE64'   # 解開電子發票的加密內容
 
 以下文件除特別標示外皆為英文。
 
-- [台灣金流入門](docs/taiwan-payments-101.zh-TW.md)（[English](docs/taiwan-payments-101.md)）
+- [API 指南](https://randomizor.github.io/taiwan_payments/)：不限程式語言的廠商 API 說明（English、繁體中文、日本語）
+- [台灣金流入門](docs/taiwan-payments-101.zh-TW.md)（[English](docs/taiwan-payments-101.md)、[日本語](docs/taiwan-payments-101.ja.md)）
 - [ECPay payments](docs/ecpay-payments.md)：綠界金流
 - [ECPay e-invoices](docs/ecpay-invoices.md)：綠界電子發票
 - [Webhooks](docs/webhooks.md)：付款通知
 - [Rails](docs/rails.md)
 - [Testing](docs/testing.md)：測試
 - [Sandbox setup](docs/sandbox-setup.md)：測試環境
-- 對照表（中英並列）：[名詞解釋](docs/glossary/concepts.md)、[綠界金流欄位](docs/glossary/ecpay-payment.md)、[綠界電子發票欄位](docs/glossary/ecpay-invoice.md)
+- 對照表（中英並列）：[名詞解釋](docs/glossary/concepts.md)、[綠界金流欄位](docs/glossary/ecpay-payment.md)、[綠界電子發票欄位](docs/glossary/ecpay-invoice.md)。日文版：[用語](docs/glossary/concepts.ja.md)、[決済フィールド](docs/glossary/ecpay-payment.ja.md)、[電子発票フィールド](docs/glossary/ecpay-invoice.ja.md)
 
 ## 開發
 

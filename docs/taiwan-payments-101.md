@@ -1,6 +1,6 @@
 # Taiwan payments 101
 
-**English** | [繁體中文](taiwan-payments-101.zh-TW.md)
+**English** | [繁體中文](taiwan-payments-101.zh-TW.md) | [日本語](taiwan-payments-101.ja.md)
 
 A ten-minute briefing for developers who are new to selling online in Taiwan. It explains the ideas behind the fields you will meet in `taiwan_payments` and in the vendors' documentation. For a term-by-term lookup, see the [concepts glossary](glossary/concepts.md).
 
@@ -111,7 +111,7 @@ An invoice with a tax ID:
 - takes no part in the lottery,
 - is normally printed or sent to the company, and can also be stored under a mobile barcode.
 
-The last digit of a tax ID is a checksum. `TaiwanPayments::TaxId.valid?` checks it, so you can catch typos in your own form.
+A tax ID carries a checksum over its eight digits. `TaiwanPayments::TaxId.valid?` checks it, so you can catch typos in your own form.
 
 ### Fixing mistakes: void and allowance
 

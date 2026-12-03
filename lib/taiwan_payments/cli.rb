@@ -35,6 +35,7 @@ module TaiwanPayments
 
       Common options
             --zh               Show messages in Chinese where available
+            --ja               Show messages in Japanese where available
             --production       Use the production environment (needs your own keys)
         -h, --help             Show this help
         -v, --version          Show the version
@@ -80,6 +81,7 @@ module TaiwanPayments
 
     def extract_global_options!
       TaiwanPayments.locale = :zh_tw if @argv.delete("--zh")
+      TaiwanPayments.locale = :ja if @argv.delete("--ja")
       @production = !@argv.delete("--production").nil?
     end
 
@@ -126,10 +128,11 @@ module TaiwanPayments
       matches = Glossary.search(query)
       return fail_with("No glossary entry matches #{query.inspect}.") if matches.empty?
 
+      locale = TaiwanPayments.locale
       matches.each do |entry|
-        @out.puts "#{entry.term}  #{entry.zh}  [#{Glossary::TABLES.fetch(entry.table).title}]"
-        @out.puts "  #{entry.en}"
-        @out.puts "  In this gem: #{entry.gem.delete("`")}"
+        @out.puts "#{entry.term}  #{entry.zh}  [#{Glossary::TABLES.fetch(entry.table).heading(locale)}]"
+        @out.puts "  #{entry.meaning(locale)}"
+        @out.puts "  #{(locale == :ja) ? "この gem では" : "In this gem"}: #{entry.gem.delete("`")}"
         @out.puts
       end
       0
@@ -254,7 +257,8 @@ module TaiwanPayments
       # The public test keys are useless against production, and silently
       # falling back to them would look like a signature bug.
       raise ConfigurationError.new("--production needs #{prefix}_MERCHANT_ID, #{prefix}_HASH_KEY and #{prefix}_HASH_IV in the environment",
-        zh: "使用 --production 時必須設定環境變數 #{prefix}_MERCHANT_ID、#{prefix}_HASH_KEY、#{prefix}_HASH_IV")
+        zh: "使用 --production 時必須設定環境變數 #{prefix}_MERCHANT_ID、#{prefix}_HASH_KEY、#{prefix}_HASH_IV",
+        ja: "--production を使うには、環境変数 #{prefix}_MERCHANT_ID、#{prefix}_HASH_KEY、#{prefix}_HASH_IV の設定が必要です")
     end
 
     def open_in_browser(path)

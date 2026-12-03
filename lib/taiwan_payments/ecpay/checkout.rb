@@ -44,7 +44,7 @@ module TaiwanPayments
         extra_paid_info: false, custom_fields: [], atm_expire_days: nil, store_expire: nil,
         store_descriptions: [], installments: nil, redeem: false, union_pay: nil, extra: {}, trade_date: Time.now)
         @order_no = Validation.format!(order_no, /\A[A-Za-z0-9]{1,20}\z/, :order_no, "MerchantTradeNo",
-          "must be 1-20 letters or digits", "必須為 1 至 20 碼英數字")
+          "must be 1-20 letters or digits", "必須為 1 至 20 碼英數字", "1〜20 文字の英数字である必要があります")
         @amount = Money.twd!(amount, :amount, "TotalAmount")
         @description = Validation.present!(description, :description, "TradeDesc")
         @items = Array(items).map(&:to_s)
@@ -113,7 +113,8 @@ module TaiwanPayments
       def limited_list(values, field, vendor_prefix, max_length)
         list = Array(values)
         if list.size > 4
-          Validation.fail!(field, "#{field} accepts at most 4 values (#{vendor_prefix}1-4)", "#{field} 最多 4 個值（#{vendor_prefix}1-4）")
+          Validation.fail!(field, "#{field} accepts at most 4 values (#{vendor_prefix}1-4)", "#{field} 最多 4 個值（#{vendor_prefix}1-4）",
+            "#{field} に指定できる値は 4 つまでです（#{vendor_prefix}1-4）")
         end
         list.each_with_index { |value, index| Validation.max_length!(value, max_length, field, "#{vendor_prefix}#{index + 1}") }
       end
@@ -125,7 +126,8 @@ module TaiwanPayments
         return unless @urls[:order_result_url] == @return_url
 
         Validation.fail!(:order_result_url, "order_result_url (OrderResultURL) must differ from return_url (ReturnURL)",
-          "order_result_url (OrderResultURL) 不可與 return_url (ReturnURL) 相同")
+          "order_result_url (OrderResultURL) 不可與 return_url (ReturnURL) 相同",
+          "order_result_url (OrderResultURL) には return_url (ReturnURL) と異なる URL を指定してください")
       end
 
       def vendor_language(language)

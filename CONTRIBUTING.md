@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping. Bug reports, vendor quirks you have run into, corrections to the Chinese text and new provider integrations are all welcome.
+Thank you for helping. Bug reports, vendor quirks you have run into, corrections to the Chinese and Japanese text and new provider integrations are all welcome.
 
 ## Setup
 
@@ -33,7 +33,7 @@ Specs are the product here. A change is not finished until it has them.
 
 ## The glossary
 
-Vendor fields live in `lib/taiwan_payments/glossary/*.yml`. After editing them, regenerate the docs:
+Vendor fields live in `lib/taiwan_payments/glossary/*.yml`, each with its Chinese name and a meaning in English and Japanese. After editing them, regenerate the docs:
 
 ```sh
 bundle exec rake docs:glossary
@@ -43,8 +43,9 @@ A spec fails if the code sends or receives a field the glossary does not explain
 
 ## Documentation
 
-- The READMEs' Ruby examples are executed by `spec/docs/readme_spec.rb`, including the values after `# =>`. If you change one README, change the other. The spec compares their code.
-- Corrections to Chinese wording from native speakers are especially valuable.
+- The READMEs' Ruby examples are executed by `spec/docs/readme_spec.rb`, including the values after `# =>`. If you change one README, change the other two. The spec compares their code.
+- The README and the primer exist in English, Traditional Chinese (`.zh-TW.md`) and Japanese (`.ja.md`). The other guides are English only.
+- Corrections to Chinese and Japanese wording from native speakers are especially valuable.
 
 ## Style
 
@@ -52,7 +53,7 @@ A spec fails if the code sends or receives a field the glossary does not explain
 - Comments explain why, not what. If the code needs a comment to say what it does, rename things instead.
 - No runtime dependencies. The gem uses only Ruby's standard library.
 - Validate what a caller can plausibly get wrong, with a message naming both our argument and the vendor's field. Do not guard against things that cannot happen.
-- Every error message has an English and a Chinese version.
+- Every error message has an English, a Chinese and a Japanese version. A spec fails if a file has one without the other.
 
 ## Adding a provider
 

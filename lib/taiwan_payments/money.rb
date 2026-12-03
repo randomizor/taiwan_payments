@@ -11,9 +11,13 @@ module TaiwanPayments
       name = Validation.label(field, vendor_field)
       if amount.nil?
         Validation.fail!(field, "#{name} must be a whole number of TWD (got #{value.inspect})",
-          "#{name} 必須是新台幣整數金額（收到 #{value.inspect}）")
+          "#{name} 必須是新台幣整數金額（收到 #{value.inspect}）",
+          "#{name} は新台湾ドル（TWD）の整数である必要があります（受け取った値: #{value.inspect}）")
       end
-      Validation.fail!(field, "#{name} must be greater than 0 (got #{amount})", "#{name} 必須大於 0（收到 #{amount}）") unless amount.positive?
+      unless amount.positive?
+        Validation.fail!(field, "#{name} must be greater than 0 (got #{amount})", "#{name} 必須大於 0（收到 #{amount}）",
+          "#{name} は 0 より大きい必要があります（受け取った値: #{amount}）")
+      end
       amount
     end
 

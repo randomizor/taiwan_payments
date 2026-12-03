@@ -20,6 +20,13 @@ RSpec.describe TaiwanPayments do
       end
     end
 
+    it "accepts the spellings apps already use for Japanese" do
+      ["ja", :ja, "ja-JP", "ja_JP", "JA"].each do |value|
+        described_class.locale = value
+        expect(described_class.locale).to eq(:ja)
+      end
+    end
+
     it "treats anything else as English" do
       described_class.locale = :fr
       expect(described_class.locale).to eq(:en)

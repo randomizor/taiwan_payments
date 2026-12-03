@@ -43,6 +43,12 @@ module TaiwanPayments
       TYPES = %i[member mobile_barcode citizen_certificate].freeze
       # Formats are fixed by the Ministry of Finance.
       FORMATS = {mobile_barcode: %r{\A/[0-9A-Z+\-.]{7}\z}, citizen_certificate: /\A[A-Z]{2}\d{14}\z/}.freeze
+      FORMAT_HINTS = {
+        mobile_barcode: ["must be '/' followed by 7 of 0-9, A-Z, + - .", "必須為 / 開頭加上 7 碼（0-9、A-Z、+、-、.）",
+          "「/」に続けて 7 文字（0-9、A-Z、+、-、.）である必要があります"],
+        citizen_certificate: ["must be 2 capital letters followed by 14 digits", "必須為 2 碼大寫英文加 14 碼數字",
+          "大文字の英字 2 文字に続けて数字 14 桁である必要があります"]
+      }.freeze
 
       def self.member = new(type: :member)
 
@@ -67,8 +73,7 @@ module TaiwanPayments
         type = Validation.one_of!(type.to_s.to_sym, TYPES, :carrier)
         number = number.to_s.strip
         if (format = FORMATS[type])
-          hint = (type == :mobile_barcode) ? ["must be '/' followed by 7 of 0-9, A-Z, + - .", "必須為 / 開頭加上 7 碼（0-9、A-Z、+、-、.）"] : ["must be 2 capital letters followed by 14 digits", "必須為 2 碼大寫英文加 14 碼數字"]
-          Validation.format!(number, format, :carrier, type, *hint)
+          Validation.format!(number, format, :carrier, type, *FORMAT_HINTS.fetch(type))
         end
         super(type: type, number: number.empty? ? nil : number)
       end
@@ -95,7 +100,8 @@ module TaiwanPayments
         unit_price = Decimal.parse(unit_price, :"items.unit_price")
         amount = amount.nil? ? quantity * unit_price : Decimal.parse(amount, :"items.amount")
         unless quantity.positive?
-          Validation.fail!(:"items.quantity", "items.quantity must be greater than 0 (#{name})", "items.quantity 必須大於 0（#{name}）")
+          Validation.fail!(:"items.quantity", "items.quantity must be greater than 0 (#{name})", "items.quantity 必須大於 0（#{name}）",
+            "items.quantity は 0 より大きい必要があります（#{name}）")
         end
         tax_type = Validation.one_of!(tax_type.to_sym, ITEM_TAX_TYPES, :"items.tax_type") if tax_type
 
@@ -165,10 +171,14 @@ module TaiwanPayments
     end
 
     def validate!
-      Validation.fail!(:items, "items must contain at least one item", "items 至少需要一個品項") if items.empty?
-      Validation.fail!(:items, "invoice total must be greater than 0 (got #{total})", "發票總金額必須大於 0（目前 #{total}）") unless total.positive?
+      Validation.fail!(:items, "items must contain at least one item", "items 至少需要一個品項", "items には少なくとも 1 つの品目が必要です") if items.empty?
+      unless total.positive?
+        Validation.fail!(:items, "invoice total must be greater than 0 (got #{total})", "發票總金額必須大於 0（目前 #{total}）",
+          "発票の合計金額は 0 より大きい必要があります（現在 #{total}）")
+      end
       if buyer.tax_id
-        Validation.format!(buyer.tax_id, TaxId::FORMAT, :"buyer.tax_id", "統一編號", "must be 8 digits", "必須為 8 碼數字")
+        Validation.format!(buyer.tax_id, TaxId::FORMAT, :"buyer.tax_id", "統一編號", "must be 8 digits", "必須為 8 碼數字",
+          "8 桁の数字である必要があります")
       end
       validate_donation!
       validate_mixed_tax!
@@ -177,17 +187,20 @@ module TaiwanPayments
     def validate_donation!
       return unless donation?
 
-      Validation.format!(donation_code, DONATION_CODE, :donation_code, "捐贈碼", "must be 3 to 7 digits", "必須為 3 至 7 碼數字")
+      Validation.format!(donation_code, DONATION_CODE, :donation_code, "捐贈碼", "must be 3 to 7 digits", "必須為 3 至 7 碼數字",
+        "3〜7 桁の数字である必要があります")
       if business?
-        Validation.fail!(:donation_code, "an invoice with a tax ID cannot be donated", "有統一編號的發票不可捐贈")
+        Validation.fail!(:donation_code, "an invoice with a tax ID cannot be donated", "有統一編號的發票不可捐贈",
+          "統一編号のある発票は寄付できません")
       end
-      Validation.fail!(:print, "a donated invoice cannot be printed", "捐贈的發票不可列印") if print?
+      Validation.fail!(:print, "a donated invoice cannot be printed", "捐贈的發票不可列印", "寄付する発票は印刷できません") if print?
     end
 
     def validate_mixed_tax!
       return unless tax_type == :mixed && items.any? { |item| item.tax_type.nil? }
 
-      Validation.fail!(:"items.tax_type", "every item on a :mixed invoice needs its own tax_type", "混合稅率發票的每個品項都必須指定 tax_type")
+      Validation.fail!(:"items.tax_type", "every item on a :mixed invoice needs its own tax_type", "混合稅率發票的每個品項都必須指定 tax_type",
+        ":mixed の発票では、すべての品目に tax_type を指定する必要があります")
     end
   end
 
