@@ -10,7 +10,7 @@ RSpec.describe "documentation" do
     expect(pages.map { |page| page.delete_prefix("#{root}/") }).to include(
       "README.md", "README.zh-TW.md", "README.ja.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md",
       "docs/taiwan-payments-101.md", "docs/taiwan-payments-101.zh-TW.md", "docs/taiwan-payments-101.ja.md",
-      "docs/ecpay-payments.md", "docs/ecpay-invoices.md",
+      "docs/ecpay-payments.md", "docs/ecpay-invoices.md", "docs/newebpay-payments.md",
       "docs/webhooks.md", "docs/rails.md", "docs/testing.md", "docs/sandbox-setup.md"
     )
   end

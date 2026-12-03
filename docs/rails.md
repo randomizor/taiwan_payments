@@ -21,6 +21,8 @@ The generator creates:
 
 Pass `--skip-webhooks` to get only the initializer.
 
+Pass `--newebpay` to set up NewebPay payments as well. That adds `app/controllers/webhooks/newebpay_controller.rb`, the route `post "webhooks/newebpay/payment", to: "webhooks/newebpay#payment"`, and a NewebPay entry in the initializer. NewebPay support is experimental: see [NewebPay payments](newebpay-payments.md).
+
 ## Configuration
 
 ```ruby
@@ -61,6 +63,29 @@ TaiwanPayments.ecpay_invoices # => TaiwanPayments::ECPay::InvoiceClient
 Clients are built the first time they are used, so the app still boots where credentials are absent, such as asset precompilation and CI. A missing key raises `TaiwanPayments::ConfigurationError` at that first use.
 
 `configure` is a convenience for apps with one merchant per product. If you have several merchants, build clients yourself with `PaymentClient.new` and skip it. Nothing in the gem reads the global configuration implicitly.
+
+### NewebPay
+
+NewebPay has no public test merchant, so it reads keys in every environment and `:sandbox` is not accepted for it:
+
+```ruby
+TaiwanPayments.configure do |config|
+  config.env = Rails.env.production? ? :production : :sandbox
+  config.newebpay_payments = Rails.application.credentials.dig(:newebpay, :payments)
+end
+
+TaiwanPayments.newebpay_payments # => TaiwanPayments::NewebPay::PaymentClient
+```
+
+```yaml
+newebpay:
+  payments:
+    merchant_id: "MS12345678"
+    hash_key: "................................"
+    hash_iv: "................"
+```
+
+Put the test merchant's keys in the development credentials and the production merchant's in the production ones. [Sandbox setup](sandbox-setup.md#newebpay-register-a-test-merchant) explains how to get a test merchant.
 
 ## Checkout form
 
@@ -126,6 +151,22 @@ skip_before_action :authenticate_user!
 ```
 
 It works in `ActionController::API` controllers too.
+
+For NewebPay the same concern adds `newebpay_payment_notification`, which verifies and decrypts the POST body, and `render_newebpay_ack`. A NewebPay notification that verifies but cannot be decrypted raises `TaiwanPayments::DecryptionError`, which is answered with HTTP 400 as well.
+
+```ruby
+module Webhooks
+  class NewebpayController < ApplicationController
+    include TaiwanPayments::Webhooks
+
+    def payment
+      notification = newebpay_payment_notification
+      # ... update the order ...
+      render_newebpay_ack
+    end
+  end
+end
+```
 
 See [Webhooks](webhooks.md) for what to do inside the action.
 

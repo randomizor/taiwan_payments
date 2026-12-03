@@ -2,6 +2,8 @@
 
 ECPay tells you about a payment by calling URLs you pass at checkout. Getting this part right is what separates a shop that works from one that loses orders.
 
+Most of this page is about ECPay. [NewebPay](#newebpay) works along the same lines, with differences that matter, and has its own section.
+
 ## The four URLs
 
 | Argument | ECPay field | Who calls it | What for |
@@ -108,6 +110,68 @@ order.mark_paid!(trade_no: trade.trade_no) if trade&.paid? && !order.paid?
 
 Run this from a scheduled job for orders older than about ten minutes, and spread the calls out. ECPay rate-limits merchants that query too often.
 
+## NewebPay
+
+> **NewebPay support is experimental.** Built from the official spec and tested offline, but not yet verified against NewebPay's sandbox. If you have test credentials, we'd love your help.
+
+NewebPay has three URLs where ECPay has four:
+
+| Argument | NewebPay field | Who calls it | What for |
+| --- | --- | --- | --- |
+| `notify_url:` | `NotifyURL` | NewebPay's server | The payment result. **This is the one that matters.** |
+| `return_url:` | `ReturnURL` | The customer's browser, by form POST | The payment result again, to show a "thank you" page |
+| `customer_url:` | `CustomerURL` | The customer's browser, by form POST | The ATM account, store code or barcode that was issued |
+
+```ruby
+module Webhooks
+  class NewebpayController < ApplicationController
+    include TaiwanPayments::Webhooks
+
+    def payment
+      notification = newebpay_payment_notification
+      order = Order.find_by!(number: notification.order_no)
+
+      if notification.paid? && !order.paid?
+        raise "amount mismatch" unless notification.amount == order.total
+
+        order.mark_paid!(trade_no: notification.trade_no, paid_at: notification.paid_at)
+      elsif notification.failed? && !order.paid?
+        order.payment_failed!(notification.message)
+      end
+
+      render_newebpay_ack
+    end
+  end
+end
+```
+
+Without Rails, `payments.notification(form_fields)` does the same and any 200 response will do.
+
+The rules above hold, with these differences:
+
+**Verification is two steps.** `newebpay_payment_notification` checks `TradeSha` and then decrypts `TradeInfo`. Either can fail, as `SignatureError` or `DecryptionError`, and the Rails concern answers both with HTTP 400.
+
+**Answer with HTTP 200, whatever the body.** NewebPay looks only at the status. A redirect counts as a failure.
+
+**You get about three retries, seconds apart, and then nothing.** ECPay keeps trying for a long time. NewebPay does not: after the third failure it emails the merchant and stops. A deploy at the wrong moment loses the notification for good, so the [reconciliation job](#when-a-callback-never-arrives) is not optional here:
+
+```ruby
+trade = payments.query(order_no: order.number, amount: order.total)
+order.mark_paid!(trade_no: trade.trade_no) if trade&.paid? && !order.paid?
+```
+
+Only query orders whose customer was sent to the payment page. NewebPay locks a merchant out of queries for four hours after too many lookups of order numbers it has never seen.
+
+**Use `paid?`, not `Status`.** `Status=SUCCESS` also arrives when a payment code was issued and when a buy-now-pay-later payment is still under review. `paid?` checks for the payment time as well.
+
+**There is no simulated-payment flag.** NewebPay's test back office can mark an order paid, and only the wording of `message` shows it. That button exists in the test environment only, so `simulated?` is always false.
+
+**Payment codes come through the browser.** The ATM account or store code is POSTed to `customer_url` by the customer's browser, not to your server by NewebPay. It can be replayed, so never let it move a paid order back to waiting. If you set `customer_url`, NewebPay stops showing the code on its own page and yours must show it.
+
+**`return_url` must differ from `notify_url`.** Both receive the same payload. The gem refuses a checkout where they match. Like ECPay's `order_result_url`, it is a cross-site POST without your session cookie: read the order from the payload and redirect.
+
+[NewebPay payments](newebpay-payments.md#callbacks) has the readers and the details.
+
 ## Testing callbacks
 
-`TaiwanPayments::Testing` builds payloads that are signed exactly as ECPay signs them, so your controller specs need no network. See [Testing](testing.md).
+`TaiwanPayments::Testing` builds payloads that are signed exactly as ECPay signs them, and signed and encrypted as NewebPay does, so your controller specs need no network. See [Testing](testing.md).

@@ -117,6 +117,94 @@ expect(a_request(:post, issue_url).with { |request|
 
 The endpoint names and the fields of each response are listed in the [ECPay e-invoice glossary](glossary/ecpay-invoice.md).
 
+## NewebPay
+
+NewebPay support is experimental, and these builders are the main way to exercise it: NewebPay has no public test merchant, so most suites will never touch its sandbox. Where NewebPay's manual and recorded callbacks disagree, the builders follow the recordings.
+
+```ruby
+client = TaiwanPayments.newebpay_payments
+
+# Paid, as NewebPay posts it to notify_url: an envelope around an encrypted TradeInfo
+params = TaiwanPayments::Testing.newebpay_payment_notification(client, order_no: "ORD1001", amount: 1200)
+
+# Failed
+TaiwanPayments::Testing.newebpay_payment_notification(client, order_no: "ORD1001", amount: 1200, paid: false)
+
+# Another method, and any raw NewebPay field. The payload is encrypted and signed after your changes.
+TaiwanPayments::Testing.newebpay_payment_notification(client, order_no: "ORD1001", amount: 1200,
+  payment_type: "WEBATM", PayBankCode: "008")
+
+# A payment code that was issued: :atm, :cvs or :barcode
+TaiwanPayments::Testing.newebpay_payment_code_notification(client, order_no: "ORD1001", amount: 1200, payment_method: :atm)
+```
+
+```ruby
+RSpec.describe "NewebPay webhook", type: :request do
+  let(:client) { TaiwanPayments.newebpay_payments }
+  let(:order) { create(:order, number: "ORD1001", total: 1200) }
+
+  it "marks the order paid" do
+    post webhooks_newebpay_payment_path,
+      params: TaiwanPayments::Testing.newebpay_payment_notification(client, order_no: order.number, amount: 1200)
+
+    expect(response).to have_http_status(:ok)
+    expect(order.reload).to be_paid
+  end
+
+  it "does not mark an order paid when only a payment code was issued" do
+    post webhooks_newebpay_payment_path,
+      params: TaiwanPayments::Testing.newebpay_payment_code_notification(client, order_no: order.number, amount: 1200)
+
+    expect(order.reload).not_to be_paid
+  end
+
+  it "rejects a forged notification" do
+    forged = TaiwanPayments::Testing.newebpay_payment_notification(client, order_no: order.number, amount: 1200)
+
+    post webhooks_newebpay_payment_path, params: forged.merge("TradeSha" => "0" * 64)
+
+    expect(response).to have_http_status(:bad_request)
+  end
+end
+```
+
+The API calls are stubbed with the body NewebPay would return:
+
+```ruby
+host = "https://ccore.newebpay.com"
+
+# query. status: is :paid, :unpaid, :failed, :cancelled or :refunded
+stub_request(:post, "#{host}/API/QueryTradeInfo")
+  .to_return(body: TaiwanPayments::Testing.newebpay_trade_query_body(client, order_no: "ORD1001", amount: 1200, status: :paid))
+
+# capture, refund, cancel_capture and cancel_refund
+stub_request(:post, "#{host}/API/CreditCard/Close")
+  .to_return(body: TaiwanPayments::Testing.newebpay_credit_action_body(client, order_no: "ORD1001", amount: 500))
+
+# void_authorization, here queued for the bank's next batch
+stub_request(:post, "#{host}/API/CreditCard/Cancel")
+  .to_return(body: TaiwanPayments::Testing.newebpay_credit_action_body(client, order_no: "ORD1001", amount: 1200, status: "TRA20001"))
+
+# refund_wallet
+stub_request(:post, "#{host}/API/EWallet/refund")
+  .to_return(body: TaiwanPayments::Testing.newebpay_wallet_refund_body(client, order_no: "ORD1001", amount: 300))
+
+# A refusal from any of them, raised by the client as ApiError
+stub_request(:post, "#{host}/API/CreditCard/Close")
+  .to_return(body: TaiwanPayments::Testing.newebpay_error_body(code: "TRA10035"))
+```
+
+Requests to the capture and refund APIs are encrypted. To assert on what your code sent, decrypt the request:
+
+```ruby
+expect(a_request(:post, "#{host}/API/CreditCard/Close").with { |request|
+  sent = TaiwanPayments::Testing.newebpay_request(client, request.body)
+  sent["Amt"] == "500" && sent["CloseType"] == "2"
+}).to have_been_made
+```
+
+The fields of each payload are listed in the [NewebPay payment glossary](glossary/newebpay-payment.md).
+
 ## Resetting configuration
 
 If a test changes the global configuration, put it back:
