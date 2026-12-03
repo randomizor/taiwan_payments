@@ -36,7 +36,9 @@ RSpec.describe TaiwanPayments::CLI do
       expect(run("ecpay", "teleport")).to eq(2)
       expect(run("ecpay")).to eq(2)
       expect(run("newebpay", "teleport")).to eq(2)
-      expect(err.string).to include('unknown ecpay command: "teleport"', "unknown ecpay command: nil", 'unknown newebpay command: "teleport"')
+      expect(run("ezpay", "teleport")).to eq(2)
+      expect(err.string).to include('unknown ecpay command: "teleport"', "unknown ecpay command: nil", 'unknown newebpay command: "teleport"',
+        'unknown ezpay command: "teleport"')
       expect(out.string).to be_empty
     end
 
@@ -509,6 +511,167 @@ RSpec.describe TaiwanPayments::CLI do
         expect(run("newebpay", "query", "CLI1001", "--amount", "250")).to eq(1)
         expect(run("--zh", "newebpay", "query", "CLI1001", "--amount", "250")).to eq(1)
         expect(err.string).to include("Error: NewebPay error TRA10071: Too many queries", "NewebPay 錯誤 TRA10071：")
+      end
+    end
+  end
+
+  describe "ezPay" do
+    let(:client) { ezpay_client }
+    let(:env) do
+      {"EZPAY_MERCHANT_ID" => EzPayHelpers::MANUAL_CREDENTIALS[:merchant_id], "EZPAY_HASH_KEY" => EzPayHelpers::MANUAL_CREDENTIALS[:hash_key],
+       "EZPAY_HASH_IV" => EzPayHelpers::MANUAL_CREDENTIALS[:hash_iv]}
+    end
+
+    it "is in the usage text, marked experimental" do
+      run("help")
+
+      expect(out.string).to include("ezPay (experimental", "ezpay decrypt DATA", "ezpay invoice", "ezpay find ORDER_NO --amount N", "EZPAY_HASH_KEY")
+    end
+
+    describe "ezpay decrypt" do
+      let(:post_data) { manual_issue_vector[:post_data] }
+
+      it "decrypts the PostData_ in ezPay's manual" do
+        expect(run("ezpay", "decrypt", post_data)).to eq(0)
+        expect(JSON.parse(out.string)).to eq(manual_issue_vector[:params])
+      end
+
+      it "picks the value out of a whole request, as a form body, as JSON or from standard input" do
+        expect(run("ezpay", "decrypt", "MerchantID_=3622183&PostData_=#{post_data}")).to eq(0)
+        expect(run("ezpay", "decrypt", JSON.generate("MerchantID_" => "3622183", "PostData_" => post_data))).to eq(0)
+        expect(run("ezpay", "decrypt", "-", stdin: "#{post_data}\n")).to eq(0)
+        expect(out.string.scan('"MerchantOrderNo": "201409170000001"').size).to eq(3)
+      end
+
+      it "decrypts the answer to a mobile barcode or donation code check" do
+        env.replace("EZPAY_MERCHANT_ID" => EzPayHelpers::CHECK_CREDENTIALS[:merchant_id], "EZPAY_HASH_KEY" => EzPayHelpers::CHECK_CREDENTIALS[:hash_key],
+          "EZPAY_HASH_IV" => EzPayHelpers::CHECK_CREDENTIALS[:hash_iv])
+        answer = JSON.generate("Status" => "SUCCESS", "Message" => "查詢成功", "Result" => manual_barcode_check_vector[:result],
+          "CheckCode" => manual_barcode_check_vector[:check_code])
+
+        expect(run("ezpay", "decrypt", answer)).to eq(0)
+        expect(JSON.parse(out.string)).to eq("CellphoneBarcode" => "/AAA.CCC", "IsExist" => "N")
+      end
+
+      it "explains that the keys are wrong when the data will not decrypt" do
+        env["EZPAY_HASH_KEY"] = "k" * 32
+
+        expect(run("ezpay", "decrypt", post_data)).to eq(1)
+        expect(err.string).to start_with("Error: could not decrypt ezPay data").and include("check hash_key and hash_iv")
+      end
+
+      # The Result of an issued invoice is JSON inside a string, readable as it is.
+      it "rejects input with nothing to decrypt, and malformed JSON" do
+        expect(run("ezpay", "decrypt", ezpay_manual("issue_response.json"))).to eq(2)
+        expect(run("ezpay", "decrypt", "Status=SUCCESS&MerchantID=3622183")).to eq(2)
+        expect(run("ezpay", "decrypt", "{nope")).to eq(2)
+        expect(err.string.scan("DATA has no PostData_ or encrypted Result to decrypt").size).to eq(2)
+        expect(err.string).to include("DATA looks like JSON but could not be parsed")
+      end
+    end
+
+    describe "ezpay invoice" do
+      let(:url) { "#{EzPayHelpers::HOST}/Api/invoice_issue" }
+      let(:issued_at) { Time.new(2026, 12, 3, 17, 49, 30, "+08:00") }
+
+      it "issues a test invoice and prints its number" do
+        stub_request(:post, url).to_return(body: TaiwanPayments::Testing.ezpay_invoice_issued_body(client, order_no: "CLI1001", amount: 120,
+          issued_at: issued_at))
+
+        expect(run("ezpay", "invoice", "--order-no", "CLI1001", "--amount", "120", "--email", "me@example.com", "--item", "Oolong tea")).to eq(0)
+        expect(out.string).to eq("Issued invoice AB12345678 (random number 1234) for NT$120, order CLI1001, at 2026-12-03 17:49:30 +0800\n")
+        expect(a_request(:post, url).with { |request|
+          sent = TaiwanPayments::Testing.ezpay_invoice_request(client, request.body)
+          sent.values_at("MerchantOrderNo", "TotalAmt", "BuyerEmail", "ItemName", "CarrierType", "CarrierNum") ==
+            ["CLI1001", "120", "me@example.com", "Oolong tea", "2", "me@example.com"]
+        }).to have_been_made
+      end
+
+      it "has defaults for everything" do
+        stub_request(:post, url).to_return { |request|
+          sent = TaiwanPayments::Testing.ezpay_invoice_request(client, request.body)
+          {body: TaiwanPayments::Testing.ezpay_invoice_issued_body(client, order_no: sent["MerchantOrderNo"], amount: sent["TotalAmt"].to_i)}
+        }
+
+        expect(run("ezpay", "invoice")).to eq(0)
+        expect(out.string).to match(/for NT\$100, order TWP\d+,/)
+      end
+
+      it "reports ezPay's refusal in English, in Chinese with --zh and in Japanese with --ja" do
+        stub_request(:post, url).to_return(body: TaiwanPayments::Testing.ezpay_invoice_error_body(code: "LIB10003", message: "商店自訂編號重覆"))
+
+        expect(run("ezpay", "invoice")).to eq(1)
+        expect(run("--zh", "ezpay", "invoice")).to eq(1)
+        expect(run("--ja", "ezpay", "invoice")).to eq(1)
+        expect(err.string).to eq("Error: ezPay error LIB10003: This MerchantOrderNo already has an invoice.\n" \
+          "Error: ezPay 錯誤 LIB10003：商店自訂編號重覆\n" \
+          "Error: ezPay エラー LIB10003：この MerchantOrderNo の発票はすでに存在します。\n")
+      end
+
+      it "targets production on request" do
+        production = "https://inv.ezpay.com.tw/Api/invoice_issue"
+        stub_request(:post, production).to_return(body: TaiwanPayments::Testing.ezpay_invoice_issued_body(client, order_no: "CLI1001", amount: 100))
+
+        expect(run("--production", "ezpay", "invoice", "--order-no", "CLI1001")).to eq(0)
+        expect(a_request(:post, production)).to have_been_made
+      end
+
+      # ECPay commands fall back to its public test merchant. ezPay has none.
+      it "says which keys it needs when there are none, in the test environment too" do
+        env.clear
+
+        expect(run("ezpay", "invoice")).to eq(1)
+        expect(err.string).to eq("Error: this command needs EZPAY_MERCHANT_ID, EZPAY_HASH_KEY and EZPAY_HASH_IV in the environment\n")
+        expect(run("--production", "ezpay", "invoice")).to eq(1)
+        expect(err.string).to include("Error: --production needs EZPAY_MERCHANT_ID")
+        expect(a_request(:any, /ezpay/)).not_to have_been_made
+      end
+
+      it "names a key that is the wrong size" do
+        env["EZPAY_HASH_KEY"] = "short"
+
+        expect(run("ezpay", "invoice")).to eq(1)
+        expect(err.string).to eq("Error: hash_key must be 32 characters for ezPay (got 5)\n")
+      end
+    end
+
+    describe "ezpay find" do
+      let(:url) { "#{EzPayHelpers::HOST}/Api/invoice_search" }
+      let(:found) do
+        {"InvoiceTransNo" => "26120317493000001", "MerchantOrderNo" => "CLI1001", "InvoiceNumber" => "AB12345678", "RandomNum" => "1234",
+         "TotalAmt" => "120", "TaxAmt" => "6", "CreateTime" => "2026-12-03 17:49:30", "InvoiceStatus" => "1", "UploadStatus" => "1"}
+      end
+
+      it "prints an invoice as ezPay has it on record" do
+        stub_request(:post, url).to_return(body: TaiwanPayments::Testing.ezpay_invoice_body(client, found))
+
+        expect(run("ezpay", "find", "CLI1001", "--amount", "120")).to eq(0)
+        expect(out.string).to eq("CLI1001: invoice AB12345678 (random number 1234), NT$120, issued at 2026-12-03 17:49:30 +0800, " \
+          "not voided, uploaded to the Ministry of Finance\n")
+        expect(a_request(:post, url).with { |request|
+          TaiwanPayments::Testing.ezpay_invoice_request(client, request.body).values_at("SearchType", "MerchantOrderNo", "TotalAmt") == %w[1 CLI1001 120]
+        }).to have_been_made
+      end
+
+      it "says when the invoice was voided, and when it has yet to be uploaded" do
+        stub_request(:post, url).to_return(body: TaiwanPayments::Testing.ezpay_invoice_body(client, found.merge("InvoiceStatus" => "2", "UploadStatus" => "0")))
+
+        expect(run("ezpay", "find", "--amount", "120", "CLI1001")).to eq(0)
+        expect(out.string).to end_with("+0800, voided, not yet uploaded to the Ministry of Finance\n")
+      end
+
+      it "fails when ezPay has no such invoice" do
+        stub_request(:post, url).to_return(body: TaiwanPayments::Testing.ezpay_invoice_error_body(code: "INV20006", message: "查無發票資料"))
+
+        expect(run("ezpay", "find", "NOPE", "--amount", "1")).to eq(1)
+        expect(err.string).to eq("ezPay has no invoice for order NOPE with a total of NT$1.\n")
+      end
+
+      it "needs the amount, which ezPay matches along with the order number" do
+        expect(run("ezpay", "find", "CLI1001")).to eq(2)
+        expect(run("ezpay", "find", "--amount", "120")).to eq(2)
+        expect(err.string).to include("ezpay find needs --amount N", "missing ORDER_NO")
+        expect(a_request(:any, /ezpay/)).not_to have_been_made
       end
     end
   end

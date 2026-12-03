@@ -44,6 +44,15 @@ module TaiwanPayments
         newebpay query ORDER_NO --amount N
                                Ask NewebPay for the state of an order
 
+      Debug and try ezPay (experimental; needs your own test merchant)
+        ezpay decrypt DATA     Decrypt a PostData_, or the Result of a mobile barcode
+                               or donation code check. DATA is the hex text, a whole
+                               request as a form body, a response as JSON, or -.
+        ezpay invoice          Issue a test invoice
+                               [--amount N] [--order-no NO] [--item NAME] [--email EMAIL]
+        ezpay find ORDER_NO --amount N
+                               Look an invoice up by its order number and total
+
       Common options
             --zh               Show messages in Chinese where available
             --ja               Show messages in Japanese where available
@@ -52,10 +61,11 @@ module TaiwanPayments
         -v, --version          Show the version
 
       Keys come from the environment. ECPay's default to its public test merchants;
-      NewebPay has none, so its keys are always required:
+      NewebPay and ezPay have none, so their keys are always required:
         ECPay payments   ECPAY_MERCHANT_ID  ECPAY_HASH_KEY  ECPAY_HASH_IV
         ECPay invoices   ECPAY_INVOICE_MERCHANT_ID  ECPAY_INVOICE_HASH_KEY  ECPAY_INVOICE_HASH_IV
         NewebPay         NEWEBPAY_MERCHANT_ID  NEWEBPAY_HASH_KEY  NEWEBPAY_HASH_IV
+        ezPay            EZPAY_MERCHANT_ID  EZPAY_HASH_KEY  EZPAY_HASH_IV
     TEXT
 
     # Published by ECPay for its stage environment.
@@ -63,6 +73,9 @@ module TaiwanPayments
     # From the test script in NewebPay's manual.
     NEWEBPAY_TEST_CARD = "4000-2211-1111-1111, any future expiry, any security code"
     NEWEBPAY_ENCRYPTED_FIELDS = %w[TradeInfo PostData_ EncryptData_ EncryptData].freeze
+    # A request's PostData_, and the Result of the two checks. The Result
+    # of every other answer is plain JSON.
+    EZPAY_ENCRYPTED_FIELDS = %w[PostData_ Result].freeze
     OPENERS = {/darwin/ => %w[open], /linux|bsd/ => %w[xdg-open], /mswin|mingw|cygwin/ => ["cmd", "/c", "start", ""]}.freeze
 
     class UsageError < StandardError; end
@@ -109,6 +122,7 @@ module TaiwanPayments
       when "tax-id" then tax_id
       when "ecpay" then ecpay(@argv.shift)
       when "newebpay" then newebpay(@argv.shift)
+      when "ezpay" then ezpay(@argv.shift)
       else raise UsageError, "unknown command: #{command}"
       end
     end
@@ -119,7 +133,7 @@ module TaiwanPayments
       when "decrypt" then ecpay_decrypt
       when "checkout" then ecpay_checkout
       when "query" then ecpay_query
-      when "invoice" then ecpay_invoice
+      when "invoice" then issue_test_invoice(invoice_client)
       else raise UsageError, "unknown ecpay command: #{command.inspect}"
       end
     end
@@ -131,6 +145,15 @@ module TaiwanPayments
       when "checkout" then newebpay_checkout
       when "query" then newebpay_query
       else raise UsageError, "unknown newebpay command: #{command.inspect}"
+      end
+    end
+
+    def ezpay(command)
+      case command
+      when "decrypt" then ezpay_decrypt
+      when "invoice" then issue_test_invoice(ezpay_client)
+      when "find" then ezpay_find
+      else raise UsageError, "unknown ezpay command: #{command.inspect}"
       end
     end
 
@@ -247,7 +270,8 @@ module TaiwanPayments
         "ECPay trade no #{trade.trade_no}, paid at #{trade.paid_at || "-"}")
     end
 
-    def ecpay_invoice
+    # @param client [ECPay::InvoiceClient, EzPay::InvoiceClient]
+    def issue_test_invoice(client)
       options = {amount: 100, order_no: "TWP#{Time.now.to_i}", email: "test@example.com", item: "Test item"}
       OptionParser.new do |parser|
         parser.on("--amount N", Integer) { |value| options[:amount] = value }
@@ -258,7 +282,7 @@ module TaiwanPayments
 
       invoice = Invoice.new(order_no: options[:order_no], buyer: {email: options[:email]},
         items: [{name: options[:item], unit_price: options[:amount]}])
-      result = invoice_client.issue(invoice)
+      result = client.issue(invoice)
       say("Issued invoice #{result.invoice_no} (random number #{result.random_number}) for NT$#{invoice.total}, " \
         "order #{options[:order_no]}, at #{result.issued_at}")
     end
@@ -332,6 +356,36 @@ module TaiwanPayments
         "NewebPay trade no #{trade.trade_no}, paid at #{trade.paid_at || "-"}")
     end
 
+    def ezpay_decrypt
+      text = text_argument!("DATA")
+      fields =
+        if text.start_with?("{") then json_object(text, "DATA")
+        elsif text.include?("=") then PhpCompat.parse_query(text)
+        else {"PostData_" => text}
+        end
+      data = fields.values_at(*EZPAY_ENCRYPTED_FIELDS).find { |value| HexAes::HEX.match?(value.to_s) }
+      # Every other answer carries its Result as readable JSON.
+      raise UsageError, "DATA has no PostData_ or encrypted Result to decrypt" if data.nil?
+
+      credentials = ezpay_client.credentials
+      plaintext = EzPay::AesCipher.decrypt(data, hash_key: credentials.hash_key, hash_iv: credentials.hash_iv)
+      say(JSON.pretty_generate(PhpCompat.parse_query(plaintext)))
+    end
+
+    def ezpay_find
+      amount = nil
+      OptionParser.new { |parser| parser.on("--amount N", Integer) { |value| amount = value } }.parse!(@argv)
+      order_no = argument!("ORDER_NO")
+      raise UsageError, "ezpay find needs --amount N: ezPay looks an invoice up by its order number and total together" if amount.nil?
+
+      record = ezpay_client.find(order_no: order_no, amount: amount)
+      return fail_with("ezPay has no invoice for order #{order_no} with a total of NT$#{amount}.") if record.nil?
+
+      say("#{record.order_no}: invoice #{record.invoice_no} (random number #{record.random_number}), NT$#{record.total}, " \
+        "issued at #{record.issued_at}, #{record.voided? ? "voided" : "not voided"}, " \
+        "#{record.uploaded? ? "uploaded" : "not yet uploaded"} to the Ministry of Finance")
+    end
+
     def fail_with(message)
       @err.puts message
       1
@@ -349,14 +403,18 @@ module TaiwanPayments
       build_client(NewebPay::PaymentClient, "NEWEBPAY")
     end
 
+    def ezpay_client
+      build_client(EzPay::InvoiceClient, "EZPAY")
+    end
+
     def build_client(client_class, prefix)
       keys = {merchant_id: @env["#{prefix}_MERCHANT_ID"], hash_key: @env["#{prefix}_HASH_KEY"], hash_iv: @env["#{prefix}_HASH_IV"]}
       return client_class.new(**keys, env: @production ? :production : :sandbox) if keys.values.any?
       return client_class.sandbox if !@production && client_class.respond_to?(:sandbox)
 
       # The public test keys are useless against production, and silently
-      # falling back to them would look like a signature bug. NewebPay has
-      # no public test keys at all.
+      # falling back to them would look like a signature bug. NewebPay and
+      # ezPay have no public test keys at all.
       needed = @production ? "--production needs" : "this command needs"
       raise ConfigurationError.new("#{needed} #{prefix}_MERCHANT_ID, #{prefix}_HASH_KEY and #{prefix}_HASH_IV in the environment",
         zh: "必須設定環境變數 #{prefix}_MERCHANT_ID、#{prefix}_HASH_KEY、#{prefix}_HASH_IV",
