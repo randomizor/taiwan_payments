@@ -165,6 +165,66 @@ RSpec.describe TaiwanPayments::Generators::InstallGenerator, :rails do
     end
   end
 
+  describe "with --ezpay" do
+    let(:ezpay_keys) { {merchant_id: "34567890", hash_key: "k" * 32, hash_iv: "i" * 16} }
+
+    def load_initializer(environment, credentials)
+      allow(Rails).to receive(:env).and_return(ActiveSupport::EnvironmentInquirer.new(environment))
+      allow(Rails.application).to receive(:credentials).and_return(credentials)
+      load File.join(@destination, "config/initializers/taiwan_payments.rb")
+    end
+
+    it "leaves ezPay out unless asked" do
+      expect(generate).not_to match(/ezpay/i)
+      expect(generated("config/initializers/taiwan_payments.rb")).not_to match(/ezpay/i)
+    end
+
+    it "reads ezPay's keys from Rails credentials in every environment, since it has no public test merchant" do
+      generate("--ezpay")
+
+      load_initializer("development", {ezpay: {invoices: ezpay_keys}})
+      expect(TaiwanPayments.ezpay_invoices).to be_a(TaiwanPayments::EzPay::InvoiceClient).and have_attributes(env: :sandbox)
+      expect(TaiwanPayments.ezpay_invoices.credentials.merchant_id).to eq("34567890")
+      expect(TaiwanPayments.ecpay_payments.credentials.merchant_id).to eq("3002607")
+
+      load_initializer("production", {ezpay: {invoices: ezpay_keys}})
+      expect(TaiwanPayments.ezpay_invoices).to have_attributes(env: :production)
+    end
+
+    it "boots without ezPay keys, and says what is missing when the client is used" do
+      generate("--ezpay")
+
+      load_initializer("development", {})
+
+      expect(TaiwanPayments.ecpay_invoices).to have_attributes(env: :sandbox)
+      expect { TaiwanPayments.ezpay_invoices }.to raise_error(TaiwanPayments::ConfigurationError, /ezpay_invoices is not configured/)
+    end
+
+    # An invoice vendor never calls back, so there is nothing to route.
+    it "adds no controller or route of its own" do
+      generate("--ezpay")
+
+      expect(Dir.children(File.join(@destination, "app/controllers/webhooks"))).to eq(["ecpay_controller.rb"])
+      expect(generated("config/routes.rb")).not_to include("ezpay")
+    end
+
+    it "says that the support is experimental, and how to get ezPay's keys" do
+      expect(generate("--ezpay")).to include("ezPay support is experimental", "https://cinv.ezpay.com.tw", "字軌")
+      expect(generated("config/initializers/taiwan_payments.rb")).to include("ezPay (簡單付) e-invoice support is experimental",
+        "https://cinv.ezpay.com.tw")
+    end
+
+    it "sets up NewebPay and ezPay together" do
+      generate("--newebpay", "--ezpay")
+
+      load_initializer("development", {ezpay: {invoices: ezpay_keys}, newebpay: {payments: {merchant_id: "MS12345678", hash_key: "k" * 32, hash_iv: "i" * 16}}})
+
+      expect(TaiwanPayments.newebpay_payments).to have_attributes(env: :sandbox)
+      expect(TaiwanPayments.ezpay_invoices).to have_attributes(env: :sandbox)
+      expect(generated("config/initializers/taiwan_payments.rb").scan("config.env = :sandbox").size).to eq(1)
+    end
+  end
+
   it "can leave the controller and route out" do
     generate("--skip-webhooks")
 

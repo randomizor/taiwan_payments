@@ -34,13 +34,25 @@
 #       hash_key: "................................"
 #       hash_iv: "................"
 <% end -%>
+<% if options[:ezpay] -%>
+#
+# ezPay (簡單付) e-invoice support is experimental. ezPay has no public test
+# merchant either: register one at https://cinv.ezpay.com.tw, then add to
+# the credentials of each environment:
+#
+#   ezpay:
+#     invoices:
+#       merchant_id: "3..."
+#       hash_key: "................................"
+#       hash_iv: "................"
+<% end -%>
 TaiwanPayments.configure do |config|
   if Rails.env.production?
     config.env = :production
     config.ecpay_payments = Rails.application.credentials.dig(:ecpay, :payments)
     config.ecpay_invoices = Rails.application.credentials.dig(:ecpay, :invoices)
   else
-<% if options[:newebpay] -%>
+<% if options[:newebpay] || options[:ezpay] -%>
     config.env = :sandbox
 <% end -%>
     config.ecpay_payments = :sandbox
@@ -51,6 +63,12 @@ TaiwanPayments.configure do |config|
   # Test keys work only against NewebPay's test environment and production
   # keys only against production, which config.env above already follows.
   config.newebpay_payments = Rails.application.credentials.dig(:newebpay, :payments)
+<% end -%>
+<% if options[:ezpay] -%>
+
+  # ezPay's test keys work only against its test environment and its
+  # production keys only against production, which config.env above follows.
+  config.ezpay_invoices = Rails.application.credentials.dig(:ezpay, :invoices)
 <% end -%>
 end
 
