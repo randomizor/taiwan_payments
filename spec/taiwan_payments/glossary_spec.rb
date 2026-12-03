@@ -141,6 +141,50 @@ RSpec.describe TaiwanPayments::Glossary do
 
       expect((http.seen + recorded).uniq - terms(:ecpay_invoice)).to eq([])
     end
+
+    it "explains every ezPay e-invoice field" do
+      testing = TaiwanPayments::Testing
+      client = ezpay_client
+      # What ezPay's manual prints for each call, down to the lines inside ItemDetail.
+      printed = Dir[File.join(FixtureHelpers::FIXTURES, "ezpay/manual/*.json")].to_h do |path|
+        envelope = JSON.parse(File.read(path))
+        result = JSON.parse(envelope.fetch("Result"))
+        [File.basename(path, "_response.json"), [envelope, result, JSON.parse(result.fetch("ItemDetail", "[]"))]]
+      end
+      manual = {"invoice_issue" => "issue", "invoice_touch_issue" => "trigger", "invoice_invalid" => "void", "allowance_issue" => "allowance",
+                "allowance_touch_issue" => "allowance", "allowanceInvalid" => "void_allowance", "invoice_search" => "search"}
+      http = recorder.new do |url|
+        case (api = url.split("/").last)
+        when "checkBarCode" then testing.ezpay_check_body(client, "/ABC+123")
+        when "checkLoveCode" then testing.ezpay_check_body(client, "168001")
+        # The manual's samples were signed with keys it does not print.
+        else testing.ezpay_invoice_body(client, printed.fetch(manual.fetch(api))[1].except("MerchantID", "CheckCode"))
+        end
+      end
+      recording = ezpay_client(http: http)
+      invoice = TaiwanPayments::Invoice.new(order_no: "ORD1", buyer: {email: "a@example.com"}, tax_type: :mixed, customs_clearance: :customs,
+        remark: "note", items: [{name: "Tea", unit_price: 105, tax_type: :taxable}, {name: "Export", unit_price: 100, tax_type: :zero_rated},
+          {name: "Rice", unit_price: 100, tax_type: :exempt}])
+
+      recording.issue(invoice)
+      recording.schedule(invoice, days: 3)
+      recording.trigger("14061313541640927", order_no: "ORD1", amount: 305)
+      recording.void(invoice_no: "AB12345678", reason: "x")
+      recording.allowance(invoice_no: "AB12345678", order_no: "ORD1", items: [{name: "Tea", unit_price: 105, tax_type: :taxable}], email: "a@example.com")
+      recording.confirm_allowance(allowance_no: "A1", order_no: "ORD1", amount: 105)
+      recording.void_allowance(allowance_no: "A1", reason: "x")
+      recording.find(order_no: "ORD1", amount: 305)
+      recording.find(invoice_no: "AB12345678", random_number: "1234")
+      recording.donation_code_valid?("168001")
+      recording.mobile_barcode_valid?("/ABC+123")
+
+      checks = ["/ABC+123", "168001"].flat_map do |value|
+        answer = JSON.parse(testing.ezpay_check_body(client, value))
+        answer.keys + TaiwanPayments::PhpCompat.parse_query(TaiwanPayments::EzPay::AesCipher.decrypt(answer.fetch("Result"), **ezpay_keys)).keys
+      end
+
+      expect((http.seen + field_names(printed.values) + checks).uniq - terms(:ezpay_invoice)).to eq([])
+    end
   end
 
   describe "the tables" do
@@ -211,13 +255,20 @@ RSpec.describe TaiwanPayments::Glossary do
   describe ".search" do
     it "finds a vendor field by exact name, in every table that has it" do
       expect(described_class.search("itemname").map { |entry| [entry.table, entry.term] })
-        .to eq([[:ecpay_invoice, "ItemName"], [:ecpay_payment, "ItemName"]])
+        .to eq([[:ecpay_invoice, "ItemName"], [:ecpay_payment, "ItemName"], [:ezpay_invoice, "ItemName"]])
       expect(described_class.search("TradeNo").map(&:table)).to eq(%i[ecpay_payment newebpay_payment])
     end
 
     it "finds NewebPay's fields, which share few names with ECPay's" do
       expect(described_class.search("TradeSha").map { |entry| [entry.table, entry.gem] }).to eq([[:newebpay_payment, "`client.trade_sha`"]])
       expect(described_class.search("商店取號網址").map(&:term)).to eq(["CustomerURL"])
+    end
+
+    it "finds ezPay's fields, and tells its spellings apart" do
+      expect(described_class.search("PostData_").map(&:table)).to eq(%i[ezpay_invoice newebpay_payment])
+      expect(described_class.search("InvoiceTransNo").map { |entry| [entry.table, entry.gem] })
+        .to eq([[:ezpay_invoice, "`ScheduledInvoice#reference`; `trigger`"]])
+      expect(described_class.search("折讓課稅別").map(&:term)).to eq(["TaxTypeForMixed"])
     end
 
     it "finds entries by Chinese name" do
