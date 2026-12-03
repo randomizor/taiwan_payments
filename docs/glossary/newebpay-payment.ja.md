@@ -12,7 +12,7 @@
 | `TradeInfo` | 交易資料 AES 加密 | ほかのすべてのパラメーターを URL エンコードしたクエリ文字列にし、AES-256-CBC で暗号化して小文字の 16 進数で表したものです。コールバックも同じ形で届きます。 | set automatically; `client.encrypt`, `client.decrypt` |
 | `TradeSha` | 交易資料 SHA256 加密 | ハッシュキー、TradeInfo、ハッシュ IV から計算する SHA256 で、大文字の 16 進数です。gem が決済リクエストに付加し、すべてのコールバックで検証します。 | `client.trade_sha` |
 | `Version` | 串接程式版本 | API のバージョンです。決済ページは 2.3 で、ほかの API はそれぞれ別のバージョンを持ちます。 | set automatically |
-| `EncryptType` | 加密模式 | 1 を指定すると AES-CBC の代わりに AES-GCM が使われます。gem はこれを送信せず、AES-GCM のコールバックは拒否します。 | not supported; pass through `extra:` at your own risk |
+| `EncryptType` | 加密模式 | 1 を指定すると AES-CBC の代わりに AES-GCM が使われます。gem はこれを送信せず、これを指定したチェックアウトも、AES-GCM のコールバックも拒否します。 | not supported; 1 is refused in `extra:` |
 | `RespondType` | 回傳格式 | 結果の形式で、JSON または String（1 本のクエリ文字列）です。gem は JSON を指定し、どちらの形式も読み取れます。 | set automatically |
 | `TimeStamp` | 時間戳記 | リクエストの Unix 時間です。120 秒を超えてずれていると NewebPay に拒否されます。 | `timestamp:` |
 | `LangType` | 語系 | 決済ページの言語です。zh-tw、en、jp のいずれかです。 | `language:` |

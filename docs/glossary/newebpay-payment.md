@@ -13,7 +13,7 @@ Reference / 參考資料: https://www.newebpay.com/website/Page/content/download
 | `TradeInfo` | 交易資料 AES 加密 | Every other parameter as a URL-encoded query string, encrypted with AES-256-CBC and written as lowercase hex. Callbacks arrive wrapped the same way. | set automatically; `client.encrypt`, `client.decrypt` |
 | `TradeSha` | 交易資料 SHA256 加密 | SHA256 over the hash key, TradeInfo and the hash IV, in uppercase hex. The gem adds it to a checkout and verifies it on every callback. | `client.trade_sha` |
 | `Version` | 串接程式版本 | API version. 2.3 for the payment page; each of the other APIs has its own. | set automatically |
-| `EncryptType` | 加密模式 | 1 asks for AES-GCM in place of AES-CBC. The gem does not send it and refuses callbacks that use it. | not supported; pass through `extra:` at your own risk |
+| `EncryptType` | 加密模式 | 1 asks for AES-GCM in place of AES-CBC. The gem does not send it, and refuses both a checkout that asks for it and a callback that uses it. | not supported; 1 is refused in `extra:` |
 | `RespondType` | 回傳格式 | Format of the result, JSON or String (one query string). The gem asks for JSON and reads both. | set automatically |
 | `TimeStamp` | 時間戳記 | Unix time of the request. NewebPay rejects one that is more than 120 seconds off. | `timestamp:` |
 | `LangType` | 語系 | Language of the payment page: zh-tw, en or jp. | `language:` |

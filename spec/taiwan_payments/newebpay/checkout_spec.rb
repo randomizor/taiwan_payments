@@ -205,6 +205,28 @@ RSpec.describe TaiwanPayments::NewebPay::Checkout do
       expect(built["Version"]).to eq("2.3")
     end
 
+    # The manual gives no format for AES-GCM, so the gem could not read the
+    # callbacks that such an order leads to.
+    it "refuses EncryptType 1, which asks NewebPay for AES-GCM" do
+      [{"EncryptType" => 1}, {"EncryptType" => "1"}, {EncryptType: 1}].each do |extra|
+        expect { params(extra: extra) }.to raise_error(TaiwanPayments::ValidationError) { |error|
+          expect(error.field).to eq(:extra)
+          expect(error.message).to match(/extra \(EncryptType\) must be 0 or left out: AES-GCM \(EncryptType=1\) is not supported/)
+          expect(error.message_zh).to include("尚未支援 AES-GCM")
+          expect(error.message_ja).to include("AES-GCM（EncryptType=1）には未対応")
+        }
+      end
+    end
+
+    it "refuses an EncryptType that NewebPay does not define, quoting it" do
+      expect { params(extra: {"EncryptType" => "GCM"}) }.to raise_error(TaiwanPayments::ValidationError, /\(got "GCM"\)/)
+    end
+
+    it "accepts EncryptType 0 or no value, which both mean the AES-CBC the gem uses" do
+      expect(params(extra: {"EncryptType" => 0})).to include("EncryptType" => "0")
+      expect(params(extra: {"EncryptType" => nil})).not_to have_key("EncryptType")
+    end
+
     it "overrides what the gem would send, keeping the parameter's place" do
       overridden = params(extra: {"RespondType" => "String", "Version" => "2.0"})
 

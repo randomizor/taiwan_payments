@@ -111,7 +111,7 @@ Store pickup (`CVSCOM`) and the buy-now-pay-later services (`AFTEE`, `OPPAY`) ta
 | `trade_limit:` | `TradeLimit` | Seconds the customer has to finish paying, 60 to 900. |
 | `comment:` | `OrderComment` | A note shown on the payment page, up to 300 characters. |
 | `timestamp:` | `TimeStamp` | Defaults to now. NewebPay rejects one more than 120 seconds off. |
-| `extra:` | any | A Hash of raw NewebPay fields for anything not modelled. A `nil` value is left out. |
+| `extra:` | any | A Hash of raw NewebPay fields for anything not modelled. A `nil` value is left out. `EncryptType` 1 is refused: see [Not covered](#not-covered). |
 
 Invalid input raises `TaiwanPayments::ValidationError` before anything is encrypted. The message names both the argument and the NewebPay field.
 
@@ -267,7 +267,7 @@ These come from NewebPay's own WooCommerce plugin and from callbacks and inciden
 | Version | Requires 2.3 (`MPG02010`), samples send 2.0 | 2.0 still seems to be accepted | Sends 2.3 |
 | HTTP clients | Nothing | NewebPay's network edge answers 403 to the default names of several HTTP libraries | Sends its own name, lets you change it, and explains a 403 |
 | E-wallet refund samples | Prints keys beside the sample | The sample was made with another merchant's keys and does not reproduce | Tested by round trip only |
-| AES-GCM (`EncryptType=1`) | An option, with no format given | No public implementation | Refuses such callbacks with an explanation |
+| AES-GCM (`EncryptType=1`) | An option, with no format given | No public implementation | Refuses it at checkout, and refuses such callbacks, with an explanation |
 
 If NewebPay answers `403` with an HTML page, the request never reached the API. Try another client name:
 
@@ -280,7 +280,7 @@ payments = TaiwanPayments::NewebPay::PaymentClient.new(merchant_id: "MS12345678"
 
 - Periodic payments (定期定額) and stored-card tokens
 - The embedded card form and NewebPay's other non-hosted APIs
-- AES-GCM (`EncryptType=1`)
+- AES-GCM (`EncryptType=1`). The manual gives no format for it, and none of the NewebPay libraries we read implements it. `checkout` raises `ValidationError` when `extra:` asks for it, and `notification` raises `DecryptionError` for a callback that uses it.
 - Shipping labels for store pickup
 - E-invoices. NewebPay's sister company ezPay issues those, and ezPay support is planned.
 

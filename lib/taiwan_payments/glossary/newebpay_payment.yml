@@ -28,9 +28,9 @@ fields:
     gem: 'set automatically'
   EncryptType:
     zh: 加密模式
-    en: 1 asks for AES-GCM in place of AES-CBC. The gem does not send it and refuses callbacks that use it.
-    ja: 1 を指定すると AES-CBC の代わりに AES-GCM が使われます。gem はこれを送信せず、AES-GCM のコールバックは拒否します。
-    gem: 'not supported; pass through `extra:` at your own risk'
+    en: 1 asks for AES-GCM in place of AES-CBC. The gem does not send it, and refuses both a checkout that asks for it and a callback that uses it.
+    ja: 1 を指定すると AES-CBC の代わりに AES-GCM が使われます。gem はこれを送信せず、これを指定したチェックアウトも、AES-GCM のコールバックも拒否します。
+    gem: 'not supported; 1 is refused in `extra:`'
   RespondType:
     zh: 回傳格式
     en: 'Format of the result, JSON or String (one query string). The gem asks for JSON and reads both.'

@@ -12,6 +12,7 @@ module TaiwanPayments
       LANGUAGES = {"en" => "en", "ja" => "jp", "jp" => "jp", "zh_tw" => "zh-tw"}.freeze
       DESCRIPTION_CHARS = 50
       INSTALLMENT_TERMS = [3, 6, 8, 12, 18, 24, 30].freeze
+      AES_CBC = "0"
       URL_OPTIONS = {
         notify_url: "NotifyURL", return_url: "ReturnURL", customer_url: "CustomerURL", client_back_url: "ClientBackURL"
       }.freeze
@@ -38,7 +39,8 @@ module TaiwanPayments
       # @param trade_limit [Integer, nil] seconds the customer has to finish; NewebPay keeps it within 60-900 (TradeLimit)
       # @param comment [String, nil] a note from the shop shown on the page, up to 300 characters (OrderComment)
       # @param three_d_secure [Boolean] force 3D Secure for cards (P3D)
-      # @param extra [Hash] raw vendor parameters for anything not modelled here, e.g. "CVSCOM" => 2
+      # @param extra [Hash] raw vendor parameters for anything not modelled here, e.g. "CVSCOM" => 2.
+      #   EncryptType 1 (AES-GCM) is refused.
       # @param timestamp [Time] NewebPay rejects a request more than 120 seconds from its clock (TimeStamp)
       def initialize(order_no:, amount:, description:, notify_url: nil, return_url: nil, customer_url: nil,
         client_back_url: nil, payment_methods: [], installments: nil, redeem: false, email: nil, email_editable: nil,
@@ -60,7 +62,7 @@ module TaiwanPayments
         @trade_limit = trade_limit
         @comment = comment && Validation.max_length!(comment, 300, :comment, "OrderComment")
         @three_d_secure = three_d_secure
-        @extra = extra
+        @extra = reject_aes_gcm!(extra)
         @timestamp = timestamp
       end
 
@@ -113,6 +115,21 @@ module TaiwanPayments
         Validation.fail!(:return_url, "return_url (ReturnURL) must differ from notify_url (NotifyURL)",
           "return_url (ReturnURL) 不可與 notify_url (NotifyURL) 相同",
           "return_url (ReturnURL) には notify_url (NotifyURL) と異なる URL を指定してください")
+      end
+
+      # EncryptType=1 asks NewebPay for AES-GCM. The manual does not give its
+      # format, so the gem can neither send such an order nor read the
+      # callbacks it would lead to. Better to say so before the customer is
+      # sent anywhere.
+      def reject_aes_gcm!(extra)
+        refused = extra.find { |name, value| name.to_s == "EncryptType" && !["", AES_CBC].include?(value.to_s) }
+        return extra unless refused
+
+        got = refused.last.inspect
+        Validation.fail!(:extra,
+          "extra (EncryptType) must be 0 or left out: AES-GCM (EncryptType=1) is not supported, and the gem encrypts with AES-CBC (got #{got})",
+          "extra (EncryptType) 只能是 0 或不帶入：目前尚未支援 AES-GCM（EncryptType=1），gem 一律以 AES-CBC 加密（收到 #{got}）",
+          "extra (EncryptType) は 0 にするか、指定しないでください。AES-GCM（EncryptType=1）には未対応で、gem は AES-CBC で暗号化します（受け取った値: #{got}）")
       end
 
       def vendor_installments(installments)
