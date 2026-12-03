@@ -1,0 +1,17 @@
+MerchantID=3002607
+MerchantTradeNo=ORD1002
+StoreID=
+TradeNo=2612031748190002
+TradeAmt=1200
+TradeDate=2026/12/03 17:48:19
+CustomField1=
+CustomField2=
+CustomField3=
+CustomField4=
+RtnCode=2
+RtnMsg=Get VirtualAccount Succeeded
+PaymentType=ATM_LAND
+BankCode=005
+vAccount=5219111811417485
+ExpireDate=2026/12/06
+CheckMacValue=13AB77EB17B455399B5C114C6279045EA16398DF498F4CF26885C1FD7EF0E328

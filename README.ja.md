@@ -29,7 +29,7 @@ form.to_html # これを購入者のブラウザーに送ると、ECPay の決�
 
 台湾の決済が初めての方は、まず[台湾決済入門](docs/taiwan-payments-101.ja.md)を読んでください。キャリア（載具）、統一編号、コンビニ決済、統一発票の宝くじを 10 分で説明しています。
 
-Ruby 以外の言語を使う場合は、[API ガイド](https://randomizor.github.io/taiwan_payments/)を参照してください。同じリクエスト、署名、コールバックを、どの言語でも使えるように curl の例付きで説明しています。英語、繁体字中国語、日本語で読めます。
+Ruby 以外の言語を使う場合は、[API ガイド](https://randomizor.github.io/taiwan_payments/ja/)を参照してください。同じリクエスト、署名、コールバックを、どの言語でも使えるように、curl、PHP、Node.js、Python、Go の実行できる例付きで説明しています。英語、繁体字中国語、日本語で読めます。[用語集](https://randomizor.github.io/taiwan_payments/ja/glossary.html)では、載具、折譲、字軌などの用語を中国語、英語、日本語で対照できます。
 
 ## インストール
 
@@ -259,7 +259,8 @@ taiwan_payments ecpay decrypt 'BASE64'   # 電子発票のペイロードを読�
 
 以下のガイドは、特に記載がない限り英語です。
 
-- [API ガイド](https://randomizor.github.io/taiwan_payments/)：ベンダーの API を、どの言語でも使えるように解説（日本語、English、繁體中文）
+- [API ガイド](https://randomizor.github.io/taiwan_payments/ja/)：ベンダーの API を、どの言語でも使えるように解説（日本語、English、繁體中文）
+- [用語集](https://randomizor.github.io/taiwan_payments/ja/glossary.html)：決済と発票の用語を中国語、英語、日本語で対照
 - [台湾決済入門](docs/taiwan-payments-101.ja.md)（[English](docs/taiwan-payments-101.md)、[繁體中文](docs/taiwan-payments-101.zh-TW.md)）
 - [ECPay payments](docs/ecpay-payments.md)：ECPay の決済
 - [ECPay e-invoices](docs/ecpay-invoices.md)：ECPay の電子発票

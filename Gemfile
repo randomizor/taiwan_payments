@@ -14,3 +14,8 @@ gem "rspec", "~> 3.13"
 gem "webmock", "~> 3.23"
 gem "simplecov", "~> 0.22", require: false
 gem "standard", "~> 1.40"
+
+# Build the guide site under site/. The gem itself never loads these.
+gem "kramdown", "~> 2.5"
+gem "kramdown-parser-gfm", "~> 1.1"
+gem "rouge", "~> 4.5"

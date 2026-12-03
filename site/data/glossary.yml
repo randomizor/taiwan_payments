@@ -1,0 +1,410 @@
+# The Chinese, English and Japanese glossary on the guide site.
+#
+# Each term has its Chinese name (what you will see in vendor dashboards and
+# hear from an accountant), an English and a Japanese equivalent, and a short
+# explanation in each of the site's languages. `id` becomes the anchor of the
+# row, so keep it stable once published.
+groups:
+  - id: invoices
+    title: {en: Invoices, zh-TW: 發票, ja: 発票}
+    terms:
+      - id: uniform-invoice
+        zh: 統一發票
+        en: Uniform invoice
+        ja: 統一発票
+        note:
+          en: "The government-regulated receipt a business must issue for every sale. Each one carries a number that is entered in a state lottery, which is why consumers want theirs."
+          zh-TW: "營業人每次銷售都必須開立的法定憑證。每張發票的號碼都能參加統一發票對獎，所以消費者會主動索取。"
+          ja: "事業者が販売のたびに発行しなければならない、政府が定めた領収書です。番号が公営の宝くじの抽せん対象になるため、消費者は発票を受け取りたがります。"
+      - id: e-invoice
+        zh: 電子發票
+        en: E-invoice
+        ja: 電子発票
+        note:
+          en: "A uniform invoice issued as data instead of on pre-printed paper. A certified provider issues it and uploads it to the Ministry of Finance's platform."
+          zh-TW: "以電子資料取代傳統紙本的統一發票，由加值中心代為開立並上傳到財政部的整合服務平台。"
+          ja: "あらかじめ印刷された用紙ではなく、データとして発行する統一発票です。認定プロバイダーが発行し、財政部のプラットフォームへアップロードします。"
+      - id: invoice-number
+        zh: 發票號碼
+        en: Invoice number
+        ja: 発票番号
+        note:
+          en: "Two letters followed by eight digits, such as AB-12345678. The two letters are the track for the period."
+          zh-TW: "兩個英文字母加八位數字，例如 AB-12345678。前兩個字母就是該期的字軌。"
+          ja: "英字 2 文字と数字 8 桁の番号です（例：AB-12345678）。先頭の 2 文字が、その期の字軌を表します。"
+      - id: invoice-number-track
+        zh: 字軌
+        en: Invoice number track
+        ja: 発票番号の割当枠（字軌）
+        note:
+          en: "The two-letter prefix and the range of numbers that the tax office allots a business for one invoice period. When the range runs out, or the new period's range has not been set up, no invoice can be issued."
+          zh-TW: "國稅局每一期配給營業人的兩碼英文字首與號碼區間。號碼用完，或新一期的字軌還沒設定好，就無法開立發票。"
+          ja: "税務当局が 1 つの期ごとに事業者へ割り当てる、英字 2 文字の接頭辞と番号の範囲です。番号を使い切った場合や、新しい期の字軌が未設定の場合は、発票を発行できません。"
+      - id: invoice-period
+        zh: 期別
+        en: Invoice period
+        ja: 発票の期（期別）
+        note:
+          en: "Invoices are organised in two-month periods: January and February, March and April, and so on, six a year. Number tracks, business tax filing, voiding and the lottery all follow these periods."
+          zh-TW: "發票以兩個月為一期：1、2 月，3、4 月，依此類推，一年共六期。字軌、營業稅申報、作廢與對獎都以期為單位。"
+          ja: "発票は 2 か月を 1 期として管理されます。1・2 月、3・4 月と続き、1 年で 6 期です。字軌、営業税の申告、無効化、宝くじはすべてこの期を単位とします。"
+      - id: random-number
+        zh: 隨機碼
+        en: Random number
+        ja: ランダムコード（隨機碼）
+        note:
+          en: "A four-digit code on each e-invoice. Together with the invoice number it lets the buyer look the invoice up."
+          zh-TW: "每張電子發票上的四位數代碼，搭配發票號碼可以查詢該張發票。"
+          ja: "電子発票ごとに付く 4 桁のコードです。発票番号と組み合わせると、購入者が発票を照会できます。"
+      - id: receipt-lottery
+        zh: 統一發票對獎
+        en: Receipt lottery
+        ja: 統一発票の宝くじ
+        note:
+          en: "The state lottery on invoice numbers. The winning numbers for a period are drawn on the 25th of the month after it ends, so January and February invoices are drawn on 25 March. Invoices that carry a buyer's tax ID do not take part."
+          zh-TW: "以發票號碼對獎的制度。每一期的中獎號碼在該期結束後次月的 25 日開出，例如 1、2 月的發票在 3 月 25 日開獎。打了統編的發票不能對獎。"
+          ja: "発票番号を対象とする公営の宝くじです。各期の当せん番号は、その期が終わった翌月の 25 日に発表されます（1・2 月分は 3 月 25 日）。購入者の統一編号が入った発票は対象外です。"
+      - id: e-invoice-platform
+        zh: 財政部電子發票整合服務平台
+        en: E-Invoice Platform of the Ministry of Finance
+        ja: 財政部の電子発票整合サービスプラットフォーム
+        note:
+          en: "The Ministry of Finance system that every e-invoice is uploaded to. Consumers use it to see the invoices in their carriers, and it is what checks mobile barcodes and donation codes."
+          zh-TW: "所有電子發票都要上傳的財政部系統，俗稱「大平台」。消費者可以在這裡查詢載具內的發票，手機條碼與捐贈碼的驗證也是由它提供。"
+          ja: "すべての電子発票がアップロードされる財政部のシステムです。消費者はここでキャリア内の発票を確認でき、モバイルバーコードや寄付コードの照合もこのシステムが行います。"
+      - id: e-invoice-provider
+        zh: 加值中心
+        en: E-invoice service provider
+        ja: 電子発票サービス事業者（加値中心）
+        note:
+          en: "A company certified to issue e-invoices and upload them on behalf of businesses. ECPay and ezPay are two of them."
+          zh-TW: "經財政部核可、代營業人開立並上傳電子發票的業者，全名是「電子發票加值服務中心」。綠界與 ezPay 都是加值中心。"
+          ja: "事業者に代わって電子発票を発行・アップロードすることを認められた事業者です。ECPay や ezPay がこれにあたります。"
+      - id: seller
+        zh: 營業人
+        en: Business (the seller)
+        ja: 営業人（売り手の事業者）
+        note:
+          en: "A business registered for business tax. It is the seller named on an invoice."
+          zh-TW: "辦理營業登記、須繳納營業稅的事業，也就是發票上的賣方。"
+          ja: "営業税の登録をしている事業者で、発票に記載される売り手です。"
+      - id: buyer
+        zh: 買受人
+        en: Buyer
+        ja: 買受人（購入者）
+        note:
+          en: "The party named as the customer on an invoice: a consumer, or a company identified by its tax ID."
+          zh-TW: "發票上的買方，可能是一般消費者，也可能是以統一編號識別的公司。"
+          ja: "発票に記載される買い手です。一般の消費者の場合と、統一編号で識別される会社の場合があります。"
+
+  - id: b2b-and-b2c
+    title: {en: B2B and B2C, zh-TW: B2B 與 B2C, ja: B2B と B2C}
+    terms:
+      - id: b2c-invoice
+        zh: B2C 發票
+        en: B2C invoice
+        ja: B2C 発票
+        note:
+          en: "An invoice to a consumer. It has no buyer tax ID and shows one total with tax included. It goes to a carrier, to a charity or onto paper, and it takes part in the lottery."
+          zh-TW: "開給一般消費者的發票。沒有買方統編，只顯示含稅總額，可以存入載具、捐贈或列印，並且能參加對獎。"
+          ja: "消費者向けの発票です。購入者の統一編号はなく、税込みの合計だけを表示します。キャリアへの保存、寄付、印刷のいずれかで渡し、宝くじの対象になります。"
+      - id: b2b-invoice
+        zh: B2B 發票
+        en: B2B invoice
+        ja: B2B 発票
+        note:
+          en: "An invoice to a business. It carries the buyer's tax ID and shows the tax separately, so the buyer can deduct it. It does not take part in the lottery. With ECPay, the B2C API issues these too when you pass a tax ID."
+          zh-TW: "開給公司行號的發票。上面有買方統編並分別列出稅額，買方可以用來扣抵進項稅額，不能對獎。以綠界為例，B2C API 只要帶入統編也能開立這種發票。"
+          ja: "事業者向けの発票です。購入者の統一編号が入り、税額が別に表示されるため、購入者は仕入税額として控除できます。宝くじの対象にはなりません。ECPay では、B2C API に統一編号を渡すことでも発行できます。"
+      - id: tax-id
+        zh: 統一編號（統編）
+        en: Tax ID
+        ja: 統一編号（統一編號）
+        note:
+          en: "The eight-digit number that identifies a company or organisation. The digits follow a checksum rule, so a mistyped number can be caught before an invoice is issued."
+          zh-TW: "識別公司或機關團體的八位數編號。號碼本身符合檢查碼規則，所以輸入錯誤可以在開立發票前就發現。"
+          ja: "会社や団体を識別する 8 桁の番号です。番号はチェックサムの規則を満たすため、入力ミスは発票の発行前に検出できます。"
+      - id: adding-a-tax-id
+        zh: 打統編
+        en: Putting a tax ID on the invoice
+        ja: 統編を入れる（打統編）
+        note:
+          en: "What a customer asks for when they need a company invoice. Shop staff ask 要打統編嗎？, and a checkout form needs a field for it."
+          zh-TW: "顧客需要公司發票時的說法。店員會問「要打統編嗎？」，結帳頁面也要有對應的欄位。"
+          ja: "会社名義の発票が必要な客が求める手続きを指す言い方です。店員は「要打統編嗎？」と尋ねます。決済フォームにも入力欄が必要です。"
+      - id: duplicate-and-triplicate
+        zh: 二聯式、三聯式
+        en: Duplicate and triplicate invoices
+        ja: 二聯式・三聯式
+        note:
+          en: "The paper-era names for the two formats. A duplicate invoice (二聯式) is for consumers and shows a tax-included total. A triplicate invoice (三聯式) is for businesses and shows the tax separately. People still use the words to mean B2C and B2B."
+          zh-TW: "紙本時代的兩種格式。二聯式開給消費者，只列含稅總額；三聯式開給營業人，稅額分開列示。現在仍常用這兩個詞來指 B2C 與 B2B 發票。"
+          ja: "紙の時代からの 2 つの様式の呼び名です。二聯式は消費者向けで税込みの合計を表示し、三聯式は事業者向けで税額を別に表示します。現在も B2C・B2B の意味で使われます。"
+      - id: business-tax
+        zh: 營業稅
+        en: Business tax (VAT)
+        ja: 営業税
+        note:
+          en: "Taiwan's value-added tax, 5% on most sales. Consumer prices are quoted with it included."
+          zh-TW: "台灣的加值型營業稅，多數銷售的稅率為 5%。對消費者的標價都已含稅。"
+          ja: "台湾の付加価値税で、ほとんどの販売に 5% が課されます。消費者向けの価格は税込みで表示されます。"
+      - id: tax-types
+        zh: 應稅、零稅率、免稅
+        en: Taxable, zero-rated, exempt
+        ja: 課税・ゼロ税率・免税
+        note:
+          en: "The three tax treatments of a sale. Taxable is the normal 5%. Zero-rated is mostly exports. Exempt covers certain goods and services set by law. One invoice can mix taxable lines with exempt or zero-rated ones."
+          zh-TW: "銷售的三種課稅類別。應稅是一般的 5%；零稅率主要是外銷；免稅是法律明定的特定貨物與勞務。同一張發票也可以混合應稅與免稅（或零稅率）的品項。"
+          ja: "販売に対する 3 種類の課税区分です。課税は通常の 5%、ゼロ税率は主に輸出、免税は法律で定められた特定の商品やサービスが対象です。1 枚の発票に、課税の明細と免税（またはゼロ税率）の明細を混在させることもできます。"
+      - id: customs-clearance-mark
+        zh: 通關方式
+        en: Customs clearance mark
+        ja: 通関方式
+        note:
+          en: "Required on a zero-rated invoice: whether the goods left through customs (經海關) or not (非經海關)."
+          zh-TW: "零稅率發票的必填欄位：貨物是「經海關」出口，還是「非經海關」出口。"
+          ja: "ゼロ税率の発票に必須の項目です。商品が税関を通って輸出されたか（經海關）、通らなかったか（非經海關）を示します。"
+
+  - id: carriers-and-donations
+    title: {en: Carriers and donations, zh-TW: 載具與捐贈, ja: キャリアと寄付}
+    terms:
+      - id: carrier
+        zh: 載具
+        en: Carrier
+        ja: キャリア（載具）
+        note:
+          en: "An identifier that a buyer's paperless invoices are filed under, so that the buyer can find them and lottery prizes can be matched to a person."
+          zh-TW: "用來歸檔消費者無紙化發票的識別碼。有了載具，消費者查得到自己的發票，中獎時也能對應到本人。"
+          ja: "購入者のペーパーレス発票をひも付けておく識別子です。購入者は自分の発票を確認でき、当せん時には本人を特定できます。"
+      - id: mobile-barcode
+        zh: 手機條碼
+        en: Mobile barcode
+        ja: モバイルバーコード（手機條碼）
+        note:
+          en: "The most common carrier. Eight characters starting with a slash, such as /ABC+123, that a person registers once with the Ministry of Finance and shows at every purchase."
+          zh-TW: "最普遍的載具。以「/」開頭、共八碼，例如 /ABC+123。民眾向財政部申請一次，之後每次消費出示即可。"
+          ja: "最も一般的なキャリアです。「/」で始まる 8 文字のコード（例：/ABC+123）で、個人が財政部に一度登録し、買い物のたびに提示します。"
+      - id: citizen-digital-certificate
+        zh: 自然人憑證
+        en: Citizen digital certificate
+        ja: 自然人憑証（自然人憑證）
+        note:
+          en: "A government-issued smart card for proving identity online. Its number, two letters and fourteen digits, can serve as a carrier."
+          zh-TW: "政府核發、用於網路身分識別的 IC 卡。卡片的條碼（兩個英文字母加十四位數字）可以當作載具。"
+          ja: "政府が発行する、オンラインでの本人確認用の IC カードです。その番号（英字 2 文字と数字 14 桁）をキャリアとして使えます。"
+      - id: member-carrier
+        zh: 會員載具
+        en: Member carrier
+        ja: 会員キャリア（會員載具）
+        note:
+          en: "A carrier run by a shop or by the invoice provider itself, keyed by the buyer's membership, email or phone number. It is the usual default when a buyer names no carrier."
+          zh-TW: "由商店或加值中心自行提供的載具，以會員帳號、電子信箱或手機號碼識別。消費者沒有指定載具時，通常預設使用它。"
+          ja: "店舗や発票プロバイダー自身が運営するキャリアで、会員アカウント、メールアドレス、電話番号などで識別します。購入者がキャリアを指定しない場合の一般的な既定値です。"
+      - id: linking-carriers
+        zh: 歸戶
+        en: Linking carriers
+        ja: キャリアの集約（歸戶）
+        note:
+          en: "Linking other carriers to one's mobile barcode on the Ministry of Finance platform, so that all invoices appear in one place and prizes are paid into a bank account automatically."
+          zh-TW: "在財政部平台上把其他載具歸到自己的手機條碼之下。這樣所有發票都集中在一處，中獎獎金也能自動匯入指定帳戶。"
+          ja: "財政部のプラットフォームで、ほかのキャリアを自分のモバイルバーコードにまとめることです。すべての発票を 1 か所で確認でき、当せん金も指定口座へ自動で振り込まれます。"
+      - id: donation-code
+        zh: 捐贈碼（愛心碼）
+        en: Donation code
+        ja: 寄付コード（捐贈碼・愛心碼）
+        note:
+          en: "A code of three to seven digits that identifies a registered charity. The buyer gives the invoice, and any prize it wins, to that charity. A donated invoice cannot be taken back."
+          zh-TW: "代表已登記社福團體的三到七位數代碼。消費者把發票連同可能的中獎獎金一起捐給該團體，捐出後就不能反悔。"
+          ja: "登録済みの慈善団体を表す 3〜7 桁のコードです。購入者は発票を、当せんした場合の賞金も含めてその団体に寄付します。寄付した発票は取り消せません。"
+      - id: printed-copy
+        zh: 電子發票證明聯
+        en: Printed copy of an e-invoice
+        ja: 電子発票証明聯（印刷した控え）
+        note:
+          en: "The paper printout of an e-invoice, given when the buyer uses no carrier or needs one for company accounts. It carries the invoice number, the random number and two QR codes."
+          zh-TW: "電子發票的紙本列印。消費者沒有使用載具，或公司需要入帳時提供。上面印有發票號碼、隨機碼與兩個 QR Code。"
+          ja: "電子発票を紙に印刷したものです。購入者がキャリアを使わない場合や、会社の経理処理に必要な場合に渡します。発票番号、ランダムコード、2 つの QR コードが印刷されています。"
+
+  - id: corrections
+    title: {en: Corrections, zh-TW: 更正, ja: 訂正}
+    terms:
+      - id: void
+        zh: 作廢
+        en: Void
+        ja: 無効化（作廢）
+        note:
+          en: "Cancelling an invoice entirely. It is meant for the period the invoice was issued in. After that period has been filed, use an allowance."
+          zh-TW: "讓整張發票失效。原則上只適用於開立的當期；該期申報之後，應改用折讓。"
+          ja: "発票全体を取り消すことです。原則として、発行した期の間に行います。その期の申告後は、折譲を使います。"
+      - id: allowance
+        zh: 折讓（折讓單）
+        en: Allowance (credit note)
+        ja: 折譲（折讓）
+        note:
+          en: "A credit against an invoice, used for a partial refund or a return, and for any correction after the period has closed. The invoice stays valid for the smaller amount, and each allowance has a number of its own."
+          zh-TW: "針對發票開立的減額憑證，用於部分退款、退貨，或跨期之後的任何更正。原發票仍然有效，只是金額減少；每張折讓單都有自己的編號。"
+          ja: "発票に対する減額の伝票で、一部返金や返品、期をまたいだ後の訂正に使います。元の発票は減額後の金額で有効なままで、折譲ごとに固有の番号が付きます。"
+
+  - id: payments
+    title: {en: Payments, zh-TW: 金流, ja: 決済}
+    terms:
+      - id: payment-processing
+        zh: 金流
+        en: Payments
+        ja: 金流（決済）
+        note:
+          en: "The everyday word for payment processing, literally money flow. A 金流公司 is a payment provider. It is one of a set with 物流 (logistics) and 資訊流 (information flow)."
+          zh-TW: "泛指收款與付款處理。提供這類服務的業者稱為金流公司，常與物流、資訊流並稱。"
+          ja: "決済処理全般を指す日常的な言葉です。「金流公司」は決済プロバイダーのことで、物流・資訊流（情報の流れ）と並べて使われます。"
+      - id: third-party-payment
+        zh: 第三方支付
+        en: Third-party payment
+        ja: 第三者決済（第三方支付）
+        note:
+          en: "A company that collects payments on behalf of merchants and pays them out later. ECPay and NewebPay are the best known."
+          zh-TW: "代特店向消費者收款、之後再撥款給特店的業者。綠界與藍新是其中最知名的兩家。"
+          ja: "加盟店に代わって代金を回収し、後で加盟店へ入金する事業者です。ECPay と NewebPay がよく知られています。"
+      - id: merchant
+        zh: 特店
+        en: Merchant
+        ja: 加盟店（特店）
+        note:
+          en: "A business with an account at a payment provider. ECPay calls the account's ID a 特店編號, and NewebPay calls it a 商店代號."
+          zh-TW: "在金流公司開立帳號的商家。帳號的代碼在綠界稱為「特店編號」，在藍新稱為「商店代號」。"
+          ja: "決済プロバイダーにアカウントを持つ事業者です。アカウントの ID を、ECPay は「特店編號」、NewebPay は「商店代號」と呼びます。"
+      - id: check-value
+        zh: 檢查碼
+        en: Check value (signature)
+        ja: チェックサム（檢查碼）
+        note:
+          en: "The hash that signs a message, such as ECPay's CheckMacValue. It is computed from the message and the merchant's HashKey and HashIV."
+          zh-TW: "用來簽署訊息的雜湊值，例如綠界的 CheckMacValue，由訊息內容加上特店的 HashKey 與 HashIV 計算而得。"
+          ja: "メッセージに署名するためのハッシュ値です（例：ECPay の CheckMacValue）。メッセージの内容と、加盟店の HashKey・HashIV から計算します。"
+      - id: hosted-and-server-side
+        zh: 幕前、幕後
+        en: Hosted and server-side payment
+        ja: 幕前・幕後
+        note:
+          en: "NewebPay's words for the two ways to take a payment. 幕前, in front of the curtain, sends the customer to the provider's payment page. 幕後, behind the curtain, sends the payment details from your own server."
+          zh-TW: "藍新金流對兩種串接方式的稱呼。幕前是把消費者導向金流公司的付款頁；幕後是由特店的伺服器直接送出付款資料。"
+          ja: "NewebPay が 2 つの連携方式を呼ぶ言葉です。幕前は購入者を決済プロバイダーの決済ページへ遷移させる方式、幕後は加盟店のサーバーから決済情報を直接送信する方式です。"
+      - id: payment-result-notification
+        zh: 付款結果通知
+        en: Payment result notification (callback)
+        ja: 決済結果通知（コールバック）
+        note:
+          en: "The server-to-server call a provider makes to tell a merchant what happened to a payment. English documents call it a callback or a webhook."
+          zh-TW: "金流公司的伺服器主動呼叫特店、告知付款結果的請求。英文文件稱為 callback 或 webhook。"
+          ja: "決済プロバイダーのサーバーが加盟店のサーバーを呼び出し、決済の結果を伝えるリクエストです。英語の資料ではコールバックや Webhook と呼ばれます。"
+      - id: simulated-payment
+        zh: 模擬付款
+        en: Simulated payment
+        ja: 模擬支払い（模擬付款）
+        note:
+          en: "A button in the merchant back office, in production as well as in testing, that sends a paid notification without any money moving."
+          zh-TW: "廠商後台的按鈕，測試環境與正式環境都有。按下後會送出「已付款」的通知，但實際上沒有任何款項進出。"
+          ja: "管理画面にあるボタンで、テスト環境だけでなく本番環境にもあります。お金を動かさずに「支払い済み」の通知を送信します。"
+      - id: merchant-back-office
+        zh: 廠商後台
+        en: Merchant back office
+        ja: 管理画面（廠商後台）
+        note:
+          en: "The provider's website where a merchant sees orders, finds its keys and changes settings."
+          zh-TW: "金流公司提供給特店的管理網站，可以查詢訂單、取得金鑰與調整設定。"
+          ja: "決済プロバイダーが加盟店に提供する管理サイトです。注文の確認、キーの取得、設定の変更ができます。"
+      - id: environments
+        zh: 測試環境、正式環境
+        en: Test and production environments
+        ja: テスト環境・本番環境
+        note:
+          en: "Each provider runs a separate test system with its own hosts and keys. ECPay calls its test system stage."
+          zh-TW: "每家金流公司都有獨立的測試系統，主機位址與金鑰都與正式環境不同。綠界把測試環境稱為 stage。"
+          ja: "各プロバイダーは、ホストもキーも本番とは別のテスト用システムを用意しています。ECPay はテスト環境を stage と呼びます。"
+      - id: convenience-store-code
+        zh: 超商代碼
+        en: Convenience store code
+        ja: コンビニ決済コード（超商代碼）
+        note:
+          en: "A code the customer types into a kiosk at a convenience store, and then pays in cash at the counter."
+          zh-TW: "消費者到超商的多媒體機台輸入代碼，列印繳費單後到櫃檯付現。"
+          ja: "購入者がコンビニの店頭端末に入力するコードです。入力後、レジで現金で支払います。"
+      - id: convenience-store-barcode
+        zh: 超商條碼
+        en: Convenience store barcode
+        ja: コンビニバーコード（超商條碼）
+        note:
+          en: "Three barcodes the customer shows at a convenience store counter to pay in cash."
+          zh-TW: "消費者在超商櫃檯出示三段條碼，由店員刷讀後付現。"
+          ja: "購入者がコンビニのレジで提示し、現金で支払うための 3 段のバーコードです。"
+      - id: virtual-account
+        zh: 虛擬帳號
+        en: Virtual account
+        ja: バーチャル口座（虛擬帳號）
+        note:
+          en: "A one-off bank account number generated for an order. The customer transfers to it from an ATM or from online banking."
+          zh-TW: "為單筆訂單產生的一次性銀行帳號，消費者透過 ATM 或網路銀行轉帳到這個帳號。"
+          ja: "注文ごとに生成される 1 回限りの銀行口座番号です。購入者は ATM またはオンラインバンキングから振り込みます。"
+      - id: web-atm
+        zh: 網路 ATM
+        en: WebATM
+        ja: WebATM（網路 ATM）
+        note:
+          en: "Paying with a bank card through a card reader attached to the customer's computer."
+          zh-TW: "消費者把金融卡插入連接電腦的讀卡機，直接在線上轉帳付款。"
+          ja: "購入者のパソコンに接続したカードリーダーを使い、銀行のキャッシュカードで支払う方法です。"
+      - id: authorisation
+        zh: 授權
+        en: Authorisation
+        ja: オーソリ（授權）
+        note:
+          en: "The card issuer's approval, which reserves the amount on the customer's card. No money has been collected yet."
+          zh-TW: "發卡銀行同意這筆交易並保留額度，這時還沒有實際扣款。"
+          ja: "カード発行会社が取引を承認し、利用枠を確保することです。この時点では代金は回収されていません。"
+      - id: capture
+        zh: 請款（關帳）
+        en: Capture
+        ja: 売上確定（請款・關帳）
+        note:
+          en: "Collecting the money for an authorised card payment. ECPay calls it 關帳. Most merchants are set up to capture automatically."
+          zh-TW: "對已授權的刷卡交易實際請領款項，綠界稱為「關帳」。多數特店都設定為自動請款。"
+          ja: "オーソリ済みのカード決済について、実際に代金を請求する処理です。ECPay は「關帳」と呼びます。ほとんどの加盟店では自動で行われます。"
+      - id: refund
+        zh: 退款（退刷）
+        en: Refund
+        ja: 返金（退款・退刷）
+        note:
+          en: "Giving money back on a captured card payment. 退刷 means a card refund specifically."
+          zh-TW: "把已請款的刷卡金額退還給持卡人。「退刷」專指信用卡的退款。"
+          ja: "売上確定済みのカード決済の代金を返すことです。「退刷」は特にクレジットカードの返金を指します。"
+      - id: instalments
+        zh: 分期付款
+        en: Instalments
+        ja: 分割払い（分期付款）
+        note:
+          en: "A card payment spread over several months. Widely used in Taiwan, and often interest-free for the customer."
+          zh-TW: "把刷卡金額分成數個月繳納。在台灣非常普遍，而且常有零利率的方案。"
+          ja: "カード決済を数か月に分けて支払う方法です。台湾では広く使われており、購入者には無利息の場合も多くあります。"
+      - id: reward-points
+        zh: 紅利折抵
+        en: Paying with reward points
+        ja: ポイント利用（紅利折抵）
+        note:
+          en: "Paying part of a purchase with credit card reward points."
+          zh-TW: "用信用卡累積的紅利點數折抵部分消費金額。"
+          ja: "購入代金の一部をクレジットカードのポイントで支払うことです。"
+      - id: payout
+        zh: 撥款
+        en: Payout
+        ja: 入金（撥款）
+        note:
+          en: "The provider paying the money it collected into the merchant's bank account, after a holding period and less its fees."
+          zh-TW: "金流公司把代收的款項扣除手續費後，在一定天數之後匯入特店的銀行帳戶。"
+          ja: "決済プロバイダーが、回収した代金から手数料を差し引き、一定の日数の後に加盟店の銀行口座へ振り込むことです。"
+      - id: processing-fee
+        zh: 手續費
+        en: Processing fee
+        ja: 手数料
+        note:
+          en: "What the provider charges for each transaction. The rate depends on the payment method and on your contract."
+          zh-TW: "金流公司對每筆交易收取的費用，費率依付款方式與合約而定。"
+          ja: "決済プロバイダーが取引ごとに請求する料金です。料率は支払い方法と契約内容によって異なります。"

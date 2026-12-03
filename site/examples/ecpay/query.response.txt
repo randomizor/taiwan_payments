@@ -1,0 +1,1 @@
+CustomField1=&CustomField2=&CustomField3=&CustomField4=&HandlingCharge=0&ItemName=Oolong tea x1&MerchantID=3002607&MerchantTradeNo=DEMO1796296724&PaymentDate=&PaymentType=&PaymentTypeChargeFee=0&StoreID=&TradeAmt=100&TradeDate=2026/12/03 19:18:45&TradeNo=2612031918453975&TradeStatus=0&CheckMacValue=CAE62A66B24D873D93C5D8ED1CC9F9387D4F916C05FF3A9809FFFC04D1211B0A

@@ -29,7 +29,7 @@ form.to_html # 把這段 HTML 送到消費者的瀏覽器，就會進入綠界�
 
 第一次接觸台灣的金流嗎？請先讀[台灣金流入門](docs/taiwan-payments-101.zh-TW.md)，十分鐘了解載具、統編、超商付款與統一發票對獎。
 
-不寫 Ruby？[API 指南](https://randomizor.github.io/taiwan_payments/)以不限程式語言的方式說明同樣的請求、簽章與通知，附 curl 範例，提供 English、繁體中文與日本語三種版本。
+不寫 Ruby？[API 指南](https://randomizor.github.io/taiwan_payments/zh-TW/)以不限程式語言的方式說明同樣的請求、簽章與通知，附 curl、PHP、Node.js、Python 與 Go 的可執行範例，提供 English、繁體中文與日本語三種版本。其中的[名詞對照表](https://randomizor.github.io/taiwan_payments/zh-TW/glossary.html)把載具、折讓、字軌等名詞的中文、英文、日文說法並列。
 
 ## 安裝
 
@@ -259,7 +259,8 @@ taiwan_payments ecpay decrypt 'BASE64'   # 解開電子發票的加密內容
 
 以下文件除特別標示外皆為英文。
 
-- [API 指南](https://randomizor.github.io/taiwan_payments/)：不限程式語言的廠商 API 說明（English、繁體中文、日本語）
+- [API 指南](https://randomizor.github.io/taiwan_payments/zh-TW/)：不限程式語言的廠商 API 說明（English、繁體中文、日本語）
+- [名詞對照表](https://randomizor.github.io/taiwan_payments/zh-TW/glossary.html)：金流與發票名詞的中文、英文、日文對照
 - [台灣金流入門](docs/taiwan-payments-101.zh-TW.md)（[English](docs/taiwan-payments-101.md)、[日本語](docs/taiwan-payments-101.ja.md)）
 - [ECPay payments](docs/ecpay-payments.md)：綠界金流
 - [ECPay e-invoices](docs/ecpay-invoices.md)：綠界電子發票

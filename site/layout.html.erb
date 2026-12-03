@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="<%= html_lang %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= h(page.title) %> · <%= h(t("site_title")) %></title>
+<meta name="description" content="<%= h(page.description) %>">
+<%- unless not_found? -%>
+<link rel="canonical" href="<%= h(canonical) %>">
+<%- translations.each do |language, _name, locale, slug, _current| -%>
+<link rel="alternate" hreflang="<%= language %>" href="<%= h(alternate_url(locale, slug)) %>">
+<%- end -%>
+<link rel="alternate" hreflang="x-default" href="<%= h(alternate_url(translations.first[2], page.slug)) %>">
+<meta property="og:type" content="article">
+<meta property="og:title" content="<%= h(page.title) %>">
+<meta property="og:description" content="<%= h(page.description) %>">
+<meta property="og:url" content="<%= h(canonical) %>">
+<meta property="og:site_name" content="<%= h(t("site_title")) %>">
+<%- end -%>
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="<%= h(link("assets/guide.css")) %>">
+<link rel="stylesheet" href="<%= h(link("assets/syntax.css")) %>">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#content"><%= h(t("skip")) %></a>
+<header class="topbar">
+  <button class="menu-button" type="button" aria-controls="sidebar" aria-expanded="false"><%= h(t("menu")) %></button>
+  <a class="brand" href="<%= h(page_link("index")) %>"><span class="brand-mark" aria-hidden="true">NT$</span><%= h(t("site_title")) %></a>
+  <nav class="languages" aria-label="<%= h(t("language")) %>">
+    <%- translations.each do |language, name, locale, slug, current| -%>
+    <a href="<%= h(page_link(slug, locale)) %>" lang="<%= language %>" hreflang="<%= language %>"<%= ' aria-current="true"' if current %>><%= h(name) %></a>
+    <%- end -%>
+  </nav>
+  <a class="repository" href="<%= h(config.fetch("repository")) %>">GitHub</a>
+</header>
+<div class="frame">
+  <nav class="sidebar" id="sidebar" aria-label="<%= h(t("menu")) %>">
+    <%- sections.each do |title, section_pages| -%>
+    <p class="sidebar-title"><%= h(title) %></p>
+    <ul>
+      <%- section_pages.each do |entry| -%>
+      <li><a href="<%= h(page_link(entry.slug)) %>"<%= ' aria-current="page"' if entry.slug == page.slug %>><%= h(entry.nav_title) %></a></li>
+      <%- end -%>
+    </ul>
+    <%- end -%>
+  </nav>
+  <main id="content">
+    <article>
+      <h1><%= h(page.title) %></h1>
+      <p class="lead"><%= h(page.description) %></p>
+<%= page.body %>
+    </article>
+    <%- previous, following = neighbours -%>
+    <%- if previous || following -%>
+    <nav class="pager" aria-label="<%= h(t("previous")) %> / <%= h(t("next")) %>">
+      <%- if previous -%>
+      <a class="previous" href="<%= h(page_link(previous.slug)) %>"><span><%= h(t("previous")) %></span><%= h(previous.nav_title) %></a>
+      <%- end -%>
+      <%- if following -%>
+      <a class="next" href="<%= h(page_link(following.slug)) %>"><span><%= h(t("next")) %></span><%= h(following.nav_title) %></a>
+      <%- end -%>
+    </nav>
+    <%- end -%>
+    <footer>
+      <p><%= h(t("footer")) %></p>
+      <p><%= h(t("support").fetch("text")) %> <a href="<%= h(config.fetch("support_url")) %>"><%= h(t("support").fetch("link")) %></a></p>
+      <%- unless not_found? -%>
+      <p><a href="<%= h(edit_url) %>"><%= h(t("edit")) %></a></p>
+      <%- end -%>
+    </footer>
+  </main>
+  <%- if page.headings.size > 1 -%>
+  <aside class="toc" aria-label="<%= h(t("on_this_page")) %>">
+    <p><%= h(t("on_this_page")) %></p>
+    <ul>
+      <%- page.headings.each do |id, text| -%>
+      <li><a href="#<%= h(id) %>"><%= h(text) %></a></li>
+      <%- end -%>
+    </ul>
+  </aside>
+  <%- end -%>
+</div>
+<script src="<%= h(link("assets/guide.js")) %>" data-copy="<%= h(t("copy")) %>" data-copied="<%= h(t("copied")) %>" defer></script>
+</body>
+</html>

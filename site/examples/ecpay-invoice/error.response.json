@@ -1,0 +1,12 @@
+{
+  "PlatformID": 0,
+  "MerchantID": 2000132,
+  "RpHeader": {
+    "Timestamp": 1796291424,
+    "RqID": "62cfe00f-6810-4848-a981-c55f3a599fb5",
+    "Revision": null
+  },
+  "TransCode": 110,
+  "TransMsg": "The parameter [Data] decrypt fail.",
+  "Data": null
+}

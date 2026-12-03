@@ -1,0 +1,276 @@
+# Libraries for Taiwan's payment and e-invoice providers, by language.
+# Every entry was checked on the date below: the link works and the release
+# date is what the package registry reports. Update `checked` when you re-check.
+#
+# kind:   official (published by the provider), community, or ours
+# covers: ecpay_payment, ecpay_invoice, ecpay_logistics, newebpay, ezpay
+checked: "2026-12-03"
+languages:
+  - language: Ruby
+    libraries:
+      - name: taiwan_payments
+        url: https://github.com/randomizor/taiwan_payments
+        package: {name: RubyGems, url: "https://rubygems.org/gems/taiwan_payments"}
+        kind: ours
+        covers: [ecpay_payment, ecpay_invoice]
+        updated: "0.1.0"
+        note:
+          en: The gem behind this guide. Every Ruby tab on this site uses it. NewebPay and ezPay are planned.
+          zh-TW: 本指南背後的 gem，站上所有 Ruby 範例都使用它。藍新金流與 ezPay 已在規劃中。
+          ja: このガイドの元になっている gem です。サイト内の Ruby タブはすべてこれを使っています。NewebPay と ezPay は対応予定です。
+
+  - language: PHP
+    libraries:
+      - name: ecpay/sdk
+        url: https://github.com/ECPay/SDK_PHP
+        package: {name: Packagist, url: "https://packagist.org/packages/ecpay/sdk"}
+        kind: official
+        covers: [ecpay_payment, ecpay_invoice, ecpay_logistics]
+        updated: "1.3.2506240 · 2025-08-21"
+        note:
+          en: ECPay's own SDK and the reference for its signing code. MIT licence. Ships without tests.
+          zh-TW: 綠界官方 SDK，也是簽章實作的依據。MIT 授權，沒有附測試。
+          ja: ECPay 公式の SDK で、署名処理の基準になる実装です。MIT ライセンス。テストは付属していません。
+      - name: tsaiyihua/laravel-ecpay
+        url: https://github.com/tsaiyihua/laravel-ecpay
+        package: {name: Packagist, url: "https://packagist.org/packages/tsaiyihua/laravel-ecpay"}
+        kind: community
+        covers: [ecpay_payment]
+        updated: "3.4.1 · 2026-11-06"
+        note:
+          en: Laravel package with regular releases. Its invoice code still calls the older /Invoice endpoints.
+          zh-TW: Laravel 套件，持續更新。發票功能仍呼叫較舊的 /Invoice 端點。
+          ja: Laravel 用パッケージで、継続的にリリースされています。発票機能は旧 /Invoice エンドポイントを呼び出します。
+      - name: omnipay-taiwan/omnipay-ecpay
+        url: https://github.com/omnipay-taiwan/omnipay-ecpay
+        package: {name: Packagist, url: "https://packagist.org/packages/omnipay-taiwan/omnipay-ecpay"}
+        kind: community
+        covers: [ecpay_payment]
+        updated: "1.1.10 · 2026-09-05"
+        note:
+          en: Omnipay driver. A good fit when the project already uses Omnipay.
+          zh-TW: Omnipay 驅動，適合已經使用 Omnipay 的專案。
+          ja: Omnipay ドライバーです。すでに Omnipay を使っているプロジェクトに向いています。
+      - name: ycs77/laravel-newebpay
+        url: https://github.com/ycs77/laravel-newebpay
+        package: {name: Packagist, url: "https://packagist.org/packages/ycs77/laravel-newebpay"}
+        kind: community
+        covers: [newebpay]
+        updated: "2.0.0 · 2026-09-19"
+        note:
+          en: Laravel package for MPG checkout. Laravel only.
+          zh-TW: Laravel 套件，支援 MPG 幕前支付。僅限 Laravel。
+          ja: MPG 決済用の Laravel パッケージです。Laravel 専用。
+      - name: fall1600/newebpay
+        url: https://github.com/fall1600/newebpay
+        package: {name: Packagist, url: "https://packagist.org/packages/fall1600/newebpay"}
+        kind: community
+        covers: [newebpay]
+        updated: "2.0.1 · 2026-03-27"
+        note:
+          en: Works without a framework.
+          zh-TW: 不依賴任何框架。
+          ja: フレームワークなしで使えます。
+      - name: omnipay-taiwan/omnipay-newebpay
+        url: https://github.com/omnipay-taiwan/omnipay-newebpay
+        package: {name: Packagist, url: "https://packagist.org/packages/omnipay-taiwan/omnipay-newebpay"}
+        kind: community
+        covers: [newebpay]
+        updated: "1.0.3 · 2026-03-09"
+        note:
+          en: Omnipay driver.
+          zh-TW: Omnipay 驅動。
+          ja: Omnipay ドライバーです。
+      - name: dennykuo/invoice-porter
+        url: https://github.com/dennykuo/invoice-porter
+        package: {name: Packagist, url: "https://packagist.org/packages/dennykuo/invoice-porter"}
+        kind: community
+        covers: [ezpay]
+        updated: "0.5.1 · 2026-05-12"
+        note:
+          en: Still before 1.0.
+          zh-TW: 尚未發布 1.0。
+          ja: まだ 1.0 に達していません。
+      - name: agriweather/laravel-ezpay-invoice
+        url: https://github.com/Agriweather/laravel-ezpay-invoice
+        package: {name: Packagist, url: "https://packagist.org/packages/agriweather/laravel-ezpay-invoice"}
+        kind: community
+        covers: [ezpay]
+        updated: "1.1.0 · 2026-01-31"
+        note:
+          en: Laravel package.
+          zh-TW: Laravel 套件。
+          ja: Laravel 用パッケージです。
+      - name: treerful/pay2go-invoice
+        url: https://bitbucket.org/pickone/pay2go-invoice
+        package: {name: Packagist, url: "https://packagist.org/packages/treerful/pay2go-invoice"}
+        kind: community
+        covers: [ezpay]
+        updated: "6.1.0 · 2026-11-02"
+        note:
+          en: Hosted on Bitbucket. Named after Pay2go, the service's earlier name.
+          zh-TW: 原始碼放在 Bitbucket。名稱來自 ezPay 的舊名 Pay2go（智付寶）。
+          ja: ソースは Bitbucket にあります。名前は ezPay の旧称 Pay2go に由来します。
+
+  - language: Node.js and TypeScript
+    libraries:
+      - name: "@paid-tw/payment"
+        url: https://github.com/paid-tw/payment
+        package: {name: npm, url: "https://www.npmjs.com/package/@paid-tw/payment-ecpay"}
+        kind: community
+        covers: [ecpay_payment, newebpay]
+        updated: "0.3.0 · 2026-08-01"
+        note:
+          en: TypeScript. One adapter package per provider. Still before 1.0.
+          zh-TW: TypeScript。每家金流各有一個 adapter 套件。尚未發布 1.0。
+          ja: TypeScript 製。決済プロバイダーごとにアダプターパッケージがあります。まだ 1.0 に達していません。
+      - name: "@paid-tw/einvoice"
+        url: https://github.com/paid-tw/einvoice
+        package: {name: npm, url: "https://www.npmjs.com/package/@paid-tw/einvoice-ecpay"}
+        kind: community
+        covers: [ecpay_invoice, ezpay]
+        updated: "0.6.0 · 2026-11-25"
+        note:
+          en: TypeScript. The e-invoice counterpart of @paid-tw/payment. Still before 1.0.
+          zh-TW: TypeScript。與 @paid-tw/payment 搭配的電子發票套件。尚未發布 1.0。
+          ja: TypeScript 製。@paid-tw/payment と対になる電子発票パッケージです。まだ 1.0 に達していません。
+      - name: Rytass/Utils
+        url: https://github.com/Rytass/Utils
+        package: {name: npm, url: "https://www.npmjs.com/package/@rytass/payments-adapter-ecpay"}
+        kind: community
+        covers: [ecpay_payment, ecpay_invoice, newebpay, ezpay]
+        updated: "0.5.0 · 2026-08-02"
+        note:
+          en: A monorepo with an adapter for each of the four products. Refunds and WebATM are not implemented for ECPay payments.
+          zh-TW: 單一儲存庫，四種服務各有 adapter。綠界金流的退款與 WebATM 尚未實作。
+          ja: 4 つのサービスそれぞれのアダプターを収めたモノレポです。ECPay 決済の返金と WebATM は未実装です。
+      - name: newebpay-mpg-sdk
+        url: https://github.com/depresto/newebpay-mpg-sdk
+        package: {name: npm, url: "https://www.npmjs.com/package/newebpay-mpg-sdk"}
+        kind: community
+        covers: [newebpay]
+        updated: "2.3.8 · 2026-10-13"
+        note:
+          en: MPG checkout.
+          zh-TW: 支援 MPG 幕前支付。
+          ja: MPG 決済に対応しています。
+      - name: ezpay-invoice-js
+        url: https://github.com/depresto/ezpay-invoice-js
+        package: {name: npm, url: "https://www.npmjs.com/package/ezpay-invoice-js"}
+        kind: community
+        covers: [ezpay]
+        updated: "2.0.3 · 2026-08-03"
+        note:
+          en: From the author of newebpay-mpg-sdk.
+          zh-TW: 與 newebpay-mpg-sdk 同一位作者。
+          ja: newebpay-mpg-sdk と同じ作者によるものです。
+      - name: ecpay_aio_nodejs
+        url: https://www.npmjs.com/package/ecpay_aio_nodejs
+        kind: official
+        covers: [ecpay_payment]
+        updated: "1.2.2 · 2024-03-07"
+        note:
+          en: Published by ECPay on npm. Its source repository is no longer on GitHub.
+          zh-TW: 綠界發布在 npm 上的套件，原始碼儲存庫已不在 GitHub 上。
+          ja: ECPay が npm で公開しているパッケージです。ソースリポジトリは GitHub から削除されています。
+
+  - language: Python
+    note:
+      en: Neither SDK is on PyPI, and no maintained community library exists for any of the providers. The signing examples in this guide have Python tabs to start from.
+      zh-TW: 兩個 SDK 都沒有發布到 PyPI，各家服務也都沒有持續維護的社群函式庫。本指南的簽章範例附有 Python 分頁，可以直接作為起點。
+      ja: どちらの SDK も PyPI には公開されておらず、いずれのプロバイダーについても保守されているコミュニティ製ライブラリはありません。このガイドの署名サンプルには Python タブがあるので、そこから始められます。
+    libraries:
+      - name: ECPay/ECPayAIO_Python
+        url: https://github.com/ECPay/ECPayAIO_Python
+        kind: official
+        covers: [ecpay_payment]
+        updated: "2026-02-11"
+        note:
+          en: A single SDK file to copy into your project. GPL version 2 or later.
+          zh-TW: 只有一個 SDK 檔案，直接複製到專案中使用。GPL 第 2 版或更新版本。
+          ja: SDK は 1 ファイルで、プロジェクトにコピーして使います。GPL バージョン 2 以降。
+      - name: ECPay/SDK_Python_Invoice
+        url: https://github.com/ECPay/SDK_Python_Invoice
+        kind: official
+        covers: [ecpay_invoice]
+        updated: "2026-02-11"
+        note:
+          en: Uses the current B2CInvoice endpoints. The repository states no licence.
+          zh-TW: 使用目前的 B2CInvoice 端點。儲存庫沒有標示授權條款。
+          ja: 現行の B2CInvoice エンドポイントを使います。リポジトリにライセンスの記載はありません。
+
+  - language: Go
+    note:
+      en: Go has no maintained full client for any of the providers. The signing examples in this guide have Go tabs to start from.
+      zh-TW: Go 目前沒有持續維護的完整用戶端。本指南的簽章範例附有 Go 分頁，可以直接作為起點。
+      ja: Go には、いずれのプロバイダーについても保守されている完全なクライアントがありません。このガイドの署名サンプルには Go タブがあるので、そこから始められます。
+    libraries:
+      - name: ToastCheng/ecpay-sdk-go
+        url: https://github.com/ToastCheng/ecpay-sdk-go
+        kind: community
+        covers: [ecpay_payment]
+        updated: "0.1.3 · 2020-09-26"
+        note:
+          en: No release since 2020.
+          zh-TW: 2020 年之後沒有新版本。
+          ja: 2020 年以降リリースがありません。
+      - name: appleboy/go-spgateway
+        url: https://github.com/appleboy/go-spgateway
+        kind: community
+        covers: [newebpay]
+        updated: "1.0.0 · 2024-05-19"
+        note:
+          en: Only the TradeInfo encryption and TradeSha. Named after Spgateway, NewebPay's earlier name.
+          zh-TW: 只包含 TradeInfo 加密與 TradeSha。名稱來自藍新金流的舊名 Spgateway（智付通）。
+          ja: TradeInfo の暗号化と TradeSha だけを扱います。名前は NewebPay の旧称 Spgateway に由来します。
+
+  - language: Java
+    note:
+      en: ECPay removed its Java SDKs from GitHub. Nothing maintained covers payments.
+      zh-TW: 綠界已將 Java SDK 從 GitHub 移除，金流部分目前沒有持續維護的函式庫。
+      ja: ECPay は Java SDK を GitHub から削除しました。決済については保守されているライブラリがありません。
+    libraries:
+      - name: haohaotw/ecpay-invoice-java-api
+        url: https://github.com/haohaotw/ecpay-invoice-java-api
+        package: {name: Maven Central, url: "https://central.sonatype.com/artifact/com.haohere.ecpay/ecpay-invoice-java-api"}
+        kind: community
+        covers: [ecpay_invoice]
+        updated: "1.1 · 2022-06-25"
+        note:
+          en: Apache 2.0 licence. No release since 2022.
+          zh-TW: Apache 2.0 授權。2022 年之後沒有新版本。
+          ja: Apache 2.0 ライセンス。2022 年以降リリースがありません。
+
+  - language: C# and .NET
+    libraries:
+      - name: ECPay/ECPayAIO_Net
+        url: https://github.com/ECPay/ECPayAIO_Net
+        kind: official
+        covers: [ecpay_payment]
+        updated: "2026-02-04"
+        note:
+          en: A precompiled DLL with sample projects. GPL version 2 or later.
+          zh-TW: 提供編譯好的 DLL 與範例專案。GPL 第 2 版或更新版本。
+          ja: コンパイル済みの DLL とサンプルプロジェクトです。GPL バージョン 2 以降。
+      - name: ECPay/Invoice_Net
+        url: https://github.com/ECPay/Invoice_Net
+        kind: official
+        covers: [ecpay_invoice]
+        updated: "2025-03-27"
+        note:
+          en: A sample application more than a library.
+          zh-TW: 比較像範例程式，而不是函式庫。
+          ja: ライブラリというよりサンプルアプリケーションです。
+
+  - language: Rust
+    libraries:
+      - name: ecpay
+        url: https://github.com/at-least/ecpay-rs
+        package: {name: crates.io, url: "https://crates.io/crates/ecpay"}
+        kind: community
+        covers: [ecpay_payment, ecpay_invoice, ecpay_logistics]
+        updated: "0.5.0 · 2026-09-24"
+        note:
+          en: A port of ECPay's Python SDK that also covers e-invoices and logistics. MIT licence. New, so expect changes.
+          zh-TW: 移植自綠界的 Python SDK，並涵蓋電子發票與物流。MIT 授權。專案還很新，介面可能會變動。
+          ja: ECPay の Python SDK を移植し、電子発票と物流にも対応したものです。MIT ライセンス。新しいプロジェクトなので、今後変更される可能性があります。

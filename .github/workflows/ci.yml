@@ -37,3 +37,33 @@ jobs:
           bundler-cache: true
       - run: bundle exec standardrb
       - run: gem build taiwan_payments.gemspec
+
+  # The guide site's examples are real files in several languages. The main
+  # matrix skips an example whose runtime is missing; this job installs every
+  # runtime and fails instead of skipping.
+  site:
+    name: Guide site
+    runs-on: ubuntu-latest
+    env:
+      GUIDE_SITE_REQUIRE_RUNTIMES: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+      - run: pip install cryptography
+      - run: bundle exec rspec spec/site
+      - run: bundle exec rake site:build

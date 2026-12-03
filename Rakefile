@@ -21,3 +21,14 @@ namespace :docs do
     end
   end
 end
+
+namespace :site do
+  desc "Build the guide site from site/ into _site/"
+  task :build do
+    require_relative "site/builder"
+
+    output = File.join(__dir__, "_site")
+    pages = GuideSite::Builder.new(output: output).build
+    puts "wrote #{pages.size} pages to #{output}"
+  end
+end

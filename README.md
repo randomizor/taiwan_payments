@@ -29,7 +29,7 @@ form.to_html # send this to the customer's browser and they land on ECPay's paym
 
 New to payments in Taiwan? Read [Taiwan payments 101](docs/taiwan-payments-101.md) first. It explains carriers, tax IDs, convenience store payments and the receipt lottery in ten minutes.
 
-Not writing Ruby? The [API guide](https://randomizor.github.io/taiwan_payments/) explains the same requests, signatures and callbacks for any language, with curl examples, in English, 繁體中文 and 日本語.
+Not writing Ruby? The [API guide](https://randomizor.github.io/taiwan_payments/) explains the same requests, signatures and callbacks for any language, with runnable examples in curl, PHP, Node.js, Python and Go, in English, 繁體中文 and 日本語. Its [glossary](https://randomizor.github.io/taiwan_payments/glossary.html) gives terms such as 載具, 折讓 and 字軌 in Chinese, English and Japanese.
 
 ## Install
 
@@ -258,6 +258,7 @@ taiwan_payments ecpay decrypt 'BASE64'   # read an e-invoice payload
 ## Documentation
 
 - [API guide](https://randomizor.github.io/taiwan_payments/): the vendors' APIs explained for any language, in English, 繁體中文 and 日本語
+- [Glossary of terms](https://randomizor.github.io/taiwan_payments/glossary.html): payment and invoice vocabulary side by side in Chinese, English and Japanese
 - [Taiwan payments 101](docs/taiwan-payments-101.md) ([繁體中文](docs/taiwan-payments-101.zh-TW.md), [日本語](docs/taiwan-payments-101.ja.md))
 - [ECPay payments](docs/ecpay-payments.md)
 - [ECPay e-invoices](docs/ecpay-invoices.md)

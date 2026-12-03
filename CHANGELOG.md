@@ -21,3 +21,4 @@ First release. ECPay payments and e-invoices.
 - The `taiwan_payments` command: glossary lookup, tax ID check, CheckMacValue and e-invoice payload debugging, and test checkouts, queries and invoices against ECPay's stage environment.
 - Glossaries that map every ECPay field to its Chinese name and its meaning in English and Japanese.
 - A README and a primer on payments and invoices in Taiwan, in English, Traditional Chinese and Japanese.
+- A guide site for any programming language, in English, Traditional Chinese and Japanese. It explains ECPay's payment and e-invoice APIs and NewebPay's signing step by step, with tested examples in curl, Ruby, PHP, Node.js, Python and Go, error code tables, a glossary of payment and invoice terms in Chinese, English and Japanese, and a list of maintained libraries for each language.

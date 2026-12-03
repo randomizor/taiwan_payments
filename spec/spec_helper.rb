@@ -5,6 +5,9 @@ SimpleCov.start do
   enable_coverage :branch
   add_filter "/spec/"
   add_filter "/vendor/"
+  # The guide site's builder is tooling, not part of the gem. spec/site covers
+  # it, but counting it here would let it hide a gap in lib/.
+  add_filter "/site/"
 end
 
 require "taiwan_payments"

@@ -1,0 +1,17 @@
+MerchantID=3002607
+MerchantTradeNo=ORD1001
+StoreID=
+TradeNo=2612031748190001
+TradeAmt=1200
+TradeDate=2026/12/03 17:48:19
+CustomField1=
+CustomField2=
+CustomField3=
+CustomField4=
+RtnCode=1
+RtnMsg=交易成功
+PaymentDate=2026/12/03 17:50:12
+PaymentType=Credit_CreditCard
+PaymentTypeChargeFee=25
+SimulatePaid=0
+CheckMacValue=BA00605E314ED5E196C082F910274925634194F8FDCD8D1FDB6B00CE1B213D5A

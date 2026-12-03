@@ -1,0 +1,99 @@
+# Settings for the guide site. `rake site:build` turns site/ into _site/.
+
+# Where the built site is served. Used for canonical links, language
+# alternates, the sitemap and the 404 page, so it must match the real address.
+url: https://randomizor.github.io/taiwan_payments
+repository: https://github.com/randomizor/taiwan_payments
+branch: main
+# Shown in the footer of every page.
+support_url: https://buymeacoffee.com/randomizor
+
+# The first locale is served at the root; the others under their path.
+locales:
+  en:
+    name: English
+    html_lang: en
+    path: ""
+  zh-TW:
+    name: 繁體中文
+    html_lang: zh-Hant-TW
+    path: zh-TW
+  ja:
+    name: 日本語
+    html_lang: ja
+    path: ja
+
+# Sidebar order. Each entry under pages is content/<locale>/<entry>.md.
+navigation:
+  - title: {en: Start here, zh-TW: 從這裡開始, ja: はじめに}
+    pages: [index, concepts]
+  - title: {en: ECPay payments, zh-TW: 綠界金流, ja: ECPay 決済}
+    pages: [ecpay/index, ecpay/check-mac-value, ecpay/checkout, ecpay/callbacks, ecpay/query, ecpay/card-actions, ecpay/errors]
+  - title: {en: ECPay e-invoices, zh-TW: 綠界電子發票, ja: ECPay 電子発票}
+    pages: [ecpay-invoice/index, ecpay-invoice/encryption, ecpay-invoice/issue, ecpay-invoice/void-and-allowance, ecpay-invoice/lookup, ecpay-invoice/errors]
+  - title: {en: NewebPay, zh-TW: 藍新金流, ja: NewebPay}
+    pages: [newebpay/index, newebpay/trade-info]
+  - title: {en: Reference, zh-TW: 參考資料, ja: リファレンス}
+    pages: [glossary, libraries]
+
+strings:
+  en:
+    site_title: Taiwan Payments Guide
+    tagline: ECPay and NewebPay, explained for any language
+    skip: Skip to content
+    menu: Menu
+    language: Language
+    on_this_page: On this page
+    output: Output
+    copy: Copy
+    copied: Copied
+    previous: Previous
+    next: Next
+    edit: Edit this page on GitHub
+    not_found: This page does not exist.
+    footer: An open-source guide from the taiwan_payments project. Not affiliated with ECPay, NewebPay or ezPay.
+    support: {text: "Did this guide save you time?", link: Buy me a coffee}
+    glossary: {zh: 中文, en: English, ja: 日本語, meaning: Meaning, filter: Filter terms, empty: No term matches.}
+    errors: {code: Code, vendor: ECPay's message, meaning: What it means}
+    libraries: {library: Library, covers: Covers, updated: Latest release, notes: Notes, official: Official, community: Community, ours: This project, checked: "Links and release dates were last checked on %{date}."}
+    products: {ecpay_payment: ECPay payments, ecpay_invoice: ECPay e-invoices, ecpay_logistics: ECPay logistics, newebpay: NewebPay payments, ezpay: ezPay e-invoices}
+  zh-TW:
+    site_title: 台灣金流串接指南
+    tagline: 不限程式語言的綠界與藍新 API 說明
+    skip: 跳到主要內容
+    menu: 選單
+    language: 語言
+    on_this_page: 本頁內容
+    output: 輸出
+    copy: 複製
+    copied: 已複製
+    previous: 上一頁
+    next: 下一頁
+    edit: 在 GitHub 上編輯此頁
+    not_found: 找不到這個頁面。
+    footer: 這是 taiwan_payments 專案的開放原始碼指南，與綠界科技、藍新金流、ezPay 沒有任何關係。
+    support: {text: 這份指南幫你省下時間了嗎？, link: 請我喝杯咖啡}
+    glossary: {zh: 中文, en: English, ja: 日本語, meaning: 說明, filter: 篩選名詞, empty: 沒有符合的名詞。}
+    errors: {code: 代碼, vendor: 綠界的訊息, meaning: 說明}
+    libraries: {library: 函式庫, covers: 支援範圍, updated: 最新版本, notes: 備註, official: 官方, community: 社群, ours: 本專案, checked: "連結與發布日期的最後檢查日：%{date}。"}
+    products: {ecpay_payment: 綠界金流, ecpay_invoice: 綠界電子發票, ecpay_logistics: 綠界物流, newebpay: 藍新金流, ezpay: ezPay 電子發票}
+  ja:
+    site_title: 台湾決済ガイド
+    tagline: ECPay と NewebPay の API を、言語を問わず解説
+    skip: 本文へスキップ
+    menu: メニュー
+    language: 言語
+    on_this_page: このページの内容
+    output: 出力
+    copy: コピー
+    copied: コピーしました
+    previous: 前へ
+    next: 次へ
+    edit: GitHub でこのページを編集
+    not_found: このページは存在しません。
+    footer: taiwan_payments プロジェクトによるオープンソースのガイドです。ECPay、NewebPay、ezPay とは関係ありません。
+    support: {text: このガイドは役に立ちましたか？, link: コーヒーをおごる}
+    glossary: {zh: 中文, en: English, ja: 日本語, meaning: 意味, filter: 用語を絞り込む, empty: 該当する用語がありません。}
+    errors: {code: コード, vendor: ECPay のメッセージ, meaning: 意味}
+    libraries: {library: ライブラリ, covers: 対応範囲, updated: 最新リリース, notes: 備考, official: 公式, community: コミュニティ, ours: 本プロジェクト, checked: "リンクとリリース日の最終確認日：%{date}"}
+    products: {ecpay_payment: ECPay 決済, ecpay_invoice: ECPay 電子発票, ecpay_logistics: ECPay 物流, newebpay: NewebPay 決済, ezpay: ezPay 電子発票}

@@ -44,8 +44,22 @@ A spec fails if the code sends or receives a field the glossary does not explain
 ## Documentation
 
 - The READMEs' Ruby examples are executed by `spec/docs/readme_spec.rb`, including the values after `# =>`. If you change one README, change the other two. The spec compares their code.
-- The README and the primer exist in English, Traditional Chinese (`.zh-TW.md`) and Japanese (`.ja.md`). The other guides are English only.
+- The README, the primer and the guide site exist in English, Traditional Chinese (`.zh-TW.md`) and Japanese (`.ja.md`). The other guides are English only.
 - Corrections to Chinese and Japanese wording from native speakers are especially valuable.
+
+## The guide site
+
+The site under `site/` explains the vendors' APIs for any programming language. Build it and open `_site/index.html`:
+
+```sh
+bundle exec rake site:build
+```
+
+- **Pages** are Markdown under `site/content/<locale>/`, one file per page and language. English is the source. `spec/site/content_spec.rb` fails when a translation's headings, code, links or tables drift from the English page, so change all three languages together.
+- **Code** never lives in a page. Every example is a file under `site/examples/` that a page pulls in with `{{example NAME}}`, and `spec/site/examples_spec.rb` runs each one and compares what it prints with the `.out` file beside it. An example in a new language needs the same treatment.
+- **Tables** come from data: error codes from the gem's own tables plus `site/data/error_notes.zh-TW.yml`, libraries from `site/data/libraries.yml`, and the glossary from `site/data/glossary.yml`. Every entry needs English, Traditional Chinese and Japanese text.
+- PHP, Node.js, Python and Go examples are skipped when the runtime is missing. CI installs them all and sets `GUIDE_SITE_REQUIRE_RUNTIMES=1`, which turns a skip into a failure.
+- A library is listed when it is maintained, has a licence, and covers something a reader of the guide needs. Update the `checked` date in `site/data/libraries.yml` when you review the list.
 
 ## Style
 

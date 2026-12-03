@@ -1,0 +1,12 @@
+{
+  "PlatformID": 0,
+  "MerchantID": 2000132,
+  "RpHeader": {
+    "Timestamp": 1796296887,
+    "RqID": "194dc186-6711-4562-9dd1-a2da3e9d2394",
+    "Revision": null
+  },
+  "TransCode": 1,
+  "TransMsg": "Success",
+  "Data": "vvdAMLz9ExDnnpaFkuViYPSatH9S6psFksGPOsEt6BWBpEsAfJ+Mfx6I1zUJH7gwKD7xOth9Xx0KNwT9Q3IMdsA+1mBXOJnRH9rCGO5SwAy0Djq4/4bso5oXbMS6lKNUVNIpLJbRoddf9yFCRDW8WDGdv0s2KDsE23GDNwMZYJrWZc2RzP5YWXVpekmTcsFxfozUbKlwk6QPll6lqWVjUs+5/1aGQ8Aws2Moegd3x9WQeZQstgdj8yYfZe7+o0lkrx61KZJOeSN84JrU7QWOS7XPrL+bKDEVrqcyI17N3T9QVTO0TZbB8EM+w1/0Qr5y"
+}

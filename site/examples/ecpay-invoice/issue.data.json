@@ -1,0 +1,32 @@
+{
+  "MerchantID": "2000132",
+  "RelateNumber": "DEMO1796296887A",
+  "CustomerEmail": "buyer@example.com",
+  "Print": "0",
+  "Donation": "0",
+  "CarrierType": "1",
+  "TaxType": "1",
+  "SalesAmount": 1050,
+  "InvType": "07",
+  "vat": "1",
+  "Items": [
+    {
+      "ItemSeq": 1,
+      "ItemName": "Oolong tea",
+      "ItemCount": 2,
+      "ItemWord": "罐",
+      "ItemPrice": 500,
+      "ItemTaxType": "1",
+      "ItemAmount": 1000
+    },
+    {
+      "ItemSeq": 2,
+      "ItemName": "Shipping",
+      "ItemCount": 1,
+      "ItemWord": "式",
+      "ItemPrice": 50,
+      "ItemTaxType": "1",
+      "ItemAmount": 50
+    }
+  ]
+}
