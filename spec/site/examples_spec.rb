@@ -158,6 +158,42 @@ RSpec.describe "guide site examples" do
     end
   end
 
+  describe "ezpay/post_data" do
+    it "prints the PostData_ and CheckCode that ezPay's manual prints" do
+      post_data, check_code, plaintext = read_example("ezpay/post_data.out").lines(chomp: true)
+
+      expect(post_data).to eq(manual_issue_vector[:post_data])
+      expect(check_code).to eq(manual_check_code_vector[:check_code])
+      expect(TaiwanPayments::PhpCompat.parse_query(plaintext)).to eq(manual_issue_vector[:params])
+    end
+
+    GuideSiteExamples.runnable("ezpay/post_data.*.*").each do |file|
+      # ezPay pads to a 32-byte block, and a library's own unpadding refuses
+      # more than 16 bytes of it, so each example takes the padding off itself.
+      it "#{File.basename(file)} reads a PostData_ that carries more than 16 bytes of padding" do
+        plaintext = "TimeStamp=1589511440&LoveCode=01234"
+        expect(32 - (plaintext.bytesize % 32)).to eq(29)
+
+        expect(run_example(file, TaiwanPayments::EzPay::AesCipher.encrypt(plaintext, **ezpay_keys)).lines(chomp: true).last).to eq(plaintext)
+      end
+
+      it "#{File.basename(file)} reads a PostData_ that carries a whole 32 bytes of padding" do
+        plaintext = "RespondType=JSON&Version=1.0&TimeStamp=1589261733&InvoiceNumber="
+        expect(plaintext.bytesize).to eq(64)
+
+        expect(run_example(file, TaiwanPayments::EzPay::AesCipher.encrypt(plaintext, **ezpay_keys)).lines(chomp: true).last).to eq(plaintext)
+      end
+
+      it "#{File.basename(file)} reads a PostData_ padded the ordinary way, as some integrations send it" do
+        plaintext = "TimeStamp=1589511440&LoveCode=01234"
+        ordinary = TaiwanPayments::HexAes.encrypt(plaintext, **ezpay_keys)
+        expect(ordinary).not_to eq(TaiwanPayments::EzPay::AesCipher.encrypt(plaintext, **ezpay_keys))
+
+        expect(run_example(file, ordinary).lines(chomp: true).last).to eq(plaintext)
+      end
+    end
+  end
+
   describe "sample messages" do
     it "shows a card callback that verifies and reads as paid" do
       notification = payments.notification(fields_from("ecpay/callback.fields.txt"))
@@ -214,6 +250,25 @@ RSpec.describe "guide site examples" do
       stub_request(:post, "https://einvoice-stage.ecpay.com.tw/B2CInvoice/GetIssue").to_return(body: read_example("ecpay-invoice/error.response.json"))
 
       expect { invoices.find(order_no: "ORD1001") }.to raise_error(TaiwanPayments::ApiError) { |error| expect(error.code).to eq("T110") }
+    end
+
+    it "shows an ezPay answer that carries the CheckCode its example computes, with its Result beside it" do
+      answer = read_example("ezpay/issue.response.json")
+      stub_request(:post, "#{EzPayHelpers::HOST}/Api/invoice_issue").to_return(body: answer)
+
+      result = ezpay_client.issue(TaiwanPayments::Invoice.new(order_no: "201409170000001", buyer: {email: "buyer@example.com"},
+        items: [{name: "Tea", unit_price: 500}]))
+
+      expect(result).to have_attributes(invoice_no: "AB10000001", random_number: "0142", issued_at: Time.new(2014, 6, 13, 13, 54, 16, "+08:00"))
+      expect(result.raw["CheckCode"]).to eq(read_example("ezpay/post_data.out").lines(chomp: true)[1])
+      expect(JSON.parse(JSON.parse(answer).fetch("Result"))).to eq(JSON.parse(read_example("ezpay/issue.result.json")))
+    end
+
+    it "shows an ezPay refusal as the gem reports it" do
+      stub_request(:post, "#{EzPayHelpers::HOST}/Api/invoice_issue").to_return(body: read_example("ezpay/error.response.json"))
+      invoice = TaiwanPayments::Invoice.new(order_no: "ORD1001", buyer: {email: "buyer@example.com"}, items: [{name: "Tea", unit_price: 500}])
+
+      expect { ezpay_client.issue(invoice) }.to raise_error(TaiwanPayments::ApiError) { |error| expect(error.code).to eq("LIB10003") }
     end
 
     it "contains only JSON that parses" do

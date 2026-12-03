@@ -33,13 +33,15 @@ navigation:
     pages: [ecpay-invoice/index, ecpay-invoice/encryption, ecpay-invoice/issue, ecpay-invoice/void-and-allowance, ecpay-invoice/lookup, ecpay-invoice/errors]
   - title: {en: NewebPay, zh-TW: 藍新金流, ja: NewebPay}
     pages: [newebpay/index, newebpay/trade-info]
+  - title: {en: ezPay e-invoices, zh-TW: ezPay 電子發票, ja: ezPay 電子発票}
+    pages: [ezpay/index, ezpay/post-data]
   - title: {en: Reference, zh-TW: 參考資料, ja: リファレンス}
     pages: [glossary, libraries]
 
 strings:
   en:
     site_title: Taiwan Payments Guide
-    tagline: ECPay and NewebPay, explained for any language
+    tagline: ECPay, NewebPay and ezPay, explained for any language
     skip: Skip to content
     menu: Menu
     language: Language
@@ -59,7 +61,7 @@ strings:
     products: {ecpay_payment: ECPay payments, ecpay_invoice: ECPay e-invoices, ecpay_logistics: ECPay logistics, newebpay: NewebPay payments, ezpay: ezPay e-invoices}
   zh-TW:
     site_title: 台灣金流串接指南
-    tagline: 不限程式語言的綠界與藍新 API 說明
+    tagline: 不限程式語言的綠界、藍新與 ezPay API 說明
     skip: 跳到主要內容
     menu: 選單
     language: 語言
@@ -79,7 +81,7 @@ strings:
     products: {ecpay_payment: 綠界金流, ecpay_invoice: 綠界電子發票, ecpay_logistics: 綠界物流, newebpay: 藍新金流, ezpay: ezPay 電子發票}
   ja:
     site_title: 台湾決済ガイド
-    tagline: ECPay と NewebPay の API を、言語を問わず解説
+    tagline: ECPay、NewebPay、ezPay の API を、言語を問わず解説
     skip: 本文へスキップ
     menu: メニュー
     language: 言語

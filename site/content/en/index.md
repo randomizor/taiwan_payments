@@ -1,7 +1,7 @@
 ---
 title: Taiwan Payments Guide
 nav: Overview
-description: How ECPay and NewebPay work on the wire. The requests, the signatures, the callbacks and the error codes, with examples you can run in any language.
+description: How ECPay, NewebPay and ezPay work on the wire. The requests, the signatures, the callbacks and the error codes, with examples you can run in any language.
 ---
 
 Taiwan's payment providers document their APIs in Chinese, publish sample code for only a few languages, and sign every message with a hash key and IV scheme that is easy to get almost right. This guide explains the protocols themselves, so you can integrate from PHP, Node.js, Python, Go, Ruby or anything else that can make an HTTP request.
@@ -38,6 +38,7 @@ ECPay publishes test merchants that anyone may use, so the ECPay examples work a
 | ECPay payments | Run against ECPay's stage environment. A successful card capture or refund is the exception, because it needs a person to complete a card payment in a browser first. |
 | ECPay e-invoices | Run against ECPay's stage environment: issue, look up, allowance and void. |
 | NewebPay | The encryption and hash match the sample values in NewebPay's manual, and every example decrypts the callback the manual prints. The requests have not yet been run against NewebPay. |
+| ezPay e-invoices | The encryption and hashes match the sample values in ezPay's manuals. The requests have not yet been run against ezPay. |
 
 ## New to payments in Taiwan? {#new}
 
