@@ -32,3 +32,23 @@ prints beside them (`MS127874575`):
 The gem has not been run against NewebPay's test environment yet, so there
 are no recorded responses. When there are, they go beside these, recorded
 with a test merchant's keys and never a production merchant's.
+
+## ezPay
+
+Files under `ezpay/manual/` are not recordings either. They are sample values
+printed in ezPay's e-invoice manual (EZP_INVI_1.2.2, 電子發票技術串接手冊), with
+the line breaks of the printed page removed:
+
+- `issue_post_data.txt`: the encrypted `PostData_` of appendix 1, made with
+  the sample keys the manual prints beside it.
+- `issue_response.json`, `trigger_response.json`, `void_response.json`,
+  `allowance_response.json`, `void_allowance_response.json` and
+  `search_response.json`: the JSON examples of sections 4 to 8.
+
+The responses show what ezPay's answers look like, and nothing more: each
+`CheckCode` in them was made with a key the manual does not print, and two
+of the examples share one. Specs that need a `CheckCode` that verifies build
+their response with `TaiwanPayments::Testing`.
+
+The gem has not been run against ezPay's test environment yet. Recorded
+responses, when there are some, go beside these.
