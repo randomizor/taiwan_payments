@@ -1,0 +1,30 @@
+name: Release
+
+# Publishes the gem to RubyGems.org when a version tag is pushed. It signs in
+# through trusted publishing, so no API key is stored anywhere. For that,
+# RubyGems.org must list this workflow as a trusted publisher of the gem:
+# owner randomizor, repository taiwan_payments, workflow release.yml,
+# environment release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - uses: rubygems/release-gem@v1
