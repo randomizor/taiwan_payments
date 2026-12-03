@@ -1,0 +1,543 @@
+# NewebPay payment fields: NewebPay's name, its Chinese label in NewebPay's manual,
+# what it means, and where it appears in this gem.
+# docs/glossary/newebpay-payment.md is generated from this file by `rake docs:glossary`.
+title: NewebPay payment fields
+title_zh: 藍新金流幕前支付欄位對照表
+title_ja: NewebPay 決済のフィールド一覧
+reference: https://www.newebpay.com/website/Page/content/download_api
+fields:
+  MerchantID:
+    zh: 商店代號
+    en: Merchant ID issued by NewebPay, starting with MS. It travels beside the encrypted data and again inside it.
+    ja: NewebPay が発行する加盟店 ID で、MS から始まります。暗号化データの外側と内側の両方に入ります。
+    gem: '`merchant_id:` on the client'
+  TradeInfo:
+    zh: 交易資料 AES 加密
+    en: Every other parameter as a URL-encoded query string, encrypted with AES-256-CBC and written as lowercase hex. Callbacks arrive wrapped the same way.
+    ja: ほかのすべてのパラメーターを URL エンコードしたクエリ文字列にし、AES-256-CBC で暗号化して小文字の 16 進数で表したものです。コールバックも同じ形で届きます。
+    gem: 'set automatically; `client.encrypt`, `client.decrypt`'
+  TradeSha:
+    zh: 交易資料 SHA256 加密
+    en: SHA256 over the hash key, TradeInfo and the hash IV, in uppercase hex. The gem adds it to a checkout and verifies it on every callback.
+    ja: ハッシュキー、TradeInfo、ハッシュ IV から計算する SHA256 で、大文字の 16 進数です。gem が決済リクエストに付加し、すべてのコールバックで検証します。
+    gem: '`client.trade_sha`'
+  Version:
+    zh: 串接程式版本
+    en: API version. 2.3 for the payment page; each of the other APIs has its own.
+    ja: API のバージョンです。決済ページは 2.3 で、ほかの API はそれぞれ別のバージョンを持ちます。
+    gem: 'set automatically'
+  EncryptType:
+    zh: 加密模式
+    en: 1 asks for AES-GCM in place of AES-CBC. The gem does not send it and refuses callbacks that use it.
+    ja: 1 を指定すると AES-CBC の代わりに AES-GCM が使われます。gem はこれを送信せず、AES-GCM のコールバックは拒否します。
+    gem: 'not supported; pass through `extra:` at your own risk'
+  RespondType:
+    zh: 回傳格式
+    en: 'Format of the result, JSON or String (one query string). The gem asks for JSON and reads both.'
+    ja: 結果の形式で、JSON または String（1 本のクエリ文字列）です。gem は JSON を指定し、どちらの形式も読み取れます。
+    gem: 'set automatically'
+  TimeStamp:
+    zh: 時間戳記
+    en: Unix time of the request. NewebPay rejects one that is more than 120 seconds off.
+    ja: リクエストの Unix 時間です。120 秒を超えてずれていると NewebPay に拒否されます。
+    gem: '`timestamp:`'
+  LangType:
+    zh: 語系
+    en: 'Language of the payment page: zh-tw, en or jp.'
+    ja: 決済ページの言語です。zh-tw、en、jp のいずれかです。
+    gem: '`language:`'
+  MerchantOrderNo:
+    zh: 商店訂單編號
+    en: Your unique order number, up to 30 letters, digits and underscores. A number cannot be used twice, even after an attempt that was never paid.
+    ja: 加盟店側で一意に決める注文番号で、英数字とアンダースコアで 30 文字までです。支払われなかった試行のあとでも、同じ番号は二度と使えません。
+    gem: '`order_no`'
+  Amt:
+    zh: 訂單金額
+    en: Amount in whole TWD.
+    ja: 金額です。新台湾ドル（TWD）の整数で指定します。
+    gem: '`amount`'
+  ItemDesc:
+    zh: 商品資訊
+    en: What is being sold, shown on the payment page. Up to 50 characters, with no line breaks.
+    ja: 販売する商品の説明で、決済ページに表示されます。50 文字までで、改行は使えません。
+    gem: '`description:`'
+  TradeLimit:
+    zh: 交易有效時間
+    en: Seconds the customer has to finish paying, from 60 to 900.
+    ja: 購入者が支払いを完了するまでの制限時間（秒）です。60〜900 の範囲で指定します。
+    gem: '`trade_limit:`'
+  ExpireDate:
+    zh: 繳費有效期限
+    en: Last day to pay for ATM, convenience store and barcode payments. In a callback, the deadline of the payment code that was issued.
+    ja: ATM、コンビニ、バーコード払いの支払期限日です。コールバックでは、発行された支払いコードの期限を表します。
+    gem: '`expires_on:`, `payment_instructions.expires_at`'
+  ReturnURL:
+    zh: 支付完成返回商店網址
+    en: Where the customer's browser is sent, with the result, after paying. It may never arrive, and it must differ from NotifyURL.
+    ja: 支払い後に、購入者のブラウザーが結果とともに送られる先です。届かないこともあり、NotifyURL とは別の URL にする必要があります。
+    gem: '`return_url:`'
+  NotifyURL:
+    zh: 支付通知網址
+    en: Server-to-server webhook that receives the payment result. Answer with HTTP 200; NewebPay retries three times and then gives up.
+    ja: 決済結果を受け取るサーバー間の Webhook です。HTTP 200 で応答してください。NewebPay は 3 回再送したあと、送信をやめます。
+    gem: '`notify_url:`'
+  CustomerURL:
+    zh: 商店取號網址
+    en: Where the customer's browser is sent once an ATM account, store code or barcode has been issued. Without it NewebPay shows the code on its own page.
+    ja: ATM の口座番号、コンビニのコード、バーコードが発行されたあとに、購入者のブラウザーが送られる先です。指定しない場合は NewebPay のページにコードが表示されます。
+    gem: '`customer_url:`'
+  ClientBackURL:
+    zh: 返回商店網址
+    en: Address of the "back to shop" button on the payment page.
+    ja: 決済ページの「ショップに戻る」ボタンのリンク先です。
+    gem: '`client_back_url:`'
+  Email:
+    zh: 付款人電子信箱
+    en: The customer's email address, where NewebPay sends its payment notice.
+    ja: 購入者のメールアドレスです。NewebPay からの支払い通知がここに送られます。
+    gem: '`email:`'
+  EmailModify:
+    zh: 付款人電子信箱是否開放修改
+    en: 'Whether the customer may change the email on the payment page: 1 yes, 0 no.'
+    ja: 購入者が決済ページでメールアドレスを変更できるかどうかです。1 は可、0 は不可です。
+    gem: '`email_editable:`'
+  OrderComment:
+    zh: 商店備註
+    en: A note shown to the customer on the payment page, up to 300 characters.
+    ja: 決済ページで購入者に表示されるメモです。300 文字までです。
+    gem: '`comment:`'
+  P3D:
+    zh: 3D 交易
+    en: 1 requires 3-D Secure, or a passkey where the merchant has it, for a card payment.
+    ja: 1 を指定すると、カード決済で 3-D セキュア（加盟店が有効にしていればパスキー）を必須にします。
+    gem: '`three_d_secure:`'
+  CREDIT:
+    zh: 信用卡一次付清啟用
+    en: 1 offers a one-off credit card payment.
+    ja: 1 を指定すると、クレジットカードの一括払いを選べるようになります。
+    gem: '`payment_methods: [:credit]`'
+  InstFlag:
+    zh: 信用卡分期付款啟用
+    en: Instalment terms to offer, joined with commas (3, 6, 8, 12, 18, 24, 30), or 1 for every term the merchant has.
+    ja: 提示する分割回数をカンマで連結したものです（3、6、8、12、18、24、30）。1 を指定すると、加盟店で利用できるすべての回数になります。
+    gem: '`installments:`'
+  CreditRed:
+    zh: 信用卡紅利啟用
+    en: 1 offers payment with the card's reward points.
+    ja: 1 を指定すると、カードのポイントを使った支払いを選べるようになります。
+    gem: '`redeem:`'
+  UNIONPAY:
+    zh: 信用卡銀聯卡啟用
+    en: 1 offers UnionPay cards.
+    ja: 1 を指定すると、銀聯カード（UnionPay）を選べるようになります。
+    gem: '`payment_methods: [:union_pay]`'
+  CREDITAE:
+    zh: 信用卡美國運通卡啟用
+    en: 1 offers American Express cards.
+    ja: 1 を指定すると、アメリカン・エキスプレスのカードを選べるようになります。
+    gem: '`payment_methods: [:amex]`'
+  APPLEPAY:
+    zh: Apple Pay 啟用
+    en: 1 offers Apple Pay.
+    ja: 1 を指定すると、Apple Pay を選べるようになります。
+    gem: '`payment_methods: [:apple_pay]`'
+  ANDROIDPAY:
+    zh: Google Pay 啟用
+    en: 1 offers Google Pay. NewebPay kept the old name for this switch and reports the payment as GOOGLEPAY.
+    ja: 1 を指定すると、Google Pay を選べるようになります。NewebPay はこのスイッチに旧名称を残しており、決済結果では GOOGLEPAY と報告します。
+    gem: '`payment_methods: [:google_pay]`'
+  SAMSUNGPAY:
+    zh: Samsung Pay 啟用
+    en: 1 offers Samsung Pay.
+    ja: 1 を指定すると、Samsung Pay を選べるようになります。
+    gem: '`payment_methods: [:samsung_pay]`'
+  LINEPAY:
+    zh: LINE Pay 啟用
+    en: 1 offers LINE Pay.
+    ja: 1 を指定すると、LINE Pay を選べるようになります。
+    gem: '`payment_methods: [:line_pay]`'
+  WEBATM:
+    zh: WEBATM 啟用
+    en: 1 offers online banking with a card reader. Hidden for orders over NT$49,999 and on mobile devices.
+    ja: 1 を指定すると、カードリーダーを使うオンラインバンキングを選べるようになります。49,999 元を超える注文とモバイル端末では表示されません。
+    gem: '`payment_methods: [:web_atm]`'
+  VACC:
+    zh: ATM 轉帳啟用
+    en: 1 offers a bank transfer to a virtual account. Hidden for orders over NT$49,999.
+    ja: 1 を指定すると、バーチャル口座への銀行振込を選べるようになります。49,999 元を超える注文では表示されません。
+    gem: '`payment_methods: [:atm]`'
+  CVS:
+    zh: 超商代碼繳費啟用
+    en: 1 offers payment at a convenience store with a code, for orders from NT$30 to NT$20,000.
+    ja: 1 を指定すると、コードを使ったコンビニ払いを選べるようになります。30〜20,000 元の注文が対象です。
+    gem: '`payment_methods: [:cvs]`'
+  BARCODE:
+    zh: 超商條碼繳費啟用
+    en: 1 offers payment at a convenience store with printed barcodes, for orders from NT$20 to NT$40,000.
+    ja: 1 を指定すると、印刷したバーコードを使ったコンビニ払いを選べるようになります。20〜40,000 元の注文が対象です。
+    gem: '`payment_methods: [:barcode]`'
+  ESUNWALLET:
+    zh: 玉山 Wallet 啟用
+    en: 1 offers E.SUN Wallet.
+    ja: 1 を指定すると、玉山 Wallet を選べるようになります。
+    gem: '`payment_methods: [:esun_wallet]`'
+  TAIWANPAY:
+    zh: 台灣 Pay 啟用
+    en: 1 offers Taiwan Pay.
+    ja: 1 を指定すると、台湾 Pay を選べるようになります。
+    gem: '`payment_methods: [:taiwan_pay]`'
+  TWQR:
+    zh: TWQR 啟用
+    en: 1 offers TWQR, the shared QR code of Taiwan's banks and wallets.
+    ja: 1 を指定すると、台湾の銀行と電子ウォレット共通の QR コードである TWQR を選べるようになります。
+    gem: '`payment_methods: [:twqr]`'
+  BITOPRO:
+    zh: BitoPro 啟用
+    en: 1 offers payment through the BitoPro exchange.
+    ja: 1 を指定すると、BitoPro 取引所を通じた支払いを選べるようになります。
+    gem: '`payment_methods: [:bitopro]`'
+  EZPALIPAY:
+    zh: 簡單付支付寶啟用
+    en: 1 offers Alipay through ezPay. The manual's query section spells the same method EZALIPAY.
+    ja: 1 を指定すると、ezPay 経由の Alipay を選べるようになります。マニュアルの照会の節では、同じ方法が EZALIPAY と表記されています。
+    gem: '`payment_methods: [:alipay]`'
+  EZPWECHAT:
+    zh: 簡單付微信支付啟用
+    en: 1 offers WeChat Pay through ezPay. The manual's query section spells the same method EZWECHAT.
+    ja: 1 を指定すると、ezPay 経由の WeChat Pay を選べるようになります。マニュアルの照会の節では、同じ方法が EZWECHAT と表記されています。
+    gem: '`payment_methods: [:wechat_pay]`'
+  Status:
+    zh: 回傳狀態
+    en: SUCCESS, or an error code such as MPG03009. SUCCESS alone does not mean paid, because a payment code that was issued says SUCCESS too.
+    ja: SUCCESS、または MPG03009 のようなエラーコードです。支払いコードの発行でも SUCCESS になるため、SUCCESS だけでは支払い済みとは言えません。
+    gem: '`status_code`, `status`, `paid?`'
+  Message:
+    zh: 回傳訊息
+    en: NewebPay's description of the result, in Chinese.
+    ja: NewebPay による結果の説明で、中国語です。
+    gem: '`message`'
+  Result:
+    zh: 回傳內容
+    en: The fields of the result, nested as an object in the JSON format. The gem flattens them into one Hash.
+    ja: 結果の各フィールドで、JSON 形式ではオブジェクトとして入れ子になっています。gem はこれを 1 つの Hash に平坦化します。
+    gem: '`raw`'
+  TradeNo:
+    zh: 藍新金流交易序號
+    en: NewebPay's own number for the transaction. A capture or refund can look the order up by it.
+    ja: NewebPay が取引に割り当てる番号です。請求確定や返金では、この番号で注文を指定することもできます。
+    gem: '`trade_no`'
+  PaymentType:
+    zh: 支付方式
+    en: 'The method used, in NewebPay''s naming: CREDIT, VACC, WEBATM, CVS, BARCODE and so on.'
+    ja: 使われた支払い方法で、NewebPay の名称で表されます。CREDIT、VACC、WEBATM、CVS、BARCODE などです。
+    gem: '`payment_type`, `payment_method`'
+  PaymentMethod:
+    zh: 交易類別
+    en: 'The kind of card payment: CREDIT, FOREIGN, UNIONPAY, APPLEPAY, GOOGLEPAY, SAMSUNGPAY or DCC. It is what tells the card wallets apart.'
+    ja: カード決済の種類です。CREDIT、FOREIGN、UNIONPAY、APPLEPAY、GOOGLEPAY、SAMSUNGPAY、DCC のいずれかで、カード系ウォレットの区別に使います。
+    gem: '`payment_method`'
+  PayTime:
+    zh: 支付完成時間
+    en: When the payment completed, in Taiwan time. Empty until money has moved, which is how a payment is told from a payment code that was issued.
+    ja: 支払いが完了した日時で、台湾時間です。入金されるまでは空で、これによって支払い完了と支払いコードの発行を区別します。
+    gem: '`paid_at`'
+  IP:
+    zh: 交易 IP
+    en: The customer's IP address when paying or getting a payment code.
+    ja: 支払い時、または支払いコード取得時の購入者の IP アドレスです。
+    gem: '`raw["IP"]`'
+  EscrowBank:
+    zh: 款項保管銀行
+    en: Bank that holds the funds in escrow, such as HNCB.
+    ja: 代金を信託保管する銀行です。HNCB などが入ります。
+    gem: '`raw["EscrowBank"]`'
+  RespondCode:
+    zh: 金融機構回應碼
+    en: The bank's response code for a card payment. 00 means approved.
+    ja: カード決済に対する銀行の応答コードです。00 は承認を表します。
+    gem: '`raw["RespondCode"]`'
+  Auth:
+    zh: 授權碼
+    en: Authorisation code from the card issuer.
+    ja: カード発行会社が返すオーソリ（承認）コードです。
+    gem: '`raw["Auth"]`'
+  Card6No:
+    zh: 卡號前六碼
+    en: First six digits of the card number.
+    ja: カード番号の先頭 6 桁です。
+    gem: '`raw["Card6No"]`'
+  Card4No:
+    zh: 卡號末四碼
+    en: Last four digits of the card number.
+    ja: カード番号の末尾 4 桁です。
+    gem: '`raw["Card4No"]`'
+  Exp:
+    zh: 信用卡有效年月
+    en: Card expiry as year and month, four digits. NewebPay sends it, although the field table of its manual does not list it.
+    ja: カードの有効期限で、年と月を 4 桁で表します。マニュアルのフィールド一覧にはありませんが、NewebPay から実際に送られてきます。
+    gem: '`raw["Exp"]`'
+  AuthBank:
+    zh: 收單金融機構
+    en: Acquiring bank, such as KGI or Esun.
+    ja: アクワイアラー（加盟店契約銀行）です。KGI や Esun などが入ります。
+    gem: '`raw["AuthBank"]`'
+  TokenUseStatus:
+    zh: 信用卡快速結帳使用狀態
+    en: 'Whether saved-card checkout was used: 0 no, 1 set up for the first time, 2 used, 9 cancelled.'
+    ja: カード情報を保存するクイック決済の利用状況です。0 は未使用、1 は初回設定、2 は使用、9 は解除を表します。
+    gem: '`raw["TokenUseStatus"]`'
+  Inst:
+    zh: 分期-期別
+    en: Number of instalments. 0 for a one-off payment.
+    ja: 分割回数です。一括払いでは 0 になります。
+    gem: '`raw["Inst"]`'
+  InstFirst:
+    zh: 分期-首期金額
+    en: Amount of the first instalment.
+    ja: 分割払いの初回の金額です。
+    gem: '`raw["InstFirst"]`'
+  InstEach:
+    zh: 分期-每期金額
+    en: Amount of each later instalment.
+    ja: 分割払いの 2 回目以降の各回の金額です。
+    gem: '`raw["InstEach"]`'
+  ECI:
+    zh: ECI 值
+    en: 3-D Secure result from the card network. Empty when the payment did not use 3-D Secure.
+    ja: カードブランドが返す 3-D セキュアの結果です。3-D セキュアを使わなかった決済では空になります。
+    gem: '`raw["ECI"]`'
+  ExpireTime:
+    zh: 繳費截止時間
+    en: 'Time of day the payment code expires. The manual shows 235959 and real callbacks carry 23:59:59. The gem reads both.'
+    ja: 支払いコードの期限の時刻です。マニュアルには 235959 とありますが、実際のコールバックでは 23:59:59 の形で届きます。gem はどちらも読み取れます。
+    gem: '`payment_instructions.expires_at`'
+  BankCode:
+    zh: 金融機構代碼
+    en: Bank code of the virtual account the customer transfers to.
+    ja: 購入者が振り込むバーチャル口座の銀行コードです。
+    gem: '`payment_instructions.bank_code`'
+  CodeNo:
+    zh: 繳費代碼
+    en: The account number to transfer to for ATM, or the code to type into a convenience store kiosk.
+    ja: ATM の場合は振込先の口座番号、コンビニの場合は店頭端末に入力するコードです。
+    gem: '`payment_instructions.virtual_account`, `payment_instructions.payment_no`'
+  Barcode_1:
+    zh: 第一段條碼
+    en: First of the three barcodes to print for payment at a convenience store counter.
+    ja: コンビニのレジで支払うために印刷する 3 本のバーコードのうち、1 本目です。
+    gem: '`payment_instructions.barcodes`'
+  Barcode_2:
+    zh: 第二段條碼
+    en: Second of the three barcodes.
+    ja: 3 本のバーコードのうち、2 本目です。
+    gem: '`payment_instructions.barcodes`'
+  Barcode_3:
+    zh: 第三段條碼
+    en: Third of the three barcodes.
+    ja: 3 本のバーコードのうち、3 本目です。
+    gem: '`payment_instructions.barcodes`'
+  PayBankCode:
+    zh: 付款人金融機構代碼
+    en: Bank code of the account the customer paid from, for ATM and WebATM payments.
+    ja: ATM および WebATM の支払いで、購入者が支払いに使った口座の銀行コードです。
+    gem: '`raw["PayBankCode"]`'
+  PayerAccount5Code:
+    zh: 付款人金融機構帳號末五碼
+    en: Last five digits of the account the customer paid from. Empty when the bank does not report it.
+    ja: 購入者が支払いに使った口座番号の末尾 5 桁です。銀行から通知されない場合は空になります。
+    gem: '`raw["PayerAccount5Code"]`'
+  PayStore:
+    zh: 繳費超商
+    en: 'Chain where a barcode payment was made: SEVEN, FAMILY, OK or HILIFE.'
+    ja: バーコード払いが行われたコンビニチェーンです。SEVEN、FAMILY、OK、HILIFE のいずれかです。
+    gem: '`raw["PayStore"]`'
+  StoreID:
+    zh: 繳費門市代號
+    en: The store where a convenience store code was paid.
+    ja: コンビニのコード払いが行われた店舗のコードです。
+    gem: '`raw["StoreID"]`'
+  StoreType:
+    zh: 繳費門市類別 / 超商類別名稱
+    en: The convenience store chain, as a number for a code payment and as a name for store pickup.
+    ja: コンビニチェーンです。コード払いでは数値、店舗受け取りでは名称で表されます。
+    gem: '`raw["StoreType"]`'
+  StoreCode:
+    zh: 超商門市編號
+    en: Code of the store chosen for pickup.
+    ja: 受け取り先として選ばれた店舗のコードです。
+    gem: '`raw["StoreCode"]`'
+  StoreName:
+    zh: 超商門市名稱
+    en: Name of the store chosen for pickup.
+    ja: 受け取り先として選ばれた店舗の名称です。
+    gem: '`raw["StoreName"]`'
+  StoreAddr:
+    zh: 超商門市地址
+    en: Address of the store chosen for pickup.
+    ja: 受け取り先として選ばれた店舗の住所です。
+    gem: '`raw["StoreAddr"]`'
+  TradeType:
+    zh: 取件交易方式
+    en: 'How a store pickup order is paid: 1 at the counter on collection, 3 no payment at pickup.'
+    ja: 店舗受け取りの注文の支払い方法です。1 は受け取り時にレジで支払い、3 は受け取り時の支払いなしです。
+    gem: '`raw["TradeType"]`, `store_pickup?`'
+  CVSCOMName:
+    zh: 取貨人
+    en: Name of the person collecting a store pickup order.
+    ja: 店舗受け取りの注文を受け取る人の氏名です。
+    gem: '`raw["CVSCOMName"]`'
+  CVSCOMPhone:
+    zh: 取貨人手機號碼
+    en: Mobile number of the person collecting a store pickup order.
+    ja: 店舗受け取りの注文を受け取る人の携帯電話番号です。
+    gem: '`raw["CVSCOMPhone"]`'
+  LgsNo:
+    zh: 物流寄件單號
+    en: Shipping number of a store pickup order.
+    ja: 店舗受け取りの注文の配送番号です。
+    gem: '`raw["LgsNo"]`'
+  LgsType:
+    zh: 物流型態
+    en: 'Kind of store pickup: B2C from a warehouse, C2C from store to store.'
+    ja: 店舗受け取りの種類です。B2C は倉庫からの発送、C2C は店舗から店舗への発送を表します。
+    gem: '`raw["LgsType"]`'
+  TradeStatus:
+    zh: 支付狀態
+    en: 'In a query: 0 unpaid, 1 paid, 2 failed, 3 cancelled, 6 refunded. In a buy-now-pay-later callback: 0 under review, 1 paid, 2 failed.'
+    ja: 照会では、0 は未払い、1 は支払い済み、2 は失敗、3 は取消、6 は返金済みです。後払いのコールバックでは、0 は審査中、1 は支払い済み、2 は失敗を表します。
+    gem: '`trade.status`, `trade.status_code`, `paid?`'
+  CheckValue:
+    zh: 檢查碼
+    en: SHA256 over Amt, MerchantID and MerchantOrderNo between the two keys. It signs a query request.
+    ja: 2 つのキーで Amt、MerchantID、MerchantOrderNo を挟んで計算する SHA256 で、照会リクエストの署名です。
+    gem: 'set automatically'
+  CheckCode:
+    zh: 檢核碼
+    en: SHA256 over Amt, MerchantID, MerchantOrderNo and TradeNo between the two keys. The gem verifies it on a query result.
+    ja: 2 つのキーで Amt、MerchantID、MerchantOrderNo、TradeNo を挟んで計算する SHA256 です。gem は照会結果でこれを検証します。
+    gem: 'verified automatically'
+  CreateTime:
+    zh: 交易建立時間
+    en: When NewebPay received the order, in Taiwan time.
+    ja: NewebPay が注文を受け付けた日時で、台湾時間です。
+    gem: '`trade.ordered_at`'
+  FundTime:
+    zh: 預計撥款日
+    en: The day NewebPay expects to pay the funds out. 0000-00-00 until it is known.
+    ja: NewebPay が代金を払い出す予定日です。決まるまでは 0000-00-00 になります。
+    gem: '`trade["FundTime"]`'
+  CloseAmt:
+    zh: 請款金額
+    en: Amount captured so far. Null before any capture.
+    ja: これまでに請求確定された金額です。請求確定の前は null になります。
+    gem: '`trade["CloseAmt"]`'
+  CloseStatus:
+    zh: 請款狀態
+    en: 'Capture progress: 0 none, 1 requested, 2 processing, 3 completed, 4 failed.'
+    ja: 請求確定の進行状況です。0 は未請求、1 は申請中、2 は処理中、3 は完了、4 は失敗を表します。
+    gem: '`trade.capture_status`'
+  BackBalance:
+    zh: 可退款餘額
+    en: TWD that can still be refunded to the card.
+    ja: カードにまだ返金できる金額（TWD）です。
+    gem: '`trade.refundable_amount`'
+  BackStatus:
+    zh: 退款狀態
+    en: 'Refund progress: 0 none, 1 requested, 2 processing, 3 completed, 4 failed.'
+    ja: 返金の進行状況です。0 は未返金、1 は申請中、2 は処理中、3 は完了、4 は失敗を表します。
+    gem: '`trade.refund_status`'
+  RespondMsg:
+    zh: 授權結果訊息
+    en: The bank's message about the authorisation.
+    ja: オーソリ（承認）に関する銀行からのメッセージです。
+    gem: '`trade["RespondMsg"]`'
+  MerchantID_:
+    zh: 商店代號
+    en: The merchant ID, under the name the card capture, refund and cancellation APIs use.
+    ja: 加盟店 ID です。カードの請求確定、返金、取消の API ではこの名前で送ります。
+    gem: 'set automatically'
+  PostData_:
+    zh: 加密資料
+    en: The parameters of a capture, refund or cancellation, encrypted the way TradeInfo is.
+    ja: 請求確定、返金、取消のパラメーターを、TradeInfo と同じ方法で暗号化したものです。
+    gem: 'set automatically; `Testing.newebpay_request` reads it'
+  IndexType:
+    zh: 單號類別
+    en: 'Which number identifies the order: 1 MerchantOrderNo, 2 TradeNo.'
+    ja: 注文を指定する番号の種類です。1 は MerchantOrderNo、2 は TradeNo を表します。
+    gem: '2 when `trade_no:` is given'
+  CloseType:
+    zh: 請款或退款
+    en: 1 captures, 2 refunds.
+    ja: 1 は請求確定、2 は返金を表します。
+    gem: '`capture`, `refund`'
+  Cancel:
+    zh: 取消請款或退款
+    en: 1 withdraws a capture or refund that the bank has not processed yet.
+    ja: 1 を指定すると、銀行がまだ処理していない請求確定または返金を取り下げます。
+    gem: '`cancel_capture`, `cancel_refund`'
+  UID_:
+    zh: 商店代號
+    en: The merchant ID, under the name the e-wallet refund API uses.
+    ja: 加盟店 ID です。電子ウォレットの返金 API ではこの名前で送ります。
+    gem: 'set automatically'
+  Version_:
+    zh: 串接程式版本
+    en: Version of the e-wallet refund API, 1.0.
+    ja: 電子ウォレットの返金 API のバージョンで、1.0 です。
+    gem: 'set automatically'
+  RespondType_:
+    zh: 回傳格式
+    en: Format of the e-wallet refund's answer. Always JSON.
+    ja: 電子ウォレットの返金に対する応答の形式です。常に JSON です。
+    gem: 'set automatically'
+  EncryptData_:
+    zh: 加密資料
+    en: The parameters of an e-wallet refund as JSON, encrypted with AES-256-CBC. Every other API encrypts a query string.
+    ja: 電子ウォレットの返金のパラメーターを JSON にし、AES-256-CBC で暗号化したものです。ほかの API はすべてクエリ文字列を暗号化します。
+    gem: 'set automatically; `Testing.newebpay_request` reads it'
+  HashData_:
+    zh: 雜湊資料
+    en: SHA256 over EncryptData_, computed the way TradeSha is.
+    ja: EncryptData_ から計算する SHA256 です。TradeSha と同じ方法で計算します。
+    gem: 'set automatically'
+  Amount:
+    zh: 退款金額
+    en: Amount of an e-wallet refund, in whole TWD.
+    ja: 電子ウォレットの返金額です。新台湾ドル（TWD）の整数で指定します。
+    gem: '`amount:` on `refund_wallet`'
+  EncryptData:
+    zh: 加密資料
+    en: The details of an e-wallet refund in the answer, encrypted with the merchant's keys.
+    ja: 応答に含まれる電子ウォレットの返金の詳細で、加盟店のキーで暗号化されています。
+    gem: 'decrypted automatically'
+  HashData:
+    zh: 雜湊資料
+    en: SHA256 over EncryptData. The gem reads the refund's details only when it verifies.
+    ja: EncryptData から計算する SHA256 です。gem は、これを検証できた場合にだけ返金の詳細を読み取ります。
+    gem: 'verified automatically'
+  UID:
+    zh: 商店代號
+    en: The merchant ID, as the e-wallet refund API echoes it.
+    ja: 加盟店 ID です。電子ウォレットの返金 API の応答にそのまま返されます。
+    gem: '`result.raw["UID"]`'
+  Encoding:
+    zh: 編碼格式
+    en: Sent empty in the answer to an e-wallet refund. The manual shows it in a sample without explaining it.
+    ja: 電子ウォレットの返金の応答に空で入ります。マニュアルではサンプルに出てくるだけで、説明はありません。
+    gem: '`result.raw["Encoding"]`'
+  RefundAmount:
+    zh: 退款金額
+    en: Amount NewebPay refunded to the e-wallet.
+    ja: NewebPay が電子ウォレットに返金した金額です。
+    gem: '`result.amount`'
+  RefundDate:
+    zh: 退款日期
+    en: When the e-wallet refund was made, in Taiwan time.
+    ja: 電子ウォレットの返金が行われた日時で、台湾時間です。
+    gem: '`result.refunded_at`'
+  BankMessage:
+    zh: 銀行回傳訊息
+    en: The wallet provider's message about the refund.
+    ja: 返金に関するウォレット事業者からのメッセージです。
+    gem: '`result.raw["BankMessage"]`'

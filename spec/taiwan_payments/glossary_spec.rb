@@ -78,6 +78,38 @@ RSpec.describe TaiwanPayments::Glossary do
       expect((checkout.fields.keys + http.seen + callbacks + recorded).uniq - terms(:ecpay_payment)).to eq([])
     end
 
+    it "explains every NewebPay payment field" do
+      client = newebpay_client
+      testing = TaiwanPayments::Testing
+      http = recorder.new do |url|
+        case url.split("/").last
+        when "QueryTradeInfo" then testing.newebpay_trade_query_body(client, order_no: "ORD1", amount: 100)
+        when "refund" then testing.newebpay_wallet_refund_body(client, order_no: "ORD1", amount: 100)
+        else testing.newebpay_credit_action_body(client, order_no: "ORD1", amount: 100)
+        end
+      end
+      recording = newebpay_client(http: http)
+      url = "https://shop.example/hook"
+
+      checkout = recording.checkout(order_no: "ORD1", amount: 100, description: "Order", notify_url: url, return_url: "#{url}/return",
+        customer_url: "#{url}/code", client_back_url: "#{url}/back", payment_methods: TaiwanPayments::NewebPay::PaymentMethods::SWITCHES.keys,
+        installments: [3, 6], redeem: true, email: "a@example.com", email_editable: false, language: :en, expires_on: "2026-12-10",
+        trade_limit: 300, comment: "note", three_d_secure: true)
+      sent = TaiwanPayments::PhpCompat.parse_query(client.decrypt(checkout.fields["TradeInfo"])).keys
+      recording.query(order_no: "ORD1", amount: 100)
+      recording.cancel_refund(order_no: "ORD1", amount: 100, trade_no: "26120317500000001")
+      recording.void_authorization(order_no: "ORD1", amount: 100)
+      wallet_refund = recording.refund_wallet(order_no: "ORD1", amount: 100, payment_method: :line_pay)
+
+      callbacks = [testing.newebpay_payment_notification(client, order_no: "ORD1", amount: 100)]
+      callbacks += %i[atm cvs barcode].map { |method| testing.newebpay_payment_code_notification(client, order_no: "ORD1", amount: 100, payment_method: method) }
+      received = callbacks.flat_map { |callback| callback.keys + client.notification(callback).raw.keys }
+      # What NewebPay's manual prints: a callback, and a query result with its nesting.
+      recorded = client.notification(manual_notification_vector[:params]).raw.keys + field_names(JSON.parse(fixture("newebpay/manual/query_response.json")))
+
+      expect((checkout.fields.keys + sent + http.seen + wallet_refund.raw.keys + received + recorded).uniq - terms(:newebpay_payment)).to eq([])
+    end
+
     it "explains every ECPay e-invoice field" do
       fixtures = {"Issue" => "issue_success", "DelayIssue" => "schedule_success", "TriggerIssue" => "trigger_issued",
                   "Invalid" => "void_success", "Allowance" => "allowance_success", "AllowanceInvalid" => "void_allowance_success",
@@ -180,6 +212,12 @@ RSpec.describe TaiwanPayments::Glossary do
     it "finds a vendor field by exact name, in every table that has it" do
       expect(described_class.search("itemname").map { |entry| [entry.table, entry.term] })
         .to eq([[:ecpay_invoice, "ItemName"], [:ecpay_payment, "ItemName"]])
+      expect(described_class.search("TradeNo").map(&:table)).to eq(%i[ecpay_payment newebpay_payment])
+    end
+
+    it "finds NewebPay's fields, which share few names with ECPay's" do
+      expect(described_class.search("TradeSha").map { |entry| [entry.table, entry.gem] }).to eq([[:newebpay_payment, "`client.trade_sha`"]])
+      expect(described_class.search("商店取號網址").map(&:term)).to eq(["CustomerURL"])
     end
 
     it "finds entries by Chinese name" do
