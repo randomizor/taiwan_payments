@@ -164,7 +164,7 @@ RSpec.describe TaiwanPayments::ECPay::InvoiceClient do
     it "explains a clock that has drifted" do
       stub_endpoint("Issue", "transport_stale_timestamp", status: 500)
 
-      expect { client.issue(invoice) }.to api_error("T104", /more than 10 minutes old. Check the server clock/)
+      expect { client.issue(invoice) }.to api_error("T104", /differs from ECPay's clock by more than 10 minutes/)
     end
 
     it "raises HttpError for a body that is not ECPay's JSON" do

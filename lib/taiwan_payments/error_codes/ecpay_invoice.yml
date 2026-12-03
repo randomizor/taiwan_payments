@@ -4,8 +4,8 @@
 # TransCode values (request envelope) are prefixed with "T" to keep them apart from RtnCode values.
 "T104":
   zh: "Timestamp is over 10 minutes than it just produced."
-  en: "The request Timestamp is more than 10 minutes old. Check the server clock."
-  ja: "リクエストの Timestamp が 10 分以上前のものです。サーバーの時刻を確認してください。"
+  en: "The request Timestamp differs from ECPay's clock by more than 10 minutes. Check the server clock."
+  ja: "リクエストの Timestamp が ECPay の時刻と 10 分を超えてずれています。サーバーの時刻を確認してください。"
 "T110":
   zh: "The parameter [Data] decrypt fail."
   en: "ECPay could not decrypt Data. Check hash_key and hash_iv; the e-invoice product has its own keys, separate from payments."
@@ -66,6 +66,10 @@
   zh: "B2C開立發票 自訂編號重覆，請重新設定"
   en: "This order number (RelateNumber) already has an invoice."
   ja: "この注文番号（RelateNumber）の発票はすでに発行されています。"
+"5070450":
+  zh: "B2C作廢發票 該發票已被折讓過，無法直接作廢發票並請確認該發票所開立的折讓單是否全部已作廢"
+  en: "This invoice has allowances. Void every allowance before voiding the invoice."
+  ja: "この発票には折譲があります。発票を無効化する前に、すべての折譲を無効化してください。"
 "5070453":
   zh: "B2C作廢發票 該發票已被作廢過"
   en: "This invoice has already been voided."
