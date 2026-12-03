@@ -298,4 +298,89 @@ RSpec.describe TaiwanPayments::Testing do
       end
     end
   end
+
+  describe "ezPay helpers" do
+    let(:ezpay) { ezpay_client }
+    let(:invoice) do
+      TaiwanPayments::Invoice.new(order_no: "ORD1", buyer: {email: "buyer@example.com"}, items: [{name: "Tea", unit_price: 500}])
+    end
+    let(:url) { "#{EzPayHelpers::HOST}/Api/invoice_issue" }
+
+    it "builds a response of the shape the manual prints: Result is JSON inside a string" do
+      real = JSON.parse(ezpay_manual("issue_response.json"))
+      built = JSON.parse(described_class.ezpay_invoice_issued_body(ezpay, order_no: "ORD1", amount: 500))
+
+      expect(built.keys).to eq(real.keys)
+      expect(built["Result"]).to be_a(String)
+      expect(JSON.parse(real["Result"]).keys).to include(*JSON.parse(built["Result"]).keys)
+    end
+
+    it "builds an issued invoice the client accepts, CheckCode included" do
+      stub_request(:post, url).to_return(body: described_class.ezpay_invoice_issued_body(ezpay, order_no: "ORD1", amount: 500,
+        invoice_no: "ZZ00000001", random_number: "0042", issued_at: Time.new(2026, 12, 3, 9, 0, 0, "+08:00")))
+
+      expect(ezpay.issue(invoice)).to have_attributes(invoice_no: "ZZ00000001", random_number: "0042",
+        issued_at: Time.new(2026, 12, 3, 9, 0, 0, "+08:00"))
+    end
+
+    it "builds a refusal the client raises as an ApiError" do
+      stub_request(:post, url).to_return(body: described_class.ezpay_invoice_error_body(code: "LIB10003", message: "商店自訂編號重覆"))
+
+      expect { ezpay.issue(invoice) }.to raise_error(TaiwanPayments::ApiError, /LIB10003/)
+      expect(JSON.parse(described_class.ezpay_invoice_error_body(code: "KEY10002"))).to eq("Status" => "KEY10002", "Message" => "", "Result" => "")
+    end
+
+    it "builds arbitrary results, with symbol or string keys, and signs them unless told how" do
+      search = "#{EzPayHelpers::HOST}/Api/invoice_search"
+      stub_request(:post, search).to_return(body: described_class.ezpay_invoice_body(ezpay, :InvoiceNumber => "ZZ00000002", "TotalAmt" => "500",
+        :MerchantOrderNo => "ORD1", :InvoiceTransNo => "1", :RandomNum => "7", :InvoiceStatus => "2"))
+
+      expect(ezpay.find(order_no: "ORD1", amount: 500)).to have_attributes(invoice_no: "ZZ00000002", voided?: true)
+
+      stub_request(:post, search).to_return(body: described_class.ezpay_invoice_body(ezpay, "InvoiceNumber" => "ZZ00000002", "CheckCode" => "0" * 64))
+
+      expect { ezpay.find(order_no: "ORD1", amount: 500) }.to raise_error(TaiwanPayments::SignatureError)
+    end
+
+    it "decrypts what the client sent" do
+      stub_request(:post, url).to_return(body: described_class.ezpay_invoice_issued_body(ezpay, order_no: "ORD1", amount: 500))
+      ezpay.issue(invoice)
+
+      expect(a_request(:post, url).with { |request|
+        described_class.ezpay_invoice_request(ezpay, request.body).values_at("MerchantOrderNo", "TotalAmt", "BuyerName") == %w[ORD1 500 消費者]
+      }).to have_been_made
+    end
+
+    it "signs with the given client's keys, so another merchant refuses it" do
+      other = TaiwanPayments::EzPay::InvoiceClient.new(merchant_id: "3622183", hash_key: "k" * 32, hash_iv: "i" * 16, env: :sandbox)
+      stub_request(:post, url).to_return(body: described_class.ezpay_invoice_issued_body(other, order_no: "ORD1", amount: 500))
+
+      expect { ezpay.issue(invoice) }.to raise_error(TaiwanPayments::SignatureError)
+    end
+
+    describe ".ezpay_check_body" do
+      it "answers a mobile barcode check the way ezPay does" do
+        stub_request(:post, "#{EzPayHelpers::HOST}/Api_inv_application/checkBarCode")
+          .to_return({body: described_class.ezpay_check_body(ezpay, "/ABC+123")}, {body: described_class.ezpay_check_body(ezpay, "/ABC+123", exists: false)})
+
+        expect([ezpay.mobile_barcode_valid?("/ABC+123"), ezpay.mobile_barcode_valid?("/ABC+123")]).to eq([true, false])
+      end
+
+      it "answers a donation code check with ezPay's own spelling of the field" do
+        body = JSON.parse(described_class.ezpay_check_body(ezpay, "919"))
+        stub_request(:post, "#{EzPayHelpers::HOST}/Api_inv_application/checkLoveCode").to_return(body: JSON.generate(body))
+
+        expect(ezpay.donation_code_valid?("919")).to be(true)
+        expect(body).to include("APIID" => "LoveCodeCheck", "MerchantID" => "3622183")
+        expect(TaiwanPayments::EzPay::AesCipher.decrypt(body["Result"], **ezpay_keys)).to eq("Lovecode=919&IsExist=Y")
+      end
+
+      it "has the keys of the answer the manual prints" do
+        built = JSON.parse(described_class.ezpay_check_body(ezpay, "/AAA.CCC", exists: false))
+
+        expect(built.keys).to eq(%w[Status Message APIID Version MerchantID Result CheckCode])
+        expect(TaiwanPayments::EzPay::AesCipher.decrypt(built["Result"], **ezpay_keys)).to eq(manual_barcode_check_vector[:result_plaintext])
+      end
+    end
+  end
 end

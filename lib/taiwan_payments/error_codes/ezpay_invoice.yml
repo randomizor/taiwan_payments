@@ -111,8 +111,8 @@
   ja: "財政部へのアップロードに失敗した発票は無効化できません。"
 "INV90005":
   zh: "未簽定合約或合約已到期"
-  en: "The merchant has no contract with ezPay, or it has expired."
-  ja: "ezPay との契約が締結されていないか、契約期限が切れています。"
+  en: "The merchant has no contract with ezPay, or it has expired. A new test merchant gets this until ezPay switches a plan on for it."
+  ja: "ezPay との契約が締結されていないか、契約期限が切れています。新しいテスト加盟店では、ezPay がプランを有効にするまでこのエラーになります。"
 "INV90006":
   zh: "可開立張數已用罄"
   en: "The invoices the merchant may issue are used up. Buy more, or add an invoice number track (字軌) in the back office."
@@ -121,6 +121,13 @@
   zh: "網路連線異常"
   en: "A network error at ezPay. Look the invoice up before trying again."
   ja: "ezPay 側でネットワークエラーが発生しました。再試行する前に発票を照会してください。"
+# LIB10001 and LIB10014 are not in the manuals. Integrators have met both on
+# ezPay's test host; their zh describes them, ezPay's wording not being on
+# record for every case.
+"LIB10001":
+  zh: "資料錯誤，例如「已無任何本期字軌資料可使用，請確認。」"
+  en: "ezPay rejected the data, and its message says why. One known cause: no invoice numbers (字軌) are left for the current two-month period, so add a track in the back office."
+  ja: "ezPay がデータを拒否しました。理由は ezPay のメッセージに示されます。既知の原因の一つは、当期の発票番号の割当枠（字軌）を使い切ったことです。管理画面で割当枠を追加してください。"
 "LIB10003":
   zh: "商店自訂編號重覆"
   en: "This MerchantOrderNo already has an invoice."
@@ -141,6 +148,10 @@
   zh: "發票已開立，但未上傳至財政部，無法作廢"
   en: "The invoice is issued but not yet uploaded to the Ministry of Finance, so it cannot be voided yet. ezPay uploads each day's invoices the next morning."
   ja: "発票は発行済みですが、まだ財政部へアップロードされていないため無効化できません。ezPay は各日の発票を翌朝アップロードします。"
+"LIB10014":
+  zh: "24 小時內重複作廢同一張發票"
+  en: "This invoice was already sent for voiding in the last 24 hours. Wait before trying again."
+  ja: "この発票は過去 24 時間以内にすでに無効化が要求されています。時間をおいてから再試行してください。"
 "IAI10001":
   zh: "缺少參數"
   en: "A required field is missing."

@@ -40,6 +40,32 @@ RSpec.describe TaiwanPayments::Decimal do
     end
   end
 
+  describe ".plain" do
+    it "writes whole values without a decimal point" do
+      expect([500r, Rational(1000, 2), 0r, -3r].map { |value| described_class.plain(value) }).to eq(%w[500 500 0 -3])
+    end
+
+    it "writes fractions out with only the places they need, seven at most" do
+      expect(described_class.plain(Rational(1047, 10))).to eq("104.7")
+      expect(described_class.plain(Rational("1200.50"))).to eq("1200.5")
+      expect(described_class.plain(Rational(1, 3))).to eq("0.3333333")
+      expect(described_class.plain(Rational(2, 3))).to eq("0.6666667")
+      expect(described_class.plain(Rational("-0.05"))).to eq("-0.05")
+    end
+
+    # Float#to_s gives "1.0e-05" here, which no vendor reads as a number.
+    it "never switches to an exponent" do
+      expect(described_class.plain(Rational("0.00001"))).to eq("0.00001")
+      expect(described_class.plain(Rational("12345678901.2345678"))).to eq("12345678901.2345678")
+    end
+
+    it "rounds what is beyond the seventh place half up" do
+      expect(described_class.plain(Rational("0.00000005"))).to eq("0.0000001")
+      expect(described_class.plain(Rational("0.00000004"))).to eq("0")
+      expect(described_class.plain(Rational("0.99999995"))).to eq("1")
+    end
+  end
+
   describe ".round" do
     it "rounds half up, as Taiwanese invoices do, not half to even" do
       expect([Rational(1, 2), Rational(3, 2), Rational(5, 2)].map { |value| described_class.round(value) }).to eq([1, 2, 3])

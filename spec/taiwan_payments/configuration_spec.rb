@@ -110,6 +110,33 @@ RSpec.describe TaiwanPayments::Configuration do
     end
   end
 
+  describe "ezPay" do
+    let(:ezpay_keys) { {merchant_id: "3622183", hash_key: "k" * 32, hash_iv: "i" * 16} }
+
+    it "builds the invoice client from its credentials and the shared environment" do
+      TaiwanPayments.configure do |config|
+        config.env = :production
+        config.ezpay_invoices = ezpay_keys
+      end
+
+      expect(TaiwanPayments.ezpay_invoices).to be_a(TaiwanPayments::EzPay::InvoiceClient).and have_attributes(env: :production)
+      expect(TaiwanPayments.ezpay_invoices.credentials.merchant_id).to eq("3622183")
+      expect(TaiwanPayments.ezpay_invoices).to be(TaiwanPayments.ezpay_invoices)
+    end
+
+    # ezPay reviews each test merchant before switching it on.
+    it "explains that there is no public test merchant when asked for :sandbox" do
+      TaiwanPayments.configure { |config| config.ezpay_invoices = :sandbox }
+
+      expect { TaiwanPayments.ezpay_invoices }.to raise_error(TaiwanPayments::ConfigurationError,
+        /config.ezpay_invoices = :sandbox is not available: this vendor has no public test merchant/)
+    end
+
+    it "says how to fix it when it was never configured" do
+      expect { TaiwanPayments.ezpay_invoices }.to raise_error(TaiwanPayments::ConfigurationError, /ezpay_invoices is not configured/)
+    end
+  end
+
   it "says how to fix a client that was never configured, only when it is used" do
     TaiwanPayments.configure { |config| config.ecpay_payments = nil }
 

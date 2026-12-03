@@ -5,6 +5,9 @@ module TaiwanPayments
   # 34.9 x 3 into 104.69999999999999, and the vendors reject an invoice whose
   # lines do not add up to its total.
   module Decimal
+    # The most the e-invoice format (MIG) allows for a quantity or a unit price.
+    PLACES = 7
+
     module_function
 
     # @return [Rational] the value as the decimal number it was written as
@@ -25,7 +28,17 @@ module TaiwanPayments
     # @return [Integer, Float] a JSON-friendly number; the vendors accept at
     #   most seven decimal places
     def to_number(rational)
-      (rational.denominator == 1) ? rational.numerator : rational.round(7).to_f
+      (rational.denominator == 1) ? rational.numerator : rational.round(PLACES).to_f
+    end
+
+    # @return [String] the number written out in full, with at most seven
+    #   decimal places, for vendors that take numbers as text. Float#to_s
+    #   would switch to an exponent for small values.
+    def plain(rational)
+      scaled = (rational * (10**PLACES)).round(half: :up)
+      whole, fraction = scaled.abs.divmod(10**PLACES)
+      digits = fraction.zero? ? "" : ".#{fraction.to_s.rjust(PLACES, "0").sub(/0+\z/, "")}"
+      "#{"-" if scaled.negative?}#{whole}#{digits}"
     end
 
     # Taiwan invoices round half up (四捨五入), not to even.

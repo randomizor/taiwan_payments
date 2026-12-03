@@ -8,6 +8,7 @@ module TaiwanPayments
   #     config.ecpay_payments = {merchant_id: "...", hash_key: "...", hash_iv: "..."}
   #     config.ecpay_invoices = :sandbox # ECPay's public test merchant
   #     config.newebpay_payments = {merchant_id: "MS...", hash_key: "...", hash_iv: "..."}
+  #     config.ezpay_invoices = {merchant_id: "3...", hash_key: "...", hash_iv: "..."}
   #   end
   #   TaiwanPayments.ecpay_payments.checkout(...)
   #
@@ -15,7 +16,8 @@ module TaiwanPayments
   # build their own clients and never need it.
   class Configuration
     CLIENTS = {
-      ecpay_payments: ECPay::PaymentClient, ecpay_invoices: ECPay::InvoiceClient, newebpay_payments: NewebPay::PaymentClient
+      ecpay_payments: ECPay::PaymentClient, ecpay_invoices: ECPay::InvoiceClient, newebpay_payments: NewebPay::PaymentClient,
+      ezpay_invoices: EzPay::InvoiceClient
     }.freeze
 
     # @return [Symbol, String, nil] :sandbox or :production, for every client
@@ -23,7 +25,7 @@ module TaiwanPayments
     attr_accessor :env
     # @return [Hash, Symbol, nil] credentials (merchant_id, hash_key, hash_iv
     #   and optionally env or platform_id), or :sandbox for the vendor's
-    #   public test merchant, which ECPay has and NewebPay does not
+    #   public test merchant, which only ECPay has
     attr_accessor(*CLIENTS.keys)
 
     # Clients are built on first use, not when configured, so that an app
@@ -86,6 +88,10 @@ module TaiwanPayments
     # @return [NewebPay::PaymentClient] the client described by `config.newebpay_payments`
     # @raise [ConfigurationError] when it has not been configured
     def newebpay_payments = configured_client(:newebpay_payments)
+
+    # @return [EzPay::InvoiceClient] the client described by `config.ezpay_invoices`
+    # @raise [ConfigurationError] when it has not been configured
+    def ezpay_invoices = configured_client(:ezpay_invoices)
 
     # Forgets everything set through {configure}. Meant for test suites.
     def reset_configuration!

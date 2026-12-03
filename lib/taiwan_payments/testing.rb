@@ -14,6 +14,7 @@ module TaiwanPayments
     ECPAY_TIME = "%Y/%m/%d %H:%M:%S"
     NEWEBPAY_TIME = "%Y-%m-%d %H:%M:%S"
     NEWEBPAY_NO_TIME = "0000-00-00 00:00:00"
+    EZPAY_TIME = "%Y-%m-%d %H:%M:%S"
 
     module_function
 
@@ -247,6 +248,66 @@ module TaiwanPayments
       plaintext.start_with?("{") ? JSON.parse(plaintext) : PhpCompat.parse_query(plaintext)
     end
 
+    # A successful response body from ezPay's e-invoice API, for stubbing the
+    # HTTP call. The details are signed with the client's keys the way ezPay
+    # signs an invoice, so they pass the client's CheckCode verification.
+    #
+    #   stub_request(:post, %r{/Api/invoice_search})
+    #     .to_return(body: TaiwanPayments::Testing.ezpay_invoice_body(client, "InvoiceNumber" => "AB12345678", ...))
+    #
+    # @param client [EzPay::InvoiceClient]
+    # @param result [Hash] the fields of Result
+    # @return [String]
+    def ezpay_invoice_body(client, result)
+      ezpay_envelope(client, result, "")
+    end
+
+    # The body of a successful issue or trigger call.
+    #
+    # @return [String]
+    def ezpay_invoice_issued_body(client, order_no:, amount:, invoice_no: "AB12345678", random_number: "1234", issued_at: Time.now)
+      ezpay_envelope(client, {
+        "InvoiceTransNo" => TaipeiTime.format(issued_at, "%y%m%d%H%M%S") + "00001", "MerchantOrderNo" => order_no, "TotalAmt" => amount,
+        "InvoiceNumber" => invoice_no, "RandomNum" => random_number, "CreateTime" => TaipeiTime.format(issued_at, EZPAY_TIME)
+      }, "電子發票開立成功")
+    end
+
+    # A refusal from any ezPay e-invoice call, e.g. code "LIB10003" when the
+    # order number already has an invoice.
+    #
+    # @return [String]
+    def ezpay_invoice_error_body(code:, message: "")
+      JSON.generate("Status" => code, "Message" => message, "Result" => "")
+    end
+
+    # The body ezPay answers a mobile barcode or donation code check with:
+    # the verdict is encrypted and signed with the client's keys.
+    #
+    # @param value [String] the barcode or code that was asked about
+    # @param exists [Boolean] what the Ministry of Finance is to have said
+    # @return [String]
+    def ezpay_check_body(client, value, exists: true)
+      barcode = value.to_s.start_with?("/")
+      # The answer spells the donation code's field with a small c.
+      result = EzPay::AesCipher.encrypt({(barcode ? "CellphoneBarcode" : "Lovecode") => value.to_s, "IsExist" => exists ? "Y" : "N"},
+        **ezpay_keys(client))
+      JSON.generate("Status" => "SUCCESS", "Message" => "查詢成功", "APIID" => barcode ? "barCodeCheck" : "LoveCodeCheck", "Version" => "1.0",
+        "MerchantID" => client.credentials.merchant_id, "Result" => result,
+        "CheckCode" => EzPay::Signature.result_check_code(result, **ezpay_keys(client)))
+    end
+
+    # Decrypts a request body the EzPay::InvoiceClient sent, to assert on
+    # what would have reached ezPay.
+    #
+    #   expect(a_request(:post, %r{/Api/invoice_issue}).with { |request|
+    #     TaiwanPayments::Testing.ezpay_invoice_request(client, request.body)["TotalAmt"] == "1000"
+    #   }).to have_been_made
+    #
+    # @return [Hash{String => String}] the vendor fields
+    def ezpay_invoice_request(client, body)
+      PhpCompat.parse_query(EzPay::AesCipher.decrypt(PhpCompat.parse_query(body).fetch("PostData_"), **ezpay_keys(client)))
+    end
+
     NEWEBPAY_CARD_FIELDS = {
       "RespondCode" => "00", "Auth" => "115468", "Card6No" => "400022", "Card4No" => "1111", "AuthBank" => "KGI",
       "Inst" => 0, "InstFirst" => 0, "InstEach" => 0, "ECI" => "", "PaymentMethod" => "CREDIT"
@@ -273,6 +334,19 @@ module TaiwanPayments
       {hash_key: client.credentials.hash_key, hash_iv: client.credentials.hash_iv}
     end
     private_class_method :newebpay_keys
+
+    def ezpay_envelope(client, result, message)
+      result = {"MerchantID" => client.credentials.merchant_id}.merge(result.transform_keys(&:to_s))
+      result["CheckCode"] ||= EzPay::Signature.check_code(result, **ezpay_keys(client))
+      # ezPay sends Result as a JSON document inside a string.
+      JSON.generate("Status" => "SUCCESS", "Message" => message, "Result" => JSON.generate(result))
+    end
+    private_class_method :ezpay_envelope
+
+    def ezpay_keys(client)
+      {hash_key: client.credentials.hash_key, hash_iv: client.credentials.hash_iv}
+    end
+    private_class_method :ezpay_keys
 
     # NewebPay answers in the format the checkout asked for: with "JSON" the
     # details sit under Result with numbers as numbers, with "String"
