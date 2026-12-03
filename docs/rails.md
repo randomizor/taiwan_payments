@@ -23,6 +23,8 @@ Pass `--skip-webhooks` to get only the initializer.
 
 Pass `--newebpay` to set up NewebPay payments as well. That adds `app/controllers/webhooks/newebpay_controller.rb`, the route `post "webhooks/newebpay/payment", to: "webhooks/newebpay#payment"`, and a NewebPay entry in the initializer. NewebPay support is experimental: see [NewebPay payments](newebpay-payments.md).
 
+Pass `--ezpay` to set up ezPay e-invoices. That adds an ezPay entry to the initializer and nothing else, because an invoice vendor never calls your server. ezPay support is experimental as well: see [ezPay e-invoices](ezpay-invoices.md).
+
 ## Configuration
 
 ```ruby
@@ -86,6 +88,29 @@ newebpay:
 ```
 
 Put the test merchant's keys in the development credentials and the production merchant's in the production ones. [Sandbox setup](sandbox-setup.md#newebpay-register-a-test-merchant) explains how to get a test merchant.
+
+### ezPay
+
+ezPay has no public test merchant either, so it is configured the same way:
+
+```ruby
+TaiwanPayments.configure do |config|
+  config.env = Rails.env.production? ? :production : :sandbox
+  config.ezpay_invoices = Rails.application.credentials.dig(:ezpay, :invoices)
+end
+
+TaiwanPayments.ezpay_invoices # => TaiwanPayments::EzPay::InvoiceClient
+```
+
+```yaml
+ezpay:
+  invoices:
+    merchant_id: "34567890"
+    hash_key: "................................"
+    hash_iv: "................"
+```
+
+A shop that takes payments through NewebPay and issues invoices through ezPay sets both, and leaves `config.ecpay_invoices` out. [Sandbox setup](sandbox-setup.md#ezpay-register-a-test-merchant) explains how to get a test merchant.
 
 ## Checkout form
 

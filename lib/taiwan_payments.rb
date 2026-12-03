@@ -33,8 +33,9 @@ require_relative "taiwan_payments/configuration"
 require_relative "taiwan_payments/railtie" if defined?(::Rails::Railtie)
 # :nocov:
 
-# Payments and e-invoicing for Taiwan: ECPay (綠界), NewebPay (藍新, payments,
-# experimental), and ezPay (簡單付) next. See README.md for a quick start.
+# Payments and e-invoicing for Taiwan: ECPay (綠界), and experimentally
+# NewebPay (藍新) payments and ezPay (簡單付) e-invoices. See README.md for a
+# quick start.
 module TaiwanPayments
   class << self
     # Language used for Error#message. Vendor messages are Chinese, so English

@@ -2,6 +2,19 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+ezPay e-invoices, marked experimental until they have been run against ezPay's sandbox.
+
+### Added
+
+- **ezPay e-invoices, experimental.** `TaiwanPayments::EzPay::InvoiceClient` takes the same `TaiwanPayments::Invoice` as the ECPay client: issue now, on a set day or when triggered, void, issue an allowance and confirm, cancel or void it, look an invoice up, and check mobile barcodes and donation codes. Built from ezPay's manuals (EZP_INVI_1.2.2 and EZP_BDV_1.0.1) and tested offline against the sample values printed in them, but not yet verified against ezPay's sandbox. [docs/ezpay-invoices.md](docs/ezpay-invoices.md) lists where the manual and what integrators report differ, and what the ezPay client asks for that the ECPay one does not.
+- The `CheckCode` of an issued, triggered or looked-up ezPay invoice is verified, and a mismatch raises `SignatureError`.
+- `config.ezpay_invoices` and `TaiwanPayments.ezpay_invoices`, and an `--ezpay` option for the install generator.
+- `TaiwanPayments::Testing` builders for ezPay's answers: `ezpay_invoice_issued_body`, `ezpay_invoice_body`, `ezpay_invoice_error_body`, `ezpay_check_body` and `ezpay_invoice_request`.
+- `taiwan_payments ezpay decrypt`, `invoice` and `find`.
+- A glossary of ezPay's e-invoice fields, and English and Japanese explanations for every error code in its manuals.
+
 ## [0.2.0] - 2026-12-04
 
 NewebPay payments, marked experimental until they have been run against NewebPay's sandbox.

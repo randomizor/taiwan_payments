@@ -282,7 +282,7 @@ payments = TaiwanPayments::NewebPay::PaymentClient.new(merchant_id: "MS12345678"
 - The embedded card form and NewebPay's other non-hosted APIs
 - AES-GCM (`EncryptType=1`). The manual gives no format for it, and none of the NewebPay libraries we read implements it. `checkout` raises `ValidationError` when `extra:` asks for it, and `notification` raises `DecryptionError` for a callback that uses it.
 - Shipping labels for store pickup
-- E-invoices. NewebPay's sister company ezPay issues those, and ezPay support is planned.
+- E-invoices. NewebPay's sister company ezPay issues those: see [ezPay e-invoices](ezpay-invoices.md), which is experimental too.
 
 ## Things that go wrong
 

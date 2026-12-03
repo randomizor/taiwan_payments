@@ -4,7 +4,7 @@
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/randomizor)
 
-Ruby で台湾の決済を受け付け、電子発票（電子發票）を発行できます。現在は ECPay（綠界科技）の決済と電子発票に対応しています。NewebPay（藍新金流）の決済は実験的に対応しており、次に ezPay（簡單付）の電子発票に対応する予定です。
+Ruby で台湾の決済を受け付け、電子発票（電子發票）を発行できます。現在は ECPay（綠界科技）の決済と電子発票に対応しています。NewebPay（藍新金流）の決済と ezPay（簡單付）の電子発票には、実験的に対応しています。
 
 ```ruby
 payments = TaiwanPayments::ECPay::PaymentClient.sandbox # ECPay の公開テスト加盟店。アカウント登録は不要です
@@ -27,7 +27,7 @@ form.to_html # これを購入者のブラウザーに送ると、ECPay の決�
 | --- | --- | --- |
 | ECPay | 対応済み | 対応済み。B2C API が対象で、会社の統一編号（統一編號）付きの発票も発行できます。 |
 | NewebPay | [実験的に対応](#newebpay実験的な対応) | |
-| ezPay | | 0.3 で対応予定 |
+| ezPay | | [実験的に対応](#ezpay実験的な対応) |
 
 台湾の決済が初めての方は、まず[台湾決済入門](docs/taiwan-payments-101.ja.md)を読んでください。キャリア（載具）、統一編号、コンビニ決済、統一発票の宝くじを 10 分で説明しています。
 
@@ -150,7 +150,7 @@ trade.trade_no # => "2612031748190001"
 
 ## 電子発票
 
-発票の内容は一度だけ記述します。このモデルは ECPay に依存していないので、同じオブジェクトを ezPay でも使えるようになります。
+発票の内容は一度だけ記述します。このモデルは ECPay に依存していないので、同じオブジェクトを [ezPay](#ezpay実験的な対応) でも使えます。
 
 <!-- runnable -->
 ```ruby
@@ -219,6 +219,28 @@ notification.paid? # 実際に入金されたときだけ true。支払いコー
 
 詳しくは [NewebPay payments](docs/newebpay-payments.md) をご覧ください。NewebPay のマニュアルと実際の挙動が食い違う箇所をすべて挙げています。テスト加盟店をお持ちであれば、末尾の [2 つのコマンド](docs/newebpay-payments.md#help-verify-it)で未確認の点の大半を確かめられます。
 
+## ezPay（実験的な対応）
+
+> ezPay 対応は実験的な段階です。公式仕様に基づいて実装し、オフラインでテスト済みですが、ezPay のサンドボックスではまだ検証できていません。テスト用の認証情報をお持ちでしたら、ぜひご協力ください。
+
+ezPay（簡單付）は NewebPay の関連会社で、NewebPay で決済を受け付ける店舗の多くが ezPay で発票を発行しています。こちらも公開のテスト加盟店がないため、ご自身のキーを使います。発票は上と同じオブジェクトです。
+
+```ruby
+ezpay = TaiwanPayments::EzPay::InvoiceClient.new(merchant_id: "34567890",
+  hash_key: ENV.fetch("EZPAY_HASH_KEY"), hash_iv: ENV.fetch("EZPAY_HASH_IV"), env: :sandbox)
+
+result = ezpay.issue(invoice) # 応答に ezPay の CheckCode がなければ SignatureError が発生します
+result.invoice_no
+
+ezpay.void(invoice_no: result.invoice_no, reason: "Order cancelled")
+ezpay.allowance(invoice_no: result.invoice_no, order_no: "ORD1001", items: [{name: "Shipping", unit_price: 50}])
+ezpay.find(order_no: "ORD1001", amount: 1050) # 該当する発票がなければ nil
+```
+
+このクライアントは、発票の予約発行と保留、折譲の確定と無効化、モバイルバーコードと寄付コード（愛心碼）の確認にも対応しています。無効化、折譲、照会で ezPay が求める情報は ECPay と異なるため、これらのメソッドは引数が異なります。`bin/rails generate taiwan_payments:install --ezpay` を実行すると、対応する設定が追加されます。
+
+詳しくは [ezPay e-invoices](docs/ezpay-invoices.md) をご覧ください。ezPay のマニュアルと、ほかの開発者が報告している実際の挙動が食い違う箇所をすべて挙げています。テスト加盟店をお持ちであれば、末尾の [2 つのコマンド](docs/ezpay-invoices.md#help-verify-it)で未確認の点の大半を確かめられます。
+
 ## 3 言語のエラーメッセージ
 
 この gem が発生させる例外はすべて `TaiwanPayments::Error` で、英語・中国語・日本語のメッセージを持っています。ECPay 自身のメッセージは中国語なので、よくあるコードには英語と日本語の説明を用意しています。
@@ -279,6 +301,8 @@ taiwan_payments ecpay mac 'A=1&B=2'      # CheckMacValue を計算または検�
 taiwan_payments ecpay decrypt 'BASE64'   # 電子発票のペイロードを読みます
 taiwan_payments newebpay checkout --open # ご自身のテスト用キーで、NewebPay のテスト決済ページを開きます
 taiwan_payments newebpay decrypt 'HEX'   # NewebPay のコールバックを読みます
+taiwan_payments ezpay invoice            # ご自身のテスト用キーで、ezPay のテスト用の発票を発行します
+taiwan_payments ezpay decrypt 'HEX'      # ezPay に送った内容を読みます
 ```
 
 ## ドキュメント
@@ -291,11 +315,12 @@ taiwan_payments newebpay decrypt 'HEX'   # NewebPay のコールバックを読�
 - [ECPay payments](docs/ecpay-payments.md)：ECPay の決済
 - [ECPay e-invoices](docs/ecpay-invoices.md)：ECPay の電子発票
 - [NewebPay payments](docs/newebpay-payments.md)：NewebPay の決済（実験的な対応）
+- [ezPay e-invoices](docs/ezpay-invoices.md)：ezPay の電子発票（実験的な対応）
 - [Webhooks](docs/webhooks.md)：コールバックの受信
 - [Rails](docs/rails.md)
 - [Testing](docs/testing.md)：テスト
 - [Sandbox setup](docs/sandbox-setup.md)：テスト環境の準備
-- 用語集（日本語）：[用語](docs/glossary/concepts.ja.md)、[ECPay の決済フィールド](docs/glossary/ecpay-payment.ja.md)、[ECPay の電子発票フィールド](docs/glossary/ecpay-invoice.ja.md)、[NewebPay の決済フィールド](docs/glossary/newebpay-payment.ja.md)。英語版：[concepts](docs/glossary/concepts.md)、[ECPay payment fields](docs/glossary/ecpay-payment.md)、[ECPay e-invoice fields](docs/glossary/ecpay-invoice.md)、[NewebPay payment fields](docs/glossary/newebpay-payment.md)
+- 用語集（日本語）：[用語](docs/glossary/concepts.ja.md)、[ECPay の決済フィールド](docs/glossary/ecpay-payment.ja.md)、[ECPay の電子発票フィールド](docs/glossary/ecpay-invoice.ja.md)、[NewebPay の決済フィールド](docs/glossary/newebpay-payment.ja.md)、[ezPay の電子発票フィールド](docs/glossary/ezpay-invoice.ja.md)。英語版：[concepts](docs/glossary/concepts.md)、[ECPay payment fields](docs/glossary/ecpay-payment.md)、[ECPay e-invoice fields](docs/glossary/ecpay-invoice.md)、[NewebPay payment fields](docs/glossary/newebpay-payment.md)、[ezPay e-invoice fields](docs/glossary/ezpay-invoice.md)
 
 ## 開発
 

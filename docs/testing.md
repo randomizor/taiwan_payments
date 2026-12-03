@@ -205,6 +205,51 @@ expect(a_request(:post, "#{host}/API/CreditCard/Close").with { |request|
 
 The fields of each payload are listed in the [NewebPay payment glossary](glossary/newebpay-payment.md).
 
+## ezPay
+
+ezPay support is experimental too, and for the same reason these builders matter: ezPay has no public test merchant. An answer about an invoice carries the `CheckCode` the client verifies, signed with the keys of the client you pass in.
+
+```ruby
+invoices = TaiwanPayments.ezpay_invoices
+host = "https://cinv.ezpay.com.tw"
+
+# A successful issue or trigger
+stub_request(:post, "#{host}/Api/invoice_issue")
+  .to_return(body: TaiwanPayments::Testing.ezpay_invoice_issued_body(invoices, order_no: "ORD1001", amount: 1200, invoice_no: "AB12345678"))
+
+# A refusal, raised by the client as ApiError
+stub_request(:post, "#{host}/Api/invoice_issue")
+  .to_return(body: TaiwanPayments::Testing.ezpay_invoice_error_body(code: "LIB10003", message: "商店自訂編號重覆"))
+
+# Any other response, from the fields of its Result
+stub_request(:post, "#{host}/Api/allowance_issue")
+  .to_return(body: TaiwanPayments::Testing.ezpay_invoice_body(invoices, "AllowanceNo" => "A261203000001", "RemainAmt" => 950))
+
+# A mobile barcode or donation code check, encrypted and signed
+stub_request(:post, "#{host}/Api_inv_application/checkBarCode")
+  .to_return(body: TaiwanPayments::Testing.ezpay_check_body(invoices, "/ABC+123", exists: true))
+```
+
+`find` reads many fields, so build its answer from the ones your code uses:
+
+```ruby
+stub_request(:post, "#{host}/Api/invoice_search")
+  .to_return(body: TaiwanPayments::Testing.ezpay_invoice_body(invoices,
+    "MerchantOrderNo" => "ORD1001", "InvoiceNumber" => "AB12345678", "RandomNum" => "1234", "InvoiceTransNo" => "26120317493000001",
+    "TotalAmt" => "1200", "CreateTime" => "2026-12-03 17:49:30", "InvoiceStatus" => "1", "UploadStatus" => "1"))
+```
+
+To assert on what your code sent, decrypt the request:
+
+```ruby
+expect(a_request(:post, "#{host}/Api/invoice_issue").with { |request|
+  sent = TaiwanPayments::Testing.ezpay_invoice_request(invoices, request.body)
+  sent["TotalAmt"] == "1200" && sent["CarrierType"] == "0"
+}).to have_been_made
+```
+
+Every value ezPay receives is text, so compare with strings. The fields of each request and response are listed in the [ezPay e-invoice glossary](glossary/ezpay-invoice.md).
+
 ## Resetting configuration
 
 If a test changes the global configuration, put it back:

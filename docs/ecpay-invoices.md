@@ -23,7 +23,7 @@ The e-invoice product has its own merchant ID and keys. They are **not** the one
 
 ## Describing an invoice
 
-`TaiwanPayments::Invoice` is independent of ECPay, so the same object will work with other providers as they are added.
+`TaiwanPayments::Invoice` is independent of ECPay, so the same object works with the [ezPay client](ezpay-invoices.md) too.
 
 ```ruby
 invoice = TaiwanPayments::Invoice.new(

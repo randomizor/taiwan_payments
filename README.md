@@ -4,7 +4,7 @@
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/randomizor)
 
-Take payments and issue e-invoices in Taiwan from Ruby. ECPay (綠界) payments and e-invoices work today. NewebPay (藍新) payments are experimental. ezPay e-invoices are next.
+Take payments and issue e-invoices in Taiwan from Ruby. ECPay (綠界) payments and e-invoices work today. NewebPay (藍新) payments and ezPay (簡單付) e-invoices are experimental.
 
 ```ruby
 payments = TaiwanPayments::ECPay::PaymentClient.sandbox # ECPay's public test merchant, nothing to sign up for
@@ -27,7 +27,7 @@ form.to_html # send this to the customer's browser and they land on ECPay's paym
 | --- | --- | --- |
 | ECPay 綠界 | Yes | Yes (B2C API, including invoices with a company tax ID) |
 | NewebPay 藍新 | [Experimental](#newebpay-experimental) | |
-| ezPay 簡單付 | | Planned for 0.3 |
+| ezPay 簡單付 | | [Experimental](#ezpay-experimental) |
 
 New to payments in Taiwan? Read [Taiwan payments 101](docs/taiwan-payments-101.md) first. It explains carriers, tax IDs, convenience store payments and the receipt lottery in ten minutes.
 
@@ -150,7 +150,7 @@ Card payments can be refunded with `payments.refund(order_no:, trade_no:, amount
 
 ## E-invoices
 
-Describe the invoice once. The model is not tied to ECPay, so the same object will work with ezPay.
+Describe the invoice once. The model is not tied to ECPay, so the same object works with [ezPay](#ezpay-experimental).
 
 <!-- runnable -->
 ```ruby
@@ -219,6 +219,28 @@ The client also queries orders, captures and refunds card payments, and refunds 
 
 [NewebPay payments](docs/newebpay-payments.md) has the details. It lists every place where NewebPay's manual and its recorded behaviour differ, and ends with [two commands](docs/newebpay-payments.md#help-verify-it) that settle most open questions if you have a test merchant.
 
+## ezPay (experimental)
+
+> ezPay support is experimental. Built from the official spec and tested offline, but not yet verified against ezPay's sandbox. If you have test credentials, we'd love your help.
+
+ezPay (簡單付) is NewebPay's sister company, and the usual way to issue invoices for payments taken through NewebPay. It has no public test merchant either, so you bring your own keys. The invoice is the same object as above:
+
+```ruby
+ezpay = TaiwanPayments::EzPay::InvoiceClient.new(merchant_id: "34567890",
+  hash_key: ENV.fetch("EZPAY_HASH_KEY"), hash_iv: ENV.fetch("EZPAY_HASH_IV"), env: :sandbox)
+
+result = ezpay.issue(invoice) # raises SignatureError unless the answer carries ezPay's CheckCode
+result.invoice_no
+
+ezpay.void(invoice_no: result.invoice_no, reason: "Order cancelled")
+ezpay.allowance(invoice_no: result.invoice_no, order_no: "ORD1001", items: [{name: "Shipping", unit_price: 50}])
+ezpay.find(order_no: "ORD1001", amount: 1050) # nil when there is no such invoice
+```
+
+The client also schedules invoices, confirms and voids allowances, and checks mobile barcodes and donation codes. ezPay asks for different things than ECPay when you void, credit or look up an invoice, so those calls take different arguments. `bin/rails generate taiwan_payments:install --ezpay` adds the configuration for it.
+
+[ezPay e-invoices](docs/ezpay-invoices.md) has the details. It lists every place where ezPay's manual and what integrators report differ, and ends with [two commands](docs/ezpay-invoices.md#help-verify-it) that settle most open questions if you have a test merchant.
+
 ## Errors in three languages
 
 Everything the gem raises is a `TaiwanPayments::Error` carrying an English, a Chinese and a Japanese message. ECPay's own messages are Chinese, so common codes come with an English and a Japanese explanation.
@@ -279,6 +301,8 @@ taiwan_payments ecpay mac 'A=1&B=2'      # compute or verify a CheckMacValue
 taiwan_payments ecpay decrypt 'BASE64'   # read an e-invoice payload
 taiwan_payments newebpay checkout --open # open a NewebPay test payment page, with your own test keys
 taiwan_payments newebpay decrypt 'HEX'   # read a NewebPay callback
+taiwan_payments ezpay invoice            # issue an ezPay test invoice, with your own test keys
+taiwan_payments ezpay decrypt 'HEX'      # read what was sent to ezPay
 ```
 
 ## Documentation
@@ -289,11 +313,12 @@ taiwan_payments newebpay decrypt 'HEX'   # read a NewebPay callback
 - [ECPay payments](docs/ecpay-payments.md)
 - [ECPay e-invoices](docs/ecpay-invoices.md)
 - [NewebPay payments](docs/newebpay-payments.md) (experimental)
+- [ezPay e-invoices](docs/ezpay-invoices.md) (experimental)
 - [Webhooks](docs/webhooks.md)
 - [Rails](docs/rails.md)
 - [Testing](docs/testing.md)
 - [Sandbox setup](docs/sandbox-setup.md)
-- Glossaries: [concepts](docs/glossary/concepts.md), [ECPay payment fields](docs/glossary/ecpay-payment.md), [ECPay e-invoice fields](docs/glossary/ecpay-invoice.md), [NewebPay payment fields](docs/glossary/newebpay-payment.md). In Japanese: [用語](docs/glossary/concepts.ja.md), [ECPay 決済フィールド](docs/glossary/ecpay-payment.ja.md), [電子発票フィールド](docs/glossary/ecpay-invoice.ja.md), [NewebPay 決済フィールド](docs/glossary/newebpay-payment.ja.md)
+- Glossaries: [concepts](docs/glossary/concepts.md), [ECPay payment fields](docs/glossary/ecpay-payment.md), [ECPay e-invoice fields](docs/glossary/ecpay-invoice.md), [NewebPay payment fields](docs/glossary/newebpay-payment.md), [ezPay e-invoice fields](docs/glossary/ezpay-invoice.md). In Japanese: [用語](docs/glossary/concepts.ja.md), [ECPay 決済フィールド](docs/glossary/ecpay-payment.ja.md), [電子発票フィールド](docs/glossary/ecpay-invoice.ja.md), [NewebPay 決済フィールド](docs/glossary/newebpay-payment.ja.md), [ezPay 電子発票フィールド](docs/glossary/ezpay-invoice.ja.md)
 
 ## Development
 

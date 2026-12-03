@@ -125,14 +125,16 @@ taiwan_payments newebpay checkout --open --notify-url https://YOUR-TUNNEL.ngrok.
 2. Copy the production merchant ID, HashKey and HashIV. Test keys do not work in production, or the other way round.
 3. Build the client with `env: :production`, or set `config.env = :production`. Never commit production keys.
 
-## ezPay: planned for 0.3
+## ezPay: register a test merchant
 
-ezPay (簡單付) e-invoices also need your own test merchant. These steps come from our research and are not yet exercised by the gem.
+> **ezPay support is experimental.** Built from the official spec and tested offline, but not yet verified against ezPay's sandbox. If you have test credentials, we'd love your help: see [Help verify it](ezpay-invoices.md#help-verify-it).
 
-1. Register at the test site, `https://cinv.ezpay.com.tw`.
-2. Create a store under 商店管理 and copy its merchant ID, HashKey and HashIV from the API key page.
-3. If the test back office asks for them, add test invoice number tracks (字軌) before issuing.
-4. Download the e-invoice API manual from the back office.
+ezPay (簡單付) has no shared test merchant either. You register your own on its test site. These steps come from ezPay's manual and from other integrators, and we have not walked through them ourselves yet. The site is in Chinese only.
+
+1. Register a member account at the test site, `https://cinv.ezpay.com.tw`, and create a store (商店). A NewebPay account does not carry over: ezPay has its own members, stores and keys.
+2. Copy the store's merchant ID, HashKey (32 characters) and HashIV (16 characters) from its API 串接金鑰 page.
+3. Wait for ezPay to review the account and switch the test platform on for it. Until that happens the API refuses every call: integrators have met `KEY10006`, and `INV90005` while no plan is active. If it lasts, ask ezPay's customer service.
+4. Log in again, open 管理設定, then 發票字軌號碼設定, and add a test invoice number track (字軌) for the current two-month period. Issuing fails without one, and the track has to be added again when the period changes.
 5. Keep the keys out of the repository:
 
 ```sh
@@ -140,3 +142,26 @@ export EZPAY_MERCHANT_ID=...
 export EZPAY_HASH_KEY=...
 export EZPAY_HASH_IV=...
 ```
+
+The current manuals are on ezPay's [download page](https://inv.ezpay.com.tw/Invoice_index/download).
+
+### Issue a test invoice
+
+```sh
+taiwan_payments ezpay invoice --order-no TEST1001
+taiwan_payments ezpay find TEST1001 --amount 100
+```
+
+The first issues an invoice for NT$100 to ezPay's own carrier, and the second reads it back. The test back office lists what you issued under 銷項發票作業, 銷項發票查詢.
+
+### What the test environment does not do
+
+- According to the manual, it answers no to every mobile barcode and donation code check.
+- It may not hold you to the rules about time. Test suites that run against it void an invoice right after issuing it, which the manual says is refused until the invoice has been uploaded the next morning (`LIB10009`).
+
+### Going live
+
+1. Register on the production site, `https://inv.ezpay.com.tw`, create the store and wait for ezPay's review. The store needs an active plan: without one the API answers `INV90005`, and `INV90006` once the plan's invoices are used up.
+2. Copy the production merchant ID, HashKey and HashIV. Test keys do not work in production, or the other way round.
+3. Add your invoice number tracks (字軌) under 發票字軌號碼設定 for the current period.
+4. Build the client with `env: :production`, or set `config.env = :production`. Never commit production keys.
