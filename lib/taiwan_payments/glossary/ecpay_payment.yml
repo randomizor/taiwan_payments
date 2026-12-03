@@ -1,0 +1,223 @@
+# ECPay payment fields: ECPay's name, its Chinese label in ECPay's documentation,
+# what it means, and where it appears in this gem.
+# docs/glossary/ecpay-payment.md is generated from this file by `rake docs:glossary`.
+title: ECPay payment fields
+title_zh: 綠界全方位金流欄位對照表
+reference: https://developers.ecpay.com.tw/?p=2862
+fields:
+  MerchantID:
+    zh: 特店編號
+    en: Merchant ID issued by ECPay. Payments and e-invoices each have their own.
+    gem: '`merchant_id:` on the client'
+  PlatformID:
+    zh: 特約合作平台商代號
+    en: Platform merchant ID, only for marketplaces acting for sub-merchants.
+    gem: '`platform_id:` on the client'
+  CheckMacValue:
+    zh: 檢查碼
+    en: SHA256 signature over every other field. The gem adds it to requests and verifies it on callbacks.
+    gem: '`client.check_mac_value`'
+  EncryptType:
+    zh: CheckMacValue 加密類型
+    en: Signature algorithm. Always 1 (SHA256).
+    gem: 'set automatically'
+  MerchantTradeNo:
+    zh: 特店訂單編號
+    en: Your unique order number, 1 to 20 letters and digits. ECPay rejects a reused one.
+    gem: '`order_no`'
+  MerchantTradeDate:
+    zh: 特店交易時間
+    en: When the order was created, in Taiwan time (yyyy/MM/dd HH:mm:ss).
+    gem: '`trade_date:`'
+  PaymentType:
+    zh: 交易類型 / 付款方式
+    en: Always "aio" in a checkout request. In callbacks it is the detailed method used, such as Credit_CreditCard or ATM_TAISHIN.
+    gem: '`payment_type`, `payment_method`'
+  TotalAmount:
+    zh: 交易金額
+    en: Amount in whole TWD.
+    gem: '`amount:`'
+  TradeDesc:
+    zh: 交易描述
+    en: Order description. Not shown to the customer on most payment pages.
+    gem: '`description:`'
+  ItemName:
+    zh: 商品名稱
+    en: Item names shown on the payment page, joined with "#".
+    gem: '`items:`'
+  ReturnURL:
+    zh: 付款完成通知回傳網址
+    en: Server-to-server webhook that receives the payment result. Answer it with "1|OK".
+    gem: '`return_url:`'
+  ChoosePayment:
+    zh: 選擇預設付款方式
+    en: Which payment method the page offers. ALL lets the customer choose.
+    gem: '`payment_method:`'
+  ChooseSubPayment:
+    zh: 付款子項目
+    en: Narrows the method further, for example one bank for ATM transfers.
+    gem: '`sub_method:`'
+  IgnorePayment:
+    zh: 隱藏付款方式
+    en: Methods to hide when ChoosePayment is ALL, joined with "#".
+    gem: '`ignore_methods:`'
+  OrderResultURL:
+    zh: Client 端回傳付款結果網址
+    en: The customer's browser is POSTed here with the result after paying. Must differ from ReturnURL.
+    gem: '`order_result_url:`'
+  ClientBackURL:
+    zh: Client 端返回特店的按鈕連結
+    en: Target of the "back to shop" button on ECPay's page. Carries no payment result.
+    gem: '`client_back_url:`'
+  PaymentInfoURL:
+    zh: Server 端回傳付款相關資訊
+    en: Webhook that receives the ATM account or convenience store code the customer must pay to.
+    gem: '`payment_info_url:`'
+  ClientRedirectURL:
+    zh: Client 端回傳付款相關資訊
+    en: The customer's browser is POSTed here with the ATM account or store code, instead of seeing ECPay's page.
+    gem: '`client_redirect_url:`'
+  ItemURL:
+    zh: 商品銷售網址
+    en: Link to the product page.
+    gem: '`item_url:`'
+  Remark:
+    zh: 備註欄位
+    en: Free-form note stored with the order.
+    gem: '`remark:`'
+  StoreID:
+    zh: 特店旗下店舖代號
+    en: Your own branch or store code, echoed back in callbacks.
+    gem: '`store_id:`'
+  Language:
+    zh: 語系設定
+    en: Language of the payment page. ENG, KOR, JPN or CHI; Traditional Chinese when omitted.
+    gem: '`language:`'
+  NeedExtraPaidInfo:
+    zh: 是否需要額外的付款資訊
+    en: Y adds details such as card digits and bank codes to the callback.
+    gem: '`extra_paid_info:`'
+  CustomField1:
+    zh: 自訂名稱欄位 1
+    en: Up to 50 characters of your own data, echoed back in callbacks.
+    gem: '`custom_fields:`'
+  CustomField2:
+    zh: 自訂名稱欄位 2
+    en: See CustomField1.
+    gem: '`custom_fields:`'
+  CustomField3:
+    zh: 自訂名稱欄位 3
+    en: See CustomField1.
+    gem: '`custom_fields:`'
+  CustomField4:
+    zh: 自訂名稱欄位 4
+    en: See CustomField1.
+    gem: '`custom_fields:`'
+  ExpireDate:
+    zh: 允許繳費有效天數 / 繳費期限
+    en: In a checkout request, days allowed to pay an ATM transfer (1 to 60). In callbacks, the payment deadline.
+    gem: '`atm_expire_days:`, `payment_instructions.expires_at`'
+  StoreExpireDate:
+    zh: 超商繳費截止時間
+    en: Time allowed to pay at a convenience store. Minutes for a store code, days for a barcode.
+    gem: '`store_expire:`'
+  Desc_1:
+    zh: 交易描述 1
+    en: Line printed on the convenience store kiosk slip.
+    gem: '`store_descriptions:`'
+  Desc_2:
+    zh: 交易描述 2
+    en: See Desc_1.
+    gem: '`store_descriptions:`'
+  Desc_3:
+    zh: 交易描述 3
+    en: See Desc_1.
+    gem: '`store_descriptions:`'
+  Desc_4:
+    zh: 交易描述 4
+    en: See Desc_1.
+    gem: '`store_descriptions:`'
+  CreditInstallment:
+    zh: 刷卡分期期數
+    en: Instalment terms to offer, for example 3,6,12.
+    gem: '`installments:`'
+  Redeem:
+    zh: 信用卡是否使用紅利折抵
+    en: Y lets the customer pay partly with card reward points.
+    gem: '`redeem:`'
+  UnionPay:
+    zh: 銀聯卡交易選項
+    en: 0 lets the customer choose, 1 forces UnionPay, 2 hides it.
+    gem: '`union_pay:`'
+  RtnCode:
+    zh: 交易狀態
+    en: Result code. 1 is paid, 2 means an ATM account was issued, 10100073 means a store code or barcode was issued. Anything else failed.
+    gem: '`status_code`, `status`, `paid?`'
+  RtnMsg:
+    zh: 交易訊息
+    en: ECPay's message for the result, usually Chinese.
+    gem: '`message`'
+  TradeNo:
+    zh: 綠界的交易編號
+    en: ECPay's own number for the transaction. Keep it; refunds need it.
+    gem: '`trade_no`'
+  TradeAmt:
+    zh: 交易金額
+    en: Amount of the transaction in TWD. Compare it with your order before fulfilling.
+    gem: '`amount`'
+  TradeDate:
+    zh: 訂單成立時間
+    en: When ECPay created the transaction.
+    gem: '`ordered_at`'
+  PaymentDate:
+    zh: 付款時間
+    en: When the customer paid. Empty until then.
+    gem: '`paid_at`'
+  PaymentTypeChargeFee:
+    zh: 交易手續費金額
+    en: ECPay's fee for this transaction.
+    gem: '`fee`'
+  HandlingCharge:
+    zh: 手續費合計
+    en: Total handling charge, as reported by a query.
+    gem: '`raw["HandlingCharge"]`'
+  SimulatePaid:
+    zh: 是否為模擬付款
+    en: 1 when the callback was triggered from the back office "simulate payment" button. No money moved, so do not ship.
+    gem: '`simulated?`'
+  TradeStatus:
+    zh: 交易狀態
+    en: In a query, 0 is unpaid and 1 is paid. Anything else is a failure code.
+    gem: '`status_code`, `status`'
+  TimeStamp:
+    zh: 驗證時間
+    en: Unix time of a query. ECPay rejects it after three minutes.
+    gem: 'set automatically'
+  BankCode:
+    zh: 繳費銀行代碼
+    en: Bank code of the virtual account the customer must transfer to.
+    gem: '`payment_instructions.bank_code`'
+  vAccount:
+    zh: 繳費虛擬帳號
+    en: Virtual account number for the ATM transfer.
+    gem: '`payment_instructions.virtual_account`'
+  PaymentNo:
+    zh: 繳費代碼
+    en: Code the customer enters at a convenience store kiosk.
+    gem: '`payment_instructions.payment_no`'
+  Barcode1:
+    zh: 條碼第一段號碼
+    en: First of three barcodes the customer shows at a convenience store counter.
+    gem: '`payment_instructions.barcodes`'
+  Barcode2:
+    zh: 條碼第二段號碼
+    en: See Barcode1.
+    gem: '`payment_instructions.barcodes`'
+  Barcode3:
+    zh: 條碼第三段號碼
+    en: See Barcode1.
+    gem: '`payment_instructions.barcodes`'
+  Action:
+    zh: 執行動作
+    en: Card operation. C captures (關帳), R refunds (退刷), E cancels a capture (取消關帳), N releases the authorisation (放棄).
+    gem: '`capture`, `refund`, `cancel_capture`, `void_authorization`'

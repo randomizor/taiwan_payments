@@ -1,0 +1,175 @@
+# frozen_string_literal: true
+
+require "taiwan_payments/glossary"
+
+RSpec.describe TaiwanPayments::Glossary do
+  # Stands in for the HTTP client, noting every field name that would have
+  # gone over the wire and answering with a canned vendor response.
+  let(:recorder) do
+    Class.new do
+      attr_reader :seen
+
+      def initialize(&responder)
+        @responder = responder
+        @seen = []
+      end
+
+      def post_json(url, payload, log: {})
+        note(payload)
+        note(log[:params])
+        TaiwanPayments::HttpClient::Response.new(status: 200, body: @responder.call(url))
+      end
+      alias_method :post_form, :post_json
+
+      def note(value)
+        case value
+        when Hash then value.each { |key, inner| @seen << key.to_s and note(inner) }
+        when Array then value.each { |inner| note(inner) }
+        end
+      end
+    end
+  end
+
+  def terms(table)
+    described_class::TABLES.fetch(table).entries.map(&:term)
+  end
+
+  def field_names(value)
+    case value
+    when Hash then value.flat_map { |key, inner| [key.to_s] + field_names(inner) }
+    when Array then value.flat_map { |inner| field_names(inner) }
+    else []
+    end
+  end
+
+  describe "coverage of what the gem sends and receives" do
+    # The point of these two examples: adding a vendor field to the code
+    # without explaining it in the glossary fails the build.
+    it "explains every ECPay payment field" do
+      client = payment_client
+      http = recorder.new do |url|
+        if url.end_with?("QueryTradeInfo/V5")
+          TaiwanPayments::Testing.ecpay_trade_query_body(client, order_no: "ORD1", amount: 100)
+        else
+          "MerchantID=3002607&MerchantTradeNo=ORD1&TradeNo=2312011234567890&RtnCode=1&RtnMsg=OK"
+        end
+      end
+      recording = payment_client(http: http, platform_id: "3002599")
+      url = "https://shop.example/hook"
+
+      checkout = recording.checkout(order_no: "ORD1", amount: 100, description: "Order", items: ["Tea"], return_url: url,
+        sub_method: "TAISHIN", ignore_methods: [:atm], order_result_url: "#{url}/result", client_back_url: url,
+        payment_info_url: "#{url}/info", client_redirect_url: "#{url}/redirect", item_url: url, remark: "note", store_id: "S1",
+        language: :en, extra_paid_info: true, custom_fields: %w[a b c d], atm_expire_days: 3, store_expire: 7,
+        store_descriptions: %w[a b c d], installments: [3, 6], redeem: true, union_pay: 0)
+      recording.query(order_no: "ORD1")
+      recording.refund(order_no: "ORD1", trade_no: "2312011234567890", amount: 100)
+
+      callbacks = %i[atm cvs barcode].flat_map do |method|
+        TaiwanPayments::Testing.ecpay_payment_code_notification(client, order_no: "ORD1", amount: 100, payment_method: method).keys
+      end
+      callbacks += TaiwanPayments::Testing.ecpay_payment_notification(client, order_no: "ORD1", amount: 100).keys
+      # "d" is half of a "&" inside a recorded CustomField value, and
+      # "Merchant" is an undocumented duplicate ECPay adds to DoAction errors.
+      recorded = Dir[File.join(FixtureHelpers::FIXTURES, "ecpay/payment/*.txt")].flat_map do |path|
+        TaiwanPayments::ECPay::ResponseBody.parse(File.read(path)).keys
+      end - %w[d Merchant]
+
+      expect((checkout.fields.keys + http.seen + callbacks + recorded).uniq - terms(:ecpay_payment)).to eq([])
+    end
+
+    it "explains every ECPay e-invoice field" do
+      fixtures = {"Issue" => "issue_success", "DelayIssue" => "schedule_success", "TriggerIssue" => "trigger_issued",
+                  "Invalid" => "void_success", "Allowance" => "allowance_success", "AllowanceInvalid" => "void_allowance_success",
+                  "GetIssue" => "find_business", "InvoicePrint" => "print_url_success", "CheckLoveCode" => "check_love_code",
+                  "CheckBarcode" => "check_barcode"}
+      http = recorder.new { |url| invoice_fixture(fixtures.fetch(url.split("/").last)) }
+      client = invoice_client(http: http, platform_id: "3002599")
+      invoice = TaiwanPayments::Invoice.new(order_no: "ORD1", buyer: {email: "a@example.com"}, tax_type: :zero_rated,
+        customs_clearance: :customs, zero_tax_rate_reason: 71, items: [{name: "Tea", unit_price: 100}])
+      day = "2026-12-03"
+
+      client.issue(invoice)
+      client.schedule(invoice, days: 3, notify_url: "https://shop.example/hook")
+      client.trigger("ORD1")
+      client.void(invoice_no: "AB12345678", issued_on: day, reason: "x")
+      client.allowance(invoice_no: "AB12345678", issued_on: day, items: [{name: "Tea", unit_price: 10}], email: "a@example.com")
+      client.void_allowance(invoice_no: "AB12345678", allowance_no: "1", reason: "x")
+      client.find(order_no: "ORD1")
+      client.print_url(invoice_no: "AB12345678", issued_on: day)
+      client.donation_code_valid?("168001")
+      client.mobile_barcode_valid?("/ABC+123")
+
+      keys = {hash_key: client.credentials.hash_key, hash_iv: client.credentials.hash_iv}
+      recorded = Dir[File.join(FixtureHelpers::FIXTURES, "ecpay/invoice/*.json")].flat_map do |path|
+        envelope = JSON.parse(File.read(path))
+        data = envelope["Data"] ? TaiwanPayments::ECPay::AesCipher.decrypt(envelope["Data"], **keys) : {}
+        field_names(envelope) + field_names(data)
+      end
+
+      expect((http.seen + recorded).uniq - terms(:ecpay_invoice)).to eq([])
+    end
+  end
+
+  describe "the tables" do
+    it "gives every entry a Chinese name, an English meaning and a place in the gem" do
+      described_class.entries.each do |entry|
+        expect([entry.zh, entry.en, entry.gem]).to all(match(/\S/)), "incomplete entry: #{entry.term}"
+        expect(entry.zh).to match(/\p{Han}/), "#{entry.term} has no Chinese name"
+      end
+    end
+
+    it "keeps every entry on one line, as a Markdown table row must be" do
+      described_class.entries.each do |entry|
+        expect([entry.term, entry.zh, entry.en, entry.gem].join).not_to include("\n"), "line break in #{entry.term}"
+      end
+    end
+
+    it "matches the committed docs; run `rake docs:glossary` after editing the YAML" do
+      described_class::TABLES.each_key do |name|
+        path = File.expand_path("../../docs/glossary/#{described_class.file_name(name)}", __dir__)
+
+        expect(File.read(path)).to eq(described_class.markdown(name)), "#{path} is out of date"
+      end
+    end
+  end
+
+  describe ".markdown" do
+    it "renders one row per entry under a bilingual heading" do
+      page = described_class.markdown(:ecpay_invoice)
+
+      expect(page).to include("# ECPay e-invoice fields / 綠界 B2C 電子發票欄位對照表")
+      expect(page).to include("| `RelateNumber` | 特店自訂編號 | Your unique reference for the invoice, up to 50 characters. Usually the order number. | `order_no:` |")
+      expect(page.lines.count { |line| line.start_with?("| `") }).to eq(terms(:ecpay_invoice).size)
+    end
+
+    it "escapes pipes, which would otherwise end a table cell early" do
+      expect(described_class.markdown(:ecpay_payment)).to include(%q(Answer it with "1\|OK".))
+    end
+
+    it "sets concept terms as words, not code" do
+      expect(described_class.markdown(:concepts)).to include("| **Carrier** | 載具 |")
+    end
+  end
+
+  describe ".search" do
+    it "finds a vendor field by exact name, in every table that has it" do
+      expect(described_class.search("itemname").map { |entry| [entry.table, entry.term] })
+        .to eq([[:ecpay_invoice, "ItemName"], [:ecpay_payment, "ItemName"]])
+    end
+
+    it "finds entries by Chinese name" do
+      expect(described_class.search("載具").map(&:term)).to include("Carrier", "CarrierType", "CarrierNum")
+    end
+
+    it "finds entries by English meaning or gem attribute" do
+      expect(described_class.search("lottery").map(&:term)).to include("Uniform invoice", "IIS_Award_Flag")
+      expect(described_class.search("donation_code:").map(&:term)).to include("LoveCode", "Donation code")
+    end
+
+    it "returns nothing for a blank or unknown query" do
+      expect(described_class.search(" ")).to eq([])
+      expect(described_class.search("zzzz-not-a-term")).to eq([])
+    end
+  end
+end

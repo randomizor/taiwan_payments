@@ -1,0 +1,419 @@
+# ECPay B2C e-invoice fields: ECPay's name, its Chinese label in ECPay's
+# documentation, what it means, and where it appears in this gem.
+# docs/glossary/ecpay-invoice.md is generated from this file by `rake docs:glossary`.
+title: ECPay e-invoice fields
+title_zh: 綠界 B2C 電子發票欄位對照表
+reference: https://developers.ecpay.com.tw/7896/
+fields:
+  MerchantID:
+    zh: 特店編號
+    en: Merchant ID for the e-invoice product. Not the same as the payment merchant ID.
+    gem: '`merchant_id:` on the client'
+  PlatformID:
+    zh: 特約合作平台商代號
+    en: Platform merchant ID, only for platforms issuing on behalf of sub-merchants.
+    gem: '`platform_id:` on the client'
+  RqHeader:
+    zh: 傳入資料
+    en: Request header object. Holds the Timestamp.
+    gem: 'set automatically'
+  Timestamp:
+    zh: 傳入時間
+    en: Unix time of the request. ECPay rejects it after ten minutes.
+    gem: 'set automatically'
+  Data:
+    zh: 加密資料
+    en: The request or response fields as JSON, URL-encoded, AES-128-CBC encrypted and Base64 encoded.
+    gem: 'encrypted and decrypted automatically'
+  RpHeader:
+    zh: 回傳資料
+    en: Response header object.
+    gem: 'not used'
+  RqID:
+    zh: 傳輸編號
+    en: ECPay's ID for the request. Quote it when asking ECPay support about a call.
+    gem: 'not used'
+  Revision:
+    zh: 串接規格文件版號
+    en: API specification revision.
+    gem: 'not used'
+  TransCode:
+    zh: 回傳代碼
+    en: Whether ECPay could read the request at all. 1 is yes. Failures raise ApiError with a code such as T110.
+    gem: '`ApiError#code`'
+  TransMsg:
+    zh: 回傳訊息
+    en: Message for TransCode.
+    gem: '`ApiError#message`'
+  RtnCode:
+    zh: 回應代碼
+    en: Result of the operation. 1 is success. Anything else raises ApiError.
+    gem: '`ApiError#code`'
+  RtnMsg:
+    zh: 回應訊息
+    en: ECPay's message for the result, in Chinese.
+    gem: '`ApiError#message_zh`'
+  RelateNumber:
+    zh: 特店自訂編號
+    en: Your unique reference for the invoice, up to 50 characters. Usually the order number.
+    gem: '`order_no:`'
+  CustomerID:
+    zh: 客戶編號
+    en: Your own ID for the customer.
+    gem: '`buyer: {customer_id:}`'
+  CustomerIdentifier:
+    zh: 統一編號
+    en: Buyer's 8-digit company tax ID. Present on a business invoice, empty on a consumer one.
+    gem: '`buyer: {tax_id:}`'
+  CustomerName:
+    zh: 客戶名稱
+    en: Buyer's name. Required on a printed invoice.
+    gem: '`buyer: {name:}`'
+  CustomerAddr:
+    zh: 客戶地址
+    en: Buyer's address. Required on a printed invoice.
+    gem: '`buyer: {address:}`'
+  CustomerPhone:
+    zh: 客戶手機號碼
+    en: Buyer's mobile number, digits only. Either this or the email is required.
+    gem: '`buyer: {phone:}`'
+  CustomerEmail:
+    zh: 客戶電子信箱
+    en: Buyer's email. ECPay sends the invoice notice here.
+    gem: '`buyer: {email:}`'
+  ClearanceMark:
+    zh: 通關方式
+    en: For zero-rated sales. 1 did not go through customs, 2 went through customs.
+    gem: '`customs_clearance:`'
+  Print:
+    zh: 列印註記
+    en: 1 when the buyer gets a paper invoice, 0 otherwise.
+    gem: '`print:`'
+  Donation:
+    zh: 捐贈註記
+    en: 1 when the invoice is donated to a charity.
+    gem: 'set when `donation_code:` is given'
+  LoveCode:
+    zh: 捐贈碼
+    en: The charity's 3 to 7 digit donation code.
+    gem: '`donation_code:`'
+  CarrierType:
+    zh: 載具類別
+    en: Where a paperless invoice is stored. Empty for none, 1 ECPay member carrier, 2 citizen digital certificate, 3 mobile barcode.
+    gem: '`carrier:`'
+  CarrierNum:
+    zh: 載具編號
+    en: The carrier's number, such as /ABC+123 for a mobile barcode. Empty for the member carrier.
+    gem: '`carrier:`'
+  TaxType:
+    zh: 課稅類別
+    en: 1 taxable, 2 zero-rated, 3 exempt, 9 mixed.
+    gem: '`tax_type:`'
+  ZeroTaxRateReason:
+    zh: 零稅率原因
+    en: Statutory reason for a zero-rated sale, a code from 71 to 79.
+    gem: '`zero_tax_rate_reason:`'
+  SpecialTaxType:
+    zh: 特種稅額類別
+    en: Category for special-tax businesses. Most shops never use it.
+    gem: '`extra: {"SpecialTaxType" => ...}`'
+  SalesAmount:
+    zh: 發票總金額（含稅）
+    en: Invoice total in TWD, tax included.
+    gem: '`Invoice#total`'
+  InvoiceRemark:
+    zh: 發票備註
+    en: Note printed on the invoice.
+    gem: '`remark:`'
+  Items:
+    zh: 商品
+    en: The invoice lines.
+    gem: '`items:`'
+  ItemSeq:
+    zh: 商品序號
+    en: Line number, starting at 1.
+    gem: 'set automatically'
+  ItemName:
+    zh: 商品名稱
+    en: Line description.
+    gem: '`items: [{name:}]`'
+  ItemCount:
+    zh: 商品數量
+    en: Quantity.
+    gem: '`items: [{quantity:}]`'
+  ItemWord:
+    zh: 商品單位
+    en: Unit, up to 6 characters. Defaults to 式, the customary catch-all.
+    gem: '`items: [{unit:}]`'
+  ItemPrice:
+    zh: 商品單價
+    en: Unit price, tax included.
+    gem: '`items: [{unit_price:}]`'
+  ItemTaxType:
+    zh: 商品課稅別
+    en: Tax type of one line. Only differs between lines on a mixed invoice.
+    gem: '`items: [{tax_type:}]`'
+  ItemAmount:
+    zh: 商品合計
+    en: Line total, tax included.
+    gem: '`items: [{amount:}]`'
+  ItemRemark:
+    zh: 商品備註
+    en: Note for the line.
+    gem: '`items: [{remark:}]`'
+  InvType:
+    zh: 字軌類別
+    en: 07 general tax, 08 special tax.
+    gem: '`"07"`; override with `extra:`'
+  vat:
+    zh: 商品單價是否含稅
+    en: 1 when prices include tax, which is how the gem always sends them.
+    gem: '`"1"`; override with `extra:`'
+  InvoiceNo:
+    zh: 發票號碼
+    en: The invoice number, two letters and eight digits.
+    gem: '`invoice_no`'
+  InvoiceDate:
+    zh: 發票開立時間
+    en: When the invoice was issued. Lookups, voids and allowances need the date part.
+    gem: '`issued_at`, `issued_on:`'
+  RandomNumber:
+    zh: 隨機碼
+    en: Four-digit code printed on the invoice. Buyers use it with the invoice number to look the invoice up.
+    gem: '`random_number`'
+  Reason:
+    zh: 作廢原因
+    en: Why the invoice or allowance is being voided, up to 20 characters.
+    gem: '`reason:`'
+  AllowanceNotify:
+    zh: 通知類別
+    en: How the buyer hears about an allowance. S for SMS, E for email, A for both, N for none.
+    gem: 'chosen from `email:` and `phone:`'
+  NotifyMail:
+    zh: 通知電子信箱
+    en: Email address for the allowance notice.
+    gem: '`email:`'
+  NotifyPhone:
+    zh: 通知手機號碼
+    en: Mobile number for the allowance notice.
+    gem: '`phone:`'
+  AllowanceAmount:
+    zh: 折讓單總金額（含稅）
+    en: Total being credited, tax included.
+    gem: 'computed from `items:`'
+  AllowanceNo:
+    zh: 折讓編號
+    en: Number of the allowance to void.
+    gem: '`allowance_no:`'
+  IA_Allow_No:
+    zh: 折讓單號
+    en: Number of the allowance just issued.
+    gem: '`allowance_no`'
+  IA_Invoice_No:
+    zh: 發票號碼
+    en: Invoice the allowance belongs to.
+    gem: '`invoice_no`'
+  IA_Date:
+    zh: 折讓時間
+    en: When the allowance was issued.
+    gem: '`issued_at`'
+  IA_Remain_Allowance_Amt:
+    zh: 折讓剩餘金額
+    en: What can still be credited against the invoice.
+    gem: '`remaining_amount`'
+  DelayFlag:
+    zh: 延遲註記
+    en: 1 issues automatically after DelayDay days. 2 waits to be triggered.
+    gem: '`schedule(days:)`'
+  DelayDay:
+    zh: 延遲天數
+    en: Days to wait before issuing, up to 15.
+    gem: '`schedule(days:)`'
+  Tsr:
+    zh: 交易單號
+    en: Your handle for a scheduled invoice, up to 30 characters. Used to trigger it.
+    gem: '`reference:`'
+  PayType:
+    zh: 交易類別
+    en: Always 2.
+    gem: 'set automatically'
+  PayAct:
+    zh: 交易類別名稱
+    en: Always ECPAY.
+    gem: 'set automatically'
+  NotifyURL:
+    zh: 開立完成時通知特店系統的網址
+    en: ECPay POSTs here once a scheduled invoice has been issued.
+    gem: '`notify_url:`'
+  OrderNumber:
+    zh: 交易單號
+    en: Echo of Tsr in the scheduling response.
+    gem: '`ScheduledInvoice#reference`'
+  BarCode:
+    zh: 手機條碼
+    en: Mobile barcode to check with the Ministry of Finance.
+    gem: '`mobile_barcode_valid?`'
+  IsExist:
+    zh: 是否存在
+    en: Y when the donation code or mobile barcode is registered.
+    gem: '`donation_code_valid?`, `mobile_barcode_valid?`'
+  OrganName:
+    zh: 受捐贈單位名稱
+    en: Name of the charity a donation code belongs to.
+    gem: 'not surfaced; see `Testing.ecpay_invoice_request` to inspect'
+  PrintStyle:
+    zh: 列印格式
+    en: Layout of the printable invoice page. 1 is the standard layout.
+    gem: '`extra: {"PrintStyle" => ...}`'
+  IsShowingDetail:
+    zh: 是否列印明細
+    en: Whether the printable page lists the items.
+    gem: '`extra: {"IsShowingDetail" => ...}`'
+  InvoiceHtml:
+    zh: 發票列印網址
+    en: Link to ECPay's printable page for the invoice. It expires.
+    gem: '`print_url`'
+  IIS_Mer_ID:
+    zh: 特店編號
+    en: Merchant ID.
+    gem: '`raw["IIS_Mer_ID"]`'
+  IIS_Number:
+    zh: 發票號碼
+    en: Invoice number.
+    gem: '`invoice_no`'
+  IIS_Relate_Number:
+    zh: 特店自訂編號
+    en: Your reference for the invoice.
+    gem: '`order_no`'
+  IIS_Customer_ID:
+    zh: 客戶編號
+    en: Your own ID for the customer.
+    gem: '`buyer.customer_id`'
+  IIS_Identifier:
+    zh: 買方統編
+    en: Buyer's tax ID. Ten zeros on a consumer invoice.
+    gem: '`buyer.tax_id`'
+  IIS_Customer_Name:
+    zh: 客戶名稱
+    en: Buyer's name.
+    gem: '`buyer.name`'
+  IIS_Customer_Addr:
+    zh: 客戶地址
+    en: Buyer's address.
+    gem: '`buyer.address`'
+  IIS_Customer_Phone:
+    zh: 客戶電話
+    en: Buyer's mobile number.
+    gem: '`buyer.phone`'
+  IIS_Customer_Email:
+    zh: 客戶信箱
+    en: Buyer's email.
+    gem: '`buyer.email`'
+  IIS_Clearance_Mark:
+    zh: 通關方式
+    en: Customs mark for zero-rated sales.
+    gem: '`raw["IIS_Clearance_Mark"]`'
+  IIS_Type:
+    zh: 發票種類
+    en: 07 general tax, 08 special tax.
+    gem: '`raw["IIS_Type"]`'
+  IIS_Category:
+    zh: 發票類別
+    en: B2C or B2B.
+    gem: '`raw["IIS_Category"]`'
+  IIS_Tax_Type:
+    zh: 課稅別
+    en: 1 taxable, 2 zero-rated, 3 exempt, 9 mixed.
+    gem: '`raw["IIS_Tax_Type"]`'
+  IIS_Tax_Rate:
+    zh: 稅率
+    en: Tax rate, 0.05 for the standard 5%.
+    gem: '`raw["IIS_Tax_Rate"]`'
+  IIS_Tax_Amount:
+    zh: 稅金
+    en: Tax portion of the total. ECPay reports 0 on consumer invoices, where tax is not shown separately.
+    gem: '`tax_amount`'
+  IIS_Sales_Amount:
+    zh: 發票金額
+    en: Invoice total.
+    gem: '`total`'
+  IIS_Check_Number:
+    zh: 檢查碼
+    en: ECPay's internal check character.
+    gem: '`raw["IIS_Check_Number"]`'
+  IIS_Carrier_Type:
+    zh: 載具類別
+    en: Carrier type, as in CarrierType.
+    gem: '`carrier_type`'
+  IIS_Carrier_Num:
+    zh: 載具編號
+    en: Carrier number. For the member carrier ECPay reports its own generated ID.
+    gem: '`carrier_number`'
+  IIS_Love_Code:
+    zh: 捐贈碼
+    en: Donation code, or 0 when the invoice was not donated.
+    gem: '`donation_code`'
+  IIS_IP:
+    zh: 發票開立 IP
+    en: IP address the issuing request came from.
+    gem: '`raw["IIS_IP"]`'
+  IIS_Create_Date:
+    zh: 發票開立時間
+    en: When the invoice was issued.
+    gem: '`issued_at`'
+  IIS_Issue_Status:
+    zh: 發票開立狀態
+    en: 1 issued, 0 cancelled.
+    gem: '`raw["IIS_Issue_Status"]`'
+  IIS_Invalid_Status:
+    zh: 發票作廢狀態
+    en: 1 when the invoice has been voided.
+    gem: '`voided?`'
+  IIS_Upload_Status:
+    zh: 發票上傳狀態
+    en: 1 once the invoice has been reported to the Ministry of Finance.
+    gem: '`uploaded?`'
+  IIS_Upload_Date:
+    zh: 發票上傳時間
+    en: When it was reported to the Ministry of Finance.
+    gem: '`raw["IIS_Upload_Date"]`'
+  IIS_Turnkey_Status:
+    zh: 發票上傳後接收狀態
+    en: Ministry of Finance receipt status. C accepted, E failed, G in progress.
+    gem: '`raw["IIS_Turnkey_Status"]`'
+  IIS_Remain_Allowance_Amt:
+    zh: 剩餘可折讓金額
+    en: What can still be credited against the invoice.
+    gem: '`remaining_allowance_amount`'
+  IIS_Print_Flag:
+    zh: 列印旗標
+    en: 1 when the invoice was issued for printing.
+    gem: '`printed?`'
+  IIS_Award_Flag:
+    zh: 中獎旗標
+    en: Receipt lottery result. Empty before the draw, 0 no prize, 1 prize, X not eligible (business invoice).
+    gem: '`raw["IIS_Award_Flag"]`'
+  IIS_Award_Type:
+    zh: 中獎種類
+    en: Which lottery prize was won. 0 for none.
+    gem: '`raw["IIS_Award_Type"]`'
+  IIS_Random_Number:
+    zh: 隨機碼
+    en: Four-digit code printed on the invoice.
+    gem: '`random_number`'
+  QRCode_Left:
+    zh: 電子發票左側 QRCode 內容
+    en: Content of the left QR code on a printed invoice.
+    gem: '`raw["QRCode_Left"]`'
+  QRCode_Right:
+    zh: 電子發票右側 QRCode 內容
+    en: Content of the right QR code on a printed invoice.
+    gem: '`raw["QRCode_Right"]`'
+  PosBarCode:
+    zh: 電子發票條碼內容
+    en: Content of the barcode on a printed invoice.
+    gem: '`raw["PosBarCode"]`'
+  ChannelPartner:
+    zh: 通路商編號
+    en: Sales channel partner code. Most shops never use it.
+    gem: '`raw["ChannelPartner"]`'

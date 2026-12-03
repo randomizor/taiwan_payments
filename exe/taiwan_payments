@@ -1,0 +1,6 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "taiwan_payments/cli"
+
+exit TaiwanPayments::CLI.new(ARGV).run

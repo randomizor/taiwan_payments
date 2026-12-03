@@ -1,0 +1,98 @@
+# Terms a developer meets when taking payments and issuing invoices in Taiwan.
+# docs/glossary/concepts.md is generated from this file by `rake docs:glossary`.
+title: Taiwan payment and invoice terms
+title_zh: 台灣金流與發票名詞解釋
+reference: https://www.einvoice.nat.gov.tw/
+fields:
+  Uniform invoice:
+    zh: 統一發票
+    en: The government-regulated receipt every business must issue for a sale. Each one carries a number that enters a bimonthly state lottery, which is why consumers want theirs.
+    gem: '`TaiwanPayments::Invoice`'
+  E-invoice:
+    zh: 電子發票
+    en: A uniform invoice issued electronically through a certified provider such as ECPay, which reports it to the Ministry of Finance.
+    gem: '`ECPay::InvoiceClient`'
+  Tax ID:
+    zh: 統一編號（統編）
+    en: The 8-digit number identifying a company or organisation. A buyer gives theirs when they need a business invoice for their accounts.
+    gem: '`buyer: {tax_id:}`, `TaxId.valid?`'
+  Carrier:
+    zh: 載具
+    en: Where a paperless invoice is stored for the buyer, so lottery prizes can be matched to them.
+    gem: '`carrier:`'
+  Mobile barcode:
+    zh: 手機條碼
+    en: The most common carrier. A code such as /ABC+123 that a person registers once with the Ministry of Finance and shows at every purchase.
+    gem: '`carrier: "/ABC+123"`'
+  Citizen digital certificate:
+    zh: 自然人憑證
+    en: A government-issued ID smart card whose number (2 letters and 14 digits) can serve as a carrier.
+    gem: '`carrier: "AB12345678901234"`'
+  Member carrier:
+    zh: 會員載具
+    en: A carrier run by the invoice provider itself, keyed by the buyer's email or phone. The default when the buyer gives no carrier.
+    gem: '`carrier: :member`'
+  Donation code:
+    zh: 捐贈碼（愛心碼）
+    en: A 3 to 7 digit code for a registered charity. The buyer gives the invoice, and any lottery prize, to the charity.
+    gem: '`donation_code:`'
+  Random number:
+    zh: 隨機碼
+    en: A 4-digit code on each invoice that, with the invoice number, lets the buyer look it up.
+    gem: '`random_number`'
+  Invoice number track:
+    zh: 字軌
+    en: The range of invoice numbers the tax office assigns a business for each two-month period. A provider cannot issue once the range runs out.
+    gem: '`ApiError` codes 1500047 and 5070350'
+  Void:
+    zh: 作廢
+    en: Cancelling an invoice entirely. Only possible within the two-month period it was issued in.
+    gem: '`void`'
+  Allowance:
+    zh: 折讓
+    en: A credit note against an invoice, used for partial refunds and for returns after the period has closed.
+    gem: '`allowance`'
+  Taxable, zero-rated, exempt:
+    zh: 應稅、零稅率、免稅
+    en: The three tax treatments. Taxable is the normal 5% business tax, zero-rated is mostly exports, exempt covers certain goods and services.
+    gem: '`tax_type:`'
+  Merchant:
+    zh: 特店
+    en: A business with a payment provider account. The vendors call your account a 特店 and its ID the 特店編號.
+    gem: '`merchant_id:`'
+  Convenience store code:
+    zh: 超商代碼
+    en: A code the customer types into a kiosk at 7-ELEVEN, FamilyMart, Hi-Life or OK Mart and then pays in cash at the counter.
+    gem: '`payment_method: :cvs`'
+  Convenience store barcode:
+    zh: 超商條碼
+    en: Three barcodes the customer shows at the counter to pay in cash.
+    gem: '`payment_method: :barcode`'
+  Virtual account:
+    zh: 虛擬帳號
+    en: A one-off bank account number generated for an order. The customer transfers to it from an ATM or online banking.
+    gem: '`payment_method: :atm`'
+  WebATM:
+    zh: 網路 ATM
+    en: Paying from a bank card through a card reader attached to the customer's computer.
+    gem: '`payment_method: :web_atm`'
+  Capture:
+    zh: 關帳（請款）
+    en: Settling an authorised card payment so the money is actually collected. Automatic for most merchants.
+    gem: '`capture`'
+  Refund:
+    zh: 退刷（退款）
+    en: Returning money on a captured card payment.
+    gem: '`refund`'
+  Instalments:
+    zh: 分期付款
+    en: Card payment spread over 3 to 30 months, widely used in Taiwan and often interest-free for the customer.
+    gem: '`installments:`'
+  Reward points:
+    zh: 紅利折抵
+    en: Paying part of a purchase with credit card reward points.
+    gem: '`redeem:`'
+  Simulated payment:
+    zh: 模擬付款
+    en: A button in the vendor's test back office that sends a fake "paid" callback, for testing without paying.
+    gem: '`simulated?`'
