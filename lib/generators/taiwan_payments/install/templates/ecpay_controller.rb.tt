@@ -1,0 +1,26 @@
+# frozen_string_literal: true
+
+module Webhooks
+  # Receives ECPay's server-to-server payment callbacks (ReturnURL).
+  #
+  # ECPay cannot log in, so skip any authentication filter that
+  # ApplicationController applies. The callback is authenticated by its
+  # signature instead: a request that fails verification gets HTTP 400.
+  class EcpayController < ApplicationController
+    include TaiwanPayments::Webhooks
+
+    # POST /webhooks/ecpay/payment
+    def payment
+      notification = ecpay_payment_notification
+
+      # ECPay can deliver the same callback more than once, so whatever you
+      # do here must be safe to repeat. For example:
+      #
+      #   order = Order.find_by!(number: notification.order_no)
+      #   order.mark_paid!(trade_no: notification.trade_no) if notification.paid? && !order.paid?
+      Rails.logger.info("ECPay callback for #{notification.order_no}: #{notification.status}")
+
+      render_ecpay_ack
+    end
+  end
+end

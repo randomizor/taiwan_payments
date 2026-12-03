@@ -1,0 +1,38 @@
+# frozen_string_literal: true
+
+# Payments and e-invoicing for Taiwan.
+#
+# ECPay (綠界) sells payments and e-invoices as separate products, each with
+# its own merchant ID and keys. Outside production this file uses ECPay's
+# public test merchants, so everything works before you have an account.
+#
+# For production, run
+#
+#   bin/rails credentials:edit --environment production
+#
+# and add:
+#
+#   ecpay:
+#     payments:
+#       merchant_id: "1234567"
+#       hash_key: "................"
+#       hash_iv: "................"
+#     invoices:
+#       merchant_id: "1234567"
+#       hash_key: "................"
+#       hash_iv: "................"
+TaiwanPayments.configure do |config|
+  if Rails.env.production?
+    config.env = :production
+    config.ecpay_payments = Rails.application.credentials.dig(:ecpay, :payments)
+    config.ecpay_invoices = Rails.application.credentials.dig(:ecpay, :invoices)
+  else
+    config.ecpay_payments = :sandbox
+    config.ecpay_invoices = :sandbox
+  end
+end
+
+# Error messages are in English by default. To get the vendors' original
+# Chinese wording instead:
+#
+# TaiwanPayments.locale = :zh_tw

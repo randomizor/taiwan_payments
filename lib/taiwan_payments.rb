@@ -21,6 +21,13 @@ require_relative "taiwan_payments/error_codes"
 require_relative "taiwan_payments/tax_id"
 require_relative "taiwan_payments/invoice"
 require_relative "taiwan_payments/ecpay"
+require_relative "taiwan_payments/configuration"
+
+# Unit specs load the gem before Rails; spec/taiwan_payments/loading_spec.rb
+# covers both sides of this in subprocesses.
+# :nocov:
+require_relative "taiwan_payments/railtie" if defined?(::Rails::Railtie)
+# :nocov:
 
 # Payments and e-invoicing for Taiwan: ECPay (綠界) today, NewebPay (藍新) and
 # ezPay (簡單付) next. See README.md for a quick start.
