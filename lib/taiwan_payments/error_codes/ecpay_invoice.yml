@@ -23,9 +23,15 @@
 "2001016":
   zh: "捐贈碼格式錯誤"
   en: "The donation code (捐贈碼) format is invalid."
+"2001098":
+  zh: "零稅率原因格式錯誤"
+  en: "The zero tax rate reason (ZeroTaxRateReason) is invalid. Use a code from 71 to 79."
 "2019001":
   zh: "手機條碼為8碼，以/開頭的0-9A-Z+-.所組成之字串"
   en: "A mobile barcode is 8 characters: '/' followed by 7 of 0-9, A-Z, '+', '-' or '.'."
+"4000001":
+  zh: "不存在此交易單號"
+  en: "No scheduled invoice has this reference (Tsr)."
 "5000022":
   zh: "驗證發票金額發現錯誤，與商品合計金額不符"
   en: "The invoice total does not match the sum of the item amounts."

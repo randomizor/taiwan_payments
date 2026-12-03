@@ -80,6 +80,56 @@ module TaiwanPayments
       "#{ordered.map { |name, value| "#{name}=#{value}" }.join("&")}&CheckMacValue=#{client.check_mac_value(fields)}"
     end
 
+    # A response body from ECPay's e-invoice API, encrypted with the client's
+    # keys, for stubbing the HTTP call.
+    #
+    #   stub_request(:post, %r{/B2CInvoice/Issue})
+    #     .to_return(body: TaiwanPayments::Testing.ecpay_invoice_issued_body(client))
+    #
+    # @param client [ECPay::InvoiceClient]
+    # @param data [Hash] the decrypted payload, e.g. {"RtnCode" => 1, "InvoiceNo" => "AB12345678"}
+    # @return [String]
+    def ecpay_invoice_body(client, data)
+      credentials = client.credentials
+      JSON.generate(
+        "PlatformID" => 0,
+        "MerchantID" => credentials.merchant_id,
+        "RpHeader" => {"Timestamp" => Time.now.to_i},
+        "TransCode" => 1,
+        "TransMsg" => "Success",
+        "Data" => ECPay::AesCipher.encrypt(data.transform_keys(&:to_s), hash_key: credentials.hash_key, hash_iv: credentials.hash_iv)
+      )
+    end
+
+    # The body of a successful Issue call.
+    #
+    # @return [String]
+    def ecpay_invoice_issued_body(client, invoice_no: "AB12345678", issued_at: Time.now, random_number: "1234")
+      ecpay_invoice_body(client, "RtnCode" => 1, "RtnMsg" => "開立發票成功", "InvoiceNo" => invoice_no,
+        "InvoiceDate" => TaipeiTime.format(issued_at, "%Y-%m-%d %H:%M:%S"), "RandomNumber" => random_number)
+    end
+
+    # A refusal from any e-invoice call, e.g. code 5070357 when the order
+    # number already has an invoice.
+    #
+    # @return [String]
+    def ecpay_invoice_error_body(client, code:, message: "")
+      ecpay_invoice_body(client, "RtnCode" => code, "RtnMsg" => message)
+    end
+
+    # Decrypts a request body the InvoiceClient sent, to assert on what would
+    # have reached ECPay.
+    #
+    #   expect(a_request(:post, %r{/B2CInvoice/Issue}).with { |request|
+    #     TaiwanPayments::Testing.ecpay_invoice_request(client, request.body)["SalesAmount"] == 1000
+    #   }).to have_been_made
+    #
+    # @return [Hash] the vendor fields
+    def ecpay_invoice_request(client, body)
+      credentials = client.credentials
+      ECPay::AesCipher.decrypt(JSON.parse(body).fetch("Data"), hash_key: credentials.hash_key, hash_iv: credentials.hash_iv)
+    end
+
     def ecpay_common_fields(client, order_no, amount, trade_no, time)
       {
         "MerchantID" => client.credentials.merchant_id,

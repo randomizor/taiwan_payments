@@ -8,6 +8,8 @@ require_relative "ecpay/checkout"
 require_relative "ecpay/payment_notification"
 require_relative "ecpay/trade_info"
 require_relative "ecpay/payment_client"
+require_relative "ecpay/invoice_mapper"
+require_relative "ecpay/invoice_client"
 
 module TaiwanPayments
   # ECPay (綠界科技). Payments and e-invoicing are separate ECPay products with

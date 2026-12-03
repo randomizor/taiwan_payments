@@ -8,6 +8,15 @@ module ECPayHelpers
     TaiwanPayments::ECPay::PaymentClient.sandbox(**options)
   end
 
+  def invoice_client(**options)
+    TaiwanPayments::ECPay::InvoiceClient.sandbox(**options)
+  end
+
+  # A recorded stage response; see spec/fixtures/README.md.
+  def invoice_fixture(name)
+    fixture("ecpay/invoice/#{name}.json")
+  end
+
   # Parameters and expected signature from ECPay's CheckMacValue documentation.
   def official_check_mac_vector
     {

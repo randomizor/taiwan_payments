@@ -70,4 +70,59 @@ RSpec.describe TaiwanPayments::Testing do
       end
     end
   end
+
+  describe "ECPay e-invoice helpers" do
+    let(:invoices) { invoice_client }
+    let(:invoice) do
+      TaiwanPayments::Invoice.new(order_no: "ORD1", buyer: {email: "buyer@example.com"}, items: [{name: "Tea", unit_price: 500}])
+    end
+
+    def stub_issue(body)
+      stub_request(:post, "#{ECPayHelpers::INVOICE_HOST}/B2CInvoice/Issue").to_return(body: body)
+    end
+
+    it "builds a response with the same envelope as a real stage response" do
+      real = JSON.parse(invoice_fixture("issue_success"))
+      built = JSON.parse(described_class.ecpay_invoice_issued_body(invoices))
+
+      expect(built.keys).to eq(real.keys)
+      expect(built.values_at("TransCode", "TransMsg")).to eq(real.values_at("TransCode", "TransMsg"))
+    end
+
+    it "builds an issued invoice the client accepts" do
+      stub_issue(described_class.ecpay_invoice_issued_body(invoices, invoice_no: "ZZ00000001",
+        issued_at: Time.utc(2026, 12, 3, 9, 30, 0), random_number: "0042"))
+
+      expect(invoices.issue(invoice)).to have_attributes(invoice_no: "ZZ00000001", random_number: "0042",
+        issued_at: Time.new(2026, 12, 3, 17, 30, 0, "+08:00"))
+    end
+
+    it "builds a refusal the client raises as an ApiError" do
+      stub_issue(described_class.ecpay_invoice_error_body(invoices, code: 5_070_357, message: "自訂編號重覆"))
+
+      expect { invoices.issue(invoice) }.to raise_error(TaiwanPayments::ApiError, /already has an invoice/)
+    end
+
+    it "builds arbitrary payloads, with symbol or string keys" do
+      stub_issue(described_class.ecpay_invoice_body(invoices, RtnCode: 1, InvoiceNo: "ZZ00000002", InvoiceDate: "", RandomNumber: "7"))
+
+      expect(invoices.issue(invoice)).to have_attributes(invoice_no: "ZZ00000002", issued_at: nil)
+    end
+
+    it "decrypts what the client sent" do
+      stub_issue(described_class.ecpay_invoice_issued_body(invoices))
+      invoices.issue(invoice)
+
+      expect(a_request(:post, %r{B2CInvoice/Issue}).with { |request|
+        described_class.ecpay_invoice_request(invoices, request.body).values_at("RelateNumber", "SalesAmount") == ["ORD1", 500]
+      }).to have_been_made
+    end
+
+    it "encrypts with the given client's keys, so another merchant cannot read it" do
+      other = TaiwanPayments::ECPay::InvoiceClient.new(merchant_id: "9", hash_key: "k" * 16, hash_iv: "i" * 16, env: :sandbox)
+      stub_issue(described_class.ecpay_invoice_issued_body(other))
+
+      expect { invoices.issue(invoice) }.to raise_error(TaiwanPayments::DecryptionError)
+    end
+  end
 end
