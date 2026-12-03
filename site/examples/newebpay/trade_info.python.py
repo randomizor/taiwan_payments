@@ -4,13 +4,14 @@ The key, IV and parameters are the sample values from NewebPay's own manual.
 Needs the cryptography package: pip install cryptography
 """
 import hashlib
+import sys
 from urllib.parse import urlencode
 
 from cryptography.hazmat.primitives import padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-HASH_KEY = "12345678901234567890123456789012"
-HASH_IV = "1234567890123456"
+HASH_KEY = "Fs5cX1TGqYM2PpdbE14a9H83YQSQF5jn"
+HASH_IV = "C6AcmfqJILwgnhIP"
 
 
 def aes():
@@ -20,13 +21,14 @@ def aes():
 # The parameters as a URL-encoded query string, in any order.
 query = urlencode(
     {
-        "MerchantID": "3430112",
-        "RespondType": "JSON",
-        "TimeStamp": 1485232229,
-        "Version": "1.4",
-        "MerchantOrderNo": "S_1485232229",
-        "Amt": 40,
-        "ItemDesc": "UnitTest",
+        "MerchantID": "MS127874575",
+        "RespondType": "String",
+        "TimeStamp": 1695795410,
+        "Version": "2.0",
+        "MerchantOrderNo": "Vanespl_ec_1695795410",
+        "Amt": 30,
+        "ItemDesc": "test",
+        "NotifyURL": "https://webhook.site/d4db5ad1-2278-466a-9d66-78585c0dbadb",
     }
 )
 
@@ -42,7 +44,13 @@ print(trade_info)
 print(trade_sha)
 
 # Reading what NewebPay sends back: hex to bytes, then decrypt.
+# Pass a TradeInfo as the first argument to read that one instead.
+received = sys.argv[1] if len(sys.argv) > 1 else trade_info
 decryptor = aes().decryptor()
-unpadder = padding.PKCS7(128).unpadder()
-padded = decryptor.update(bytes.fromhex(trade_info)) + decryptor.finalize()
-print((unpadder.update(padded) + unpadder.finalize()).decode("utf-8"))
+padded = decryptor.update(bytes.fromhex(received)) + decryptor.finalize()
+# NewebPay pads to a 32-byte block, which a PKCS7(128) unpadder rejects. So the
+# padding comes off by hand: the last byte says how many bytes to drop, from 1 to 32.
+pad = padded[-1]
+if not 1 <= pad <= 32:
+    raise ValueError("bad padding: wrong key or IV")
+print(padded[:-pad].decode("utf-8"))

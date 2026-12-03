@@ -12,12 +12,12 @@ languages:
         url: https://github.com/randomizor/taiwan_payments
         package: {name: RubyGems, url: "https://rubygems.org/gems/taiwan_payments"}
         kind: ours
-        covers: [ecpay_payment, ecpay_invoice]
+        covers: [ecpay_payment, ecpay_invoice, newebpay]
         updated: "0.1.0"
         note:
-          en: The gem behind this guide. Every Ruby tab on this site uses it. NewebPay and ezPay are planned.
-          zh-TW: 本指南背後的 gem，站上所有 Ruby 範例都使用它。藍新金流與 ezPay 已在規劃中。
-          ja: このガイドの元になっている gem です。サイト内の Ruby タブはすべてこれを使っています。NewebPay と ezPay は対応予定です。
+          en: The gem behind this guide. Every Ruby tab on this site uses it. NewebPay payments are experimental, from version 0.2.0, and not yet verified against NewebPay's sandbox. ezPay is planned.
+          zh-TW: 本指南背後的 gem，站上所有 Ruby 範例都使用它。藍新金流自 0.2.0 版起提供實驗性支援，尚未在藍新的測試環境實際驗證。ezPay 已在規劃中。
+          ja: このガイドの元になっている gem です。サイト内の Ruby タブはすべてこれを使っています。NewebPay 決済はバージョン 0.2.0 からの実験的な対応で、NewebPay のサンドボックスではまだ検証できていません。ezPay は対応予定です。
 
   - language: PHP
     libraries:

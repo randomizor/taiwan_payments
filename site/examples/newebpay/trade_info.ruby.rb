@@ -1,31 +1,25 @@
-# Plain Ruby: NewebPay support in the taiwan_payments gem is planned, not released.
 # The key, IV and parameters are the sample values from NewebPay's own manual.
-require "digest"
-require "openssl"
-require "uri"
+require "taiwan_payments"
 
-HASH_KEY = "12345678901234567890123456789012"
-HASH_IV = "1234567890123456"
-
-def aes(mode, data)
-  cipher = OpenSSL::Cipher.new("aes-256-cbc").public_send(mode)
-  cipher.key = HASH_KEY
-  cipher.iv = HASH_IV
-  cipher.update(data) + cipher.final
-end
-
-query = URI.encode_www_form(
-  MerchantID: "3430112", RespondType: "JSON", TimeStamp: 1485232229, Version: "1.4",
-  MerchantOrderNo: "S_1485232229", Amt: 40, ItemDesc: "UnitTest"
+client = TaiwanPayments::NewebPay::PaymentClient.new(
+  merchant_id: "MS127874575", hash_key: "Fs5cX1TGqYM2PpdbE14a9H83YQSQF5jn", hash_iv: "C6AcmfqJILwgnhIP", env: :sandbox
 )
 
-# TradeInfo: AES-256-CBC with PKCS7 padding, written as lowercase hex.
-trade_info = aes(:encrypt, query).unpack1("H*")
-# TradeSha: SHA-256 of the key, TradeInfo and the IV, written as uppercase hex.
-trade_sha = Digest::SHA256.hexdigest("HashKey=#{HASH_KEY}&#{trade_info}&HashIV=#{HASH_IV}").upcase
-
+# TradeInfo: the parameters as a query string, encrypted, in lowercase hex.
+trade_info = client.encrypt(
+  "MerchantID" => "MS127874575", "RespondType" => "String", "TimeStamp" => 1695795410, "Version" => "2.0",
+  "MerchantOrderNo" => "Vanespl_ec_1695795410", "Amt" => 30, "ItemDesc" => "test",
+  "NotifyURL" => "https://webhook.site/d4db5ad1-2278-466a-9d66-78585c0dbadb"
+)
 puts trade_info
-puts trade_sha
+# TradeSha: SHA-256 of the key, TradeInfo and the IV, in uppercase hex.
+puts client.trade_sha(trade_info)
 
-# Reading what NewebPay sends back: hex to bytes, then decrypt.
-puts aes(:decrypt, [trade_info].pack("H*"))
+# Reading what NewebPay sends back. decrypt removes NewebPay's padding, which
+# runs to a 32-byte block. Pass a TradeInfo as the first argument to read that
+# one instead.
+puts client.decrypt(ARGV.fetch(0, trade_info))
+
+# These are the steps laid bare. An application calls client.checkout, which
+# builds the whole form, and client.notification, which verifies TradeSha
+# before it decrypts.

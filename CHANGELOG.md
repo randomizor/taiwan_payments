@@ -19,6 +19,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - The `Webhooks` concern answers a `DecryptionError` with HTTP 400, as it does a `SignatureError`.
 - A time written straight after its date, as in `2014-06-2516:43:49`, is read as that time. It used to be read as midnight.
 - Instrumentation payloads mask `CheckValue`.
+- The guide site's NewebPay pages follow the current manual: `Version` 2.3, the manual's present sample values, the test for whether a callback means money moved, and a list of where the manual and NewebPay's servers differ.
+
+### Fixed
+
+- The guide site's NewebPay examples let the crypto library strip the padding of a callback. NewebPay pads to a 32-byte block, so that fails for about half of real callbacks. Every example now removes the padding itself, and a spec feeds each one the callback printed in NewebPay's manual and payloads with 19 and 32 bytes of padding.
 
 ## [0.1.0] - 2026-12-03
 

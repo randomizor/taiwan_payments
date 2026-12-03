@@ -37,7 +37,7 @@ ECPay publishes test merchants that anyone may use, so the ECPay examples work a
 | --- | --- |
 | ECPay payments | Run against ECPay's stage environment. A successful card capture or refund is the exception, because it needs a person to complete a card payment in a browser first. |
 | ECPay e-invoices | Run against ECPay's stage environment: issue, look up, allowance and void. |
-| NewebPay | The encryption and hash match the sample values in NewebPay's manual. The requests have not yet been run against NewebPay. |
+| NewebPay | The encryption and hash match the sample values in NewebPay's manual, and every example decrypts the callback the manual prints. The requests have not yet been run against NewebPay. |
 
 ## New to payments in Taiwan? {#new}
 

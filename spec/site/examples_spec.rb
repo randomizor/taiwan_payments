@@ -115,6 +115,49 @@ RSpec.describe "guide site examples" do
     end
   end
 
+  describe "newebpay/trade_info" do
+    it "prints the TradeInfo and TradeSha that NewebPay's manual prints" do
+      trade_info, trade_sha, plaintext = read_example("newebpay/trade_info.out").lines(chomp: true)
+
+      expect([trade_info, trade_sha]).to eq(manual_checkout_vector.values_at(:trade_info, :trade_sha))
+      expect(TaiwanPayments::PhpCompat.parse_query(plaintext)).to eq(manual_checkout_vector[:params])
+    end
+
+    # NewebPay pads what it sends to a 32-byte block. Whenever that leaves
+    # more than 16 bytes of padding, about half the time, a library's own
+    # unpadding refuses it, so each example has to take the padding off itself.
+    padded_to_32 = lambda do |plaintext|
+      cipher = OpenSSL::Cipher.new("aes-256-cbc").encrypt
+      cipher.key = NewebPayHelpers::MANUAL_CREDENTIALS[:hash_key]
+      cipher.iv = NewebPayHelpers::MANUAL_CREDENTIALS[:hash_iv]
+      cipher.padding = 0
+      pad = 32 - (plaintext.bytesize % 32)
+      (cipher.update(plaintext + (pad.chr * pad)) + cipher.final).unpack1("H*")
+    end
+
+    GuideSiteExamples.runnable("newebpay/trade_info.*.*").each do |file|
+      it "#{File.basename(file)} reads the callback printed in NewebPay's manual" do
+        printed = run_example(file, manual_notification_vector[:params]["TradeInfo"])
+
+        expect(printed.lines(chomp: true).last).to eq(manual_notification_vector[:plaintext])
+      end
+
+      it "#{File.basename(file)} reads a TradeInfo that carries more than 16 bytes of padding" do
+        plaintext = "Status=SUCCESS&MerchantOrderNo=ORD1001&Amt=30"
+        expect(32 - (plaintext.bytesize % 32)).to eq(19)
+
+        expect(run_example(file, padded_to_32.call(plaintext)).lines(chomp: true).last).to eq(plaintext)
+      end
+
+      it "#{File.basename(file)} reads a TradeInfo that carries a whole 32 bytes of padding" do
+        plaintext = "Status=SUCCESS&MerchantOrderNo=ORD1001&Amt=30&ItemDesc=test+tea+"
+        expect(plaintext.bytesize).to eq(64)
+
+        expect(run_example(file, padded_to_32.call(plaintext)).lines(chomp: true).last).to eq(plaintext)
+      end
+    end
+  end
+
   describe "sample messages" do
     it "shows a card callback that verifies and reads as paid" do
       notification = payments.notification(fields_from("ecpay/callback.fields.txt"))

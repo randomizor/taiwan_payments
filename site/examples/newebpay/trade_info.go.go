@@ -11,19 +11,21 @@ import (
 	"encoding/hex"
 	"fmt"
 	"net/url"
+	"os"
 	"strings"
 )
 
 const (
-	hashKey = "12345678901234567890123456789012"
-	hashIV  = "1234567890123456"
+	hashKey = "Fs5cX1TGqYM2PpdbE14a9H83YQSQF5jn"
+	hashIV  = "C6AcmfqJILwgnhIP"
 )
 
 func main() {
 	// The parameters as a URL-encoded query string, in any order.
 	params := [][2]string{
-		{"MerchantID", "3430112"}, {"RespondType", "JSON"}, {"TimeStamp", "1485232229"}, {"Version", "1.4"},
-		{"MerchantOrderNo", "S_1485232229"}, {"Amt", "40"}, {"ItemDesc", "UnitTest"},
+		{"MerchantID", "MS127874575"}, {"RespondType", "String"}, {"TimeStamp", "1695795410"}, {"Version", "2.0"},
+		{"MerchantOrderNo", "Vanespl_ec_1695795410"}, {"Amt", "30"}, {"ItemDesc", "test"},
+		{"NotifyURL", "https://webhook.site/d4db5ad1-2278-466a-9d66-78585c0dbadb"},
 	}
 	pairs := make([]string, len(params))
 	for i, pair := range params {
@@ -49,11 +51,22 @@ func main() {
 	fmt.Println(tradeSha)
 
 	// Reading what NewebPay sends back: hex to bytes, then decrypt.
-	raw, err := hex.DecodeString(tradeInfo)
+	// Pass a TradeInfo as the first argument to read that one instead.
+	received := tradeInfo
+	if len(os.Args) > 1 {
+		received = os.Args[1]
+	}
+	raw, err := hex.DecodeString(received)
 	if err != nil || len(raw) == 0 || len(raw)%aes.BlockSize != 0 {
 		panic("TradeInfo is not a whole number of AES blocks")
 	}
 	plain := make([]byte, len(raw))
 	cipher.NewCBCDecrypter(block, []byte(hashIV)).CryptBlocks(plain, raw)
-	fmt.Println(string(plain[:len(plain)-int(plain[len(plain)-1])]))
+	// NewebPay pads to a 32-byte block, so the last byte says how many bytes
+	// to drop, from 1 to 32.
+	padding := int(plain[len(plain)-1])
+	if padding < 1 || padding > 32 || padding > len(plain) {
+		panic("bad padding: wrong key or IV")
+	}
+	fmt.Println(string(plain[:len(plain)-padding]))
 }
