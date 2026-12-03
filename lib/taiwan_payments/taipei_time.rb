@@ -6,7 +6,10 @@ module TaiwanPayments
   # avoids depending on the host's TZ database or ActiveSupport.
   module TaipeiTime
     OFFSET = "+08:00"
-    PATTERN = %r{\A(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:[ T](\d{1,2}):(\d{2}):(\d{2}))?}
+    # The separator before the time is optional because NewebPay's manual
+    # documents its query PayTime with none ("2014-06-2516:43:49"); read
+    # strictly, that would come out as midnight.
+    PATTERN = %r{\A(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:[ T]?(\d{1,2}):(\d{2}):(\d{2}))?}
 
     module_function
 

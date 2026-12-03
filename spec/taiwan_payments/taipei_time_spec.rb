@@ -27,6 +27,12 @@ RSpec.describe TaiwanPayments::TaipeiTime do
       expect(described_class.parse("2026-12-03 17:49:30")).to eq(Time.utc(2026, 12, 3, 9, 49, 30))
     end
 
+    # NewebPay's manual prints its query PayTime this way.
+    it "reads a time that runs straight on from the date" do
+      expect(described_class.parse("2014-06-2516:43:49")).to eq(Time.new(2014, 6, 25, 16, 43, 49, "+08:00"))
+      expect(described_class.parse("2014-06-05 06:43:49")).to eq(Time.new(2014, 6, 5, 6, 43, 49, "+08:00"))
+    end
+
     it "reads a bare date as midnight, or as the end of the day for deadlines" do
       expect(described_class.parse("2026/12/06")).to eq(Time.new(2026, 12, 6, 0, 0, 0, "+08:00"))
       expect(described_class.parse("2026/12/06", end_of_day: true)).to eq(Time.new(2026, 12, 6, 23, 59, 59, "+08:00"))
