@@ -44,6 +44,14 @@ RSpec.describe TaiwanPayments::HttpClient do
     expect(stub).to have_been_requested
   end
 
+  it "sends another client name when given one" do
+    stub = stub_request(:post, url).with(headers: {"User-Agent" => "ExampleShop/1.0"})
+
+    described_class.new(user_agent: "ExampleShop/1.0").post_form(url, {})
+
+    expect(stub).to have_been_requested
+  end
+
   it "applies the configured timeouts" do
     http = instance_double(Net::HTTP, :use_ssl= => nil, :open_timeout= => nil, :read_timeout= => nil)
     allow(http).to receive(:start).and_return(instance_double(Net::HTTPOK, code: "200", body: ""))

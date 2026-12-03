@@ -12,14 +12,19 @@ module TaiwanPayments
       OpenSSL::SSL::SSLError, Net::ProtocolError
     ].freeze
 
-    attr_reader :open_timeout, :read_timeout
+    attr_reader :open_timeout, :read_timeout, :user_agent
 
     # Short timeouts because these calls usually sit inside a web request.
     # There are deliberately no automatic retries: issuing an invoice or a
     # refund twice is worse than surfacing a failure to the caller.
-    def initialize(open_timeout: 5, read_timeout: 15)
+    #
+    # @param user_agent [String] the name sent with every request. It can be
+    #   changed because NewebPay's network edge answers 403 to the default
+    #   names of several HTTP libraries, and nobody outside knows its list.
+    def initialize(open_timeout: 5, read_timeout: 15, user_agent: "taiwan_payments/#{VERSION}")
       @open_timeout = open_timeout
       @read_timeout = read_timeout
+      @user_agent = user_agent
     end
 
     # @param log [Hash] what instrumentation subscribers see. Callers pass the
@@ -38,7 +43,7 @@ module TaiwanPayments
       uri = URI(url)
       request = Net::HTTP::Post.new(uri.request_uri)
       request["Content-Type"] = content_type
-      request["User-Agent"] = "taiwan_payments/#{VERSION}"
+      request["User-Agent"] = user_agent
       request.body = body
 
       response = Instrumentation.instrument("request.taiwan_payments", log.merge(url: url)) do |payload|
