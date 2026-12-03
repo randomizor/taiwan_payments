@@ -1,0 +1,29 @@
+# frozen_string_literal: true
+
+module Webhooks
+  # Receives NewebPay's server-to-server payment notifications (NotifyURL).
+  #
+  # NewebPay cannot log in, so skip any authentication filter that
+  # ApplicationController applies. The notification is authenticated by its
+  # TradeSha and decrypted with your keys instead: a request that fails
+  # either gets HTTP 400.
+  class NewebpayController < ApplicationController
+    include TaiwanPayments::Webhooks
+
+    # POST /webhooks/newebpay/payment
+    def payment
+      notification = newebpay_payment_notification
+
+      # NewebPay retries a notification that did not get HTTP 200 only a few
+      # times, seconds apart, and then gives up. It can also deliver one
+      # twice. So whatever you do here must be safe to repeat and must not
+      # fail for an order that is already paid. For example:
+      #
+      #   order = Order.find_by!(number: notification.order_no)
+      #   order.mark_paid!(trade_no: notification.trade_no) if notification.paid? && !order.paid?
+      Rails.logger.info("NewebPay notification for #{notification.order_no}: #{notification.status}")
+
+      render_newebpay_ack
+    end
+  end
+end

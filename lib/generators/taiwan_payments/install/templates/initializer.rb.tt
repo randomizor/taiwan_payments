@@ -21,15 +21,37 @@
 #       merchant_id: "1234567"
 #       hash_key: "................"
 #       hash_iv: "................"
+<% if options[:newebpay] -%>
+#
+# NewebPay (藍新) support is experimental. NewebPay has no public test
+# merchant, so it needs keys in every environment: register a test merchant
+# at https://cwww.newebpay.com, then add to the credentials of each
+# environment (bin/rails credentials:edit, with or without --environment):
+#
+#   newebpay:
+#     payments:
+#       merchant_id: "MS..."
+#       hash_key: "................................"
+#       hash_iv: "................"
+<% end -%>
 TaiwanPayments.configure do |config|
   if Rails.env.production?
     config.env = :production
     config.ecpay_payments = Rails.application.credentials.dig(:ecpay, :payments)
     config.ecpay_invoices = Rails.application.credentials.dig(:ecpay, :invoices)
   else
+<% if options[:newebpay] -%>
+    config.env = :sandbox
+<% end -%>
     config.ecpay_payments = :sandbox
     config.ecpay_invoices = :sandbox
   end
+<% if options[:newebpay] -%>
+
+  # Test keys work only against NewebPay's test environment and production
+  # keys only against production, which config.env above already follows.
+  config.newebpay_payments = Rails.application.credentials.dig(:newebpay, :payments)
+<% end -%>
 end
 
 # Error messages are in English by default. To get the vendors' original
