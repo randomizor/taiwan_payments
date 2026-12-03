@@ -4,7 +4,7 @@
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/randomizor)
 
-Take payments and issue e-invoices in Taiwan from Ruby. ECPay (綠界) payments and e-invoices work today. NewebPay (藍新) payments and ezPay e-invoices are next.
+Take payments and issue e-invoices in Taiwan from Ruby. ECPay (綠界) payments and e-invoices work today. NewebPay (藍新) payments are experimental. ezPay e-invoices are next.
 
 ```ruby
 payments = TaiwanPayments::ECPay::PaymentClient.sandbox # ECPay's public test merchant, nothing to sign up for
@@ -26,7 +26,7 @@ form.to_html # send this to the customer's browser and they land on ECPay's paym
 | | Payments | E-invoices |
 | --- | --- | --- |
 | ECPay 綠界 | Yes | Yes (B2C API, including invoices with a company tax ID) |
-| NewebPay 藍新 | Planned for 0.2 | |
+| NewebPay 藍新 | [Experimental](#newebpay-experimental) | |
 | ezPay 簡單付 | | Planned for 0.3 |
 
 New to payments in Taiwan? Read [Taiwan payments 101](docs/taiwan-payments-101.md) first. It explains carriers, tax IDs, convenience store payments and the receipt lottery in ten minutes.
@@ -197,6 +197,28 @@ record.total   # => 1050
 
 [ECPay e-invoices](docs/ecpay-invoices.md) covers tax types, zero-rated sales, scheduled invoices, printing, and checking donation codes and mobile barcodes.
 
+## NewebPay (experimental)
+
+> NewebPay support is experimental. Built from the official spec and tested offline, but not yet verified against NewebPay's sandbox. If you have test credentials, we'd love your help.
+
+NewebPay (藍新) has no public test merchant, so you bring your own keys:
+
+```ruby
+newebpay = TaiwanPayments::NewebPay::PaymentClient.new(merchant_id: "MS12345678",
+  hash_key: ENV.fetch("NEWEBPAY_HASH_KEY"), hash_iv: ENV.fetch("NEWEBPAY_HASH_IV"), env: :sandbox)
+
+form = newebpay.checkout(order_no: "ORD1001", amount: 1200, description: "Order 1001",
+  notify_url: "https://shop.example/webhooks/newebpay/payment")
+
+# In the action behind notify_url:
+notification = newebpay.notification(request.request_parameters) # verifies TradeSha, decrypts TradeInfo
+notification.paid? # true once money has moved, not for a payment code that was issued
+```
+
+The client also queries orders, captures and refunds card payments, and refunds e-wallet payments. `bin/rails generate taiwan_payments:install --newebpay` adds a controller and the configuration for it.
+
+[NewebPay payments](docs/newebpay-payments.md) has the details. It lists every place where NewebPay's manual and its recorded behaviour differ, and ends with [two commands](docs/newebpay-payments.md#help-verify-it) that settle most open questions if you have a test merchant.
+
 ## Errors in three languages
 
 Everything the gem raises is a `TaiwanPayments::Error` carrying an English, a Chinese and a Japanese message. ECPay's own messages are Chinese, so common codes come with an English and a Japanese explanation.
@@ -255,6 +277,8 @@ taiwan_payments ecpay query ORD1001      # ask ECPay about an order
 taiwan_payments ecpay invoice            # issue a test invoice
 taiwan_payments ecpay mac 'A=1&B=2'      # compute or verify a CheckMacValue
 taiwan_payments ecpay decrypt 'BASE64'   # read an e-invoice payload
+taiwan_payments newebpay checkout --open # open a NewebPay test payment page, with your own test keys
+taiwan_payments newebpay decrypt 'HEX'   # read a NewebPay callback
 ```
 
 ## Documentation
@@ -264,11 +288,12 @@ taiwan_payments ecpay decrypt 'BASE64'   # read an e-invoice payload
 - [Taiwan payments 101](docs/taiwan-payments-101.md) ([繁體中文](docs/taiwan-payments-101.zh-TW.md), [日本語](docs/taiwan-payments-101.ja.md))
 - [ECPay payments](docs/ecpay-payments.md)
 - [ECPay e-invoices](docs/ecpay-invoices.md)
+- [NewebPay payments](docs/newebpay-payments.md) (experimental)
 - [Webhooks](docs/webhooks.md)
 - [Rails](docs/rails.md)
 - [Testing](docs/testing.md)
 - [Sandbox setup](docs/sandbox-setup.md)
-- Glossaries: [concepts](docs/glossary/concepts.md), [ECPay payment fields](docs/glossary/ecpay-payment.md), [ECPay e-invoice fields](docs/glossary/ecpay-invoice.md). In Japanese: [用語](docs/glossary/concepts.ja.md), [決済フィールド](docs/glossary/ecpay-payment.ja.md), [電子発票フィールド](docs/glossary/ecpay-invoice.ja.md)
+- Glossaries: [concepts](docs/glossary/concepts.md), [ECPay payment fields](docs/glossary/ecpay-payment.md), [ECPay e-invoice fields](docs/glossary/ecpay-invoice.md), [NewebPay payment fields](docs/glossary/newebpay-payment.md). In Japanese: [用語](docs/glossary/concepts.ja.md), [ECPay 決済フィールド](docs/glossary/ecpay-payment.ja.md), [電子発票フィールド](docs/glossary/ecpay-invoice.ja.md), [NewebPay 決済フィールド](docs/glossary/newebpay-payment.ja.md)
 
 ## Development
 

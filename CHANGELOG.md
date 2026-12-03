@@ -4,6 +4,22 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- **NewebPay payments, experimental.** `TaiwanPayments::NewebPay::PaymentClient`: hosted checkout form (MPG), verified and decrypted callbacks, order query, card capture, refund and cancellation, and e-wallet refunds. Built from NewebPay's manual (NDNF-1.2.6) and tested offline against the sample values printed in it, but not yet verified against NewebPay's sandbox. [docs/newebpay-payments.md](docs/newebpay-payments.md) lists where the manual and NewebPay's recorded behaviour differ.
+- `config.newebpay_payments`, `newebpay_payment_notification` and `render_newebpay_ack` in the `TaiwanPayments::Webhooks` concern, and a `--newebpay` option for the install generator.
+- `TaiwanPayments::Testing` builders for NewebPay callbacks and API responses.
+- `taiwan_payments newebpay decrypt`, `sha`, `checkout` and `query`.
+- A glossary of NewebPay's payment fields, and English and Japanese explanations for every error code in its manual.
+- `HttpClient.new(user_agent:)`, because NewebPay's network edge refuses the default names of some HTTP clients.
+- `TaiwanPayments::PaymentInstructions`, the same type for both providers. `TaiwanPayments::ECPay::PaymentInstructions` still resolves to it.
+
+### Changed
+
+- The `Webhooks` concern answers a `DecryptionError` with HTTP 400, as it does a `SignatureError`.
+- A time written straight after its date, as in `2014-06-2516:43:49`, is read as that time. It used to be read as midnight.
+- Instrumentation payloads mask `CheckValue`.
+
 ## [0.1.0] - 2026-12-03
 
 First release. ECPay payments and e-invoices.

@@ -4,7 +4,7 @@
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/randomizor)
 
-Ruby で台湾の決済を受け付け、電子発票（電子發票）を発行できます。現在は ECPay（綠界科技）の決済と電子発票に対応しています。次に NewebPay（藍新金流）の決済と ezPay（簡單付）の電子発票に対応する予定です。
+Ruby で台湾の決済を受け付け、電子発票（電子發票）を発行できます。現在は ECPay（綠界科技）の決済と電子発票に対応しています。NewebPay（藍新金流）の決済は実験的に対応しており、次に ezPay（簡單付）の電子発票に対応する予定です。
 
 ```ruby
 payments = TaiwanPayments::ECPay::PaymentClient.sandbox # ECPay の公開テスト加盟店。アカウント登録は不要です
@@ -26,7 +26,7 @@ form.to_html # これを購入者のブラウザーに送ると、ECPay の決�
 | | 決済 | 電子発票 |
 | --- | --- | --- |
 | ECPay | 対応済み | 対応済み。B2C API が対象で、会社の統一編号（統一編號）付きの発票も発行できます。 |
-| NewebPay | 0.2 で対応予定 | |
+| NewebPay | [実験的に対応](#newebpay実験的な対応) | |
 | ezPay | | 0.3 で対応予定 |
 
 台湾の決済が初めての方は、まず[台湾決済入門](docs/taiwan-payments-101.ja.md)を読んでください。キャリア（載具）、統一編号、コンビニ決済、統一発票の宝くじを 10 分で説明しています。
@@ -197,6 +197,28 @@ record.total   # => 1050
 
 [ECPay e-invoices](docs/ecpay-invoices.md) では、課税区分、ゼロ税率の販売、発票の予約発行、印刷、寄付コード（愛心碼）とモバイルバーコードの確認を説明しています。
 
+## NewebPay（実験的な対応）
+
+> NewebPay 対応は実験的な段階です。公式仕様に基づいて実装し、オフラインでテスト済みですが、NewebPay のサンドボックスではまだ検証できていません。テスト用の認証情報をお持ちでしたら、ぜひご協力ください。
+
+NewebPay（藍新金流）には公開のテスト加盟店がないため、ご自身のキーを使います。
+
+```ruby
+newebpay = TaiwanPayments::NewebPay::PaymentClient.new(merchant_id: "MS12345678",
+  hash_key: ENV.fetch("NEWEBPAY_HASH_KEY"), hash_iv: ENV.fetch("NEWEBPAY_HASH_IV"), env: :sandbox)
+
+form = newebpay.checkout(order_no: "ORD1001", amount: 1200, description: "Order 1001",
+  notify_url: "https://shop.example/webhooks/newebpay/payment")
+
+# notify_url に対応するアクションの中で：
+notification = newebpay.notification(request.request_parameters) # TradeSha を検証し、TradeInfo を復号します
+notification.paid? # 実際に入金されたときだけ true。支払いコードの発行だけでは true になりません
+```
+
+このクライアントは、注文の照会、カード決済の請求確定と返金、電子ウォレット決済の返金にも対応しています。`bin/rails generate taiwan_payments:install --newebpay` を実行すると、対応するコントローラーと設定が追加されます。
+
+詳しくは [NewebPay payments](docs/newebpay-payments.md) をご覧ください。NewebPay のマニュアルと実際の挙動が食い違う箇所をすべて挙げています。テスト加盟店をお持ちであれば、末尾の [2 つのコマンド](docs/newebpay-payments.md#help-verify-it)で未確認の点の大半を確かめられます。
+
 ## 3 言語のエラーメッセージ
 
 この gem が発生させる例外はすべて `TaiwanPayments::Error` で、英語・中国語・日本語のメッセージを持っています。ECPay 自身のメッセージは中国語なので、よくあるコードには英語と日本語の説明を用意しています。
@@ -255,6 +277,8 @@ taiwan_payments ecpay query ORD1001      # ECPay に注文を照会します
 taiwan_payments ecpay invoice            # テスト用の発票を発行します
 taiwan_payments ecpay mac 'A=1&B=2'      # CheckMacValue を計算または検証します
 taiwan_payments ecpay decrypt 'BASE64'   # 電子発票のペイロードを読みます
+taiwan_payments newebpay checkout --open # ご自身のテスト用キーで、NewebPay のテスト決済ページを開きます
+taiwan_payments newebpay decrypt 'HEX'   # NewebPay のコールバックを読みます
 ```
 
 ## ドキュメント
@@ -266,11 +290,12 @@ taiwan_payments ecpay decrypt 'BASE64'   # 電子発票のペイロードを読�
 - [台湾決済入門](docs/taiwan-payments-101.ja.md)（[English](docs/taiwan-payments-101.md)、[繁體中文](docs/taiwan-payments-101.zh-TW.md)）
 - [ECPay payments](docs/ecpay-payments.md)：ECPay の決済
 - [ECPay e-invoices](docs/ecpay-invoices.md)：ECPay の電子発票
+- [NewebPay payments](docs/newebpay-payments.md)：NewebPay の決済（実験的な対応）
 - [Webhooks](docs/webhooks.md)：コールバックの受信
 - [Rails](docs/rails.md)
 - [Testing](docs/testing.md)：テスト
 - [Sandbox setup](docs/sandbox-setup.md)：テスト環境の準備
-- 用語集（日本語）：[用語](docs/glossary/concepts.ja.md)、[ECPay の決済フィールド](docs/glossary/ecpay-payment.ja.md)、[ECPay の電子発票フィールド](docs/glossary/ecpay-invoice.ja.md)。英語版：[concepts](docs/glossary/concepts.md)、[ECPay payment fields](docs/glossary/ecpay-payment.md)、[ECPay e-invoice fields](docs/glossary/ecpay-invoice.md)
+- 用語集（日本語）：[用語](docs/glossary/concepts.ja.md)、[ECPay の決済フィールド](docs/glossary/ecpay-payment.ja.md)、[ECPay の電子発票フィールド](docs/glossary/ecpay-invoice.ja.md)、[NewebPay の決済フィールド](docs/glossary/newebpay-payment.ja.md)。英語版：[concepts](docs/glossary/concepts.md)、[ECPay payment fields](docs/glossary/ecpay-payment.md)、[ECPay e-invoice fields](docs/glossary/ecpay-invoice.md)、[NewebPay payment fields](docs/glossary/newebpay-payment.md)
 
 ## 開発
 

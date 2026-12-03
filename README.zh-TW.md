@@ -4,7 +4,7 @@
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/randomizor)
 
-用 Ruby 在台灣收款並開立電子發票。目前支援綠界（ECPay）金流與電子發票，接下來會加入藍新（NewebPay）金流與 ezPay 電子發票。
+用 Ruby 在台灣收款並開立電子發票。目前支援綠界（ECPay）金流與電子發票，藍新（NewebPay）金流為實驗性支援，接下來會加入 ezPay 電子發票。
 
 ```ruby
 payments = TaiwanPayments::ECPay::PaymentClient.sandbox # 綠界公開的測試特店，不需要申請帳號
@@ -26,7 +26,7 @@ form.to_html # 把這段 HTML 送到消費者的瀏覽器，就會進入綠界�
 | | 金流 | 電子發票 |
 | --- | --- | --- |
 | 綠界 ECPay | 支援 | 支援（B2C API，含打統編的發票） |
-| 藍新 NewebPay | 預計 0.2 版 | |
+| 藍新 NewebPay | [實驗性支援](#藍新金流實驗性支援) | |
 | ezPay 簡單付 | | 預計 0.3 版 |
 
 第一次接觸台灣的金流嗎？請先讀[台灣金流入門](docs/taiwan-payments-101.zh-TW.md)，十分鐘了解載具、統編、超商付款與統一發票對獎。
@@ -197,6 +197,28 @@ record.total   # => 1050
 
 課稅類別、零稅率、延遲開立、列印，以及捐贈碼與手機條碼的驗證，請見 [ECPay e-invoices](docs/ecpay-invoices.md)。
 
+## 藍新金流（實驗性支援）
+
+> 藍新金流的支援目前為實驗性質。依官方規格開發並完成離線測試，但尚未在藍新的測試環境實際驗證。如果你有測試商店的金鑰，非常歡迎協助驗證。
+
+藍新沒有公開的測試商店，所以需要使用你自己的金鑰：
+
+```ruby
+newebpay = TaiwanPayments::NewebPay::PaymentClient.new(merchant_id: "MS12345678",
+  hash_key: ENV.fetch("NEWEBPAY_HASH_KEY"), hash_iv: ENV.fetch("NEWEBPAY_HASH_IV"), env: :sandbox)
+
+form = newebpay.checkout(order_no: "ORD1001", amount: 1200, description: "Order 1001",
+  notify_url: "https://shop.example/webhooks/newebpay/payment")
+
+# 在 notify_url 對應的 action 中：
+notification = newebpay.notification(request.request_parameters) # 驗證 TradeSha 並解密 TradeInfo
+notification.paid? # 款項確實入帳才為 true，只取得繳費代碼時不算
+```
+
+這個 client 也能查詢訂單、對信用卡交易請款與退款，以及辦理電子錢包退款。執行 `bin/rails generate taiwan_payments:install --newebpay` 會加上對應的 controller 與設定。
+
+細節請見 [NewebPay payments](docs/newebpay-payments.md)。該文件列出藍新手冊與實際行為不一致的每一處；如果你有測試商店，文末的[兩個指令](docs/newebpay-payments.md#help-verify-it)就能釐清大部分尚待確認的問題。
+
 ## 三種語言的錯誤訊息
 
 這個 gem 拋出的例外都是 `TaiwanPayments::Error`，同時帶有英文、中文與日文訊息。綠界原本的訊息是中文，所以常見的代碼都附上英文與日文說明。
@@ -255,6 +277,8 @@ taiwan_payments ecpay query ORD1001      # 向綠界查詢訂單
 taiwan_payments ecpay invoice            # 開立一張測試發票
 taiwan_payments ecpay mac 'A=1&B=2'      # 計算或驗證 CheckMacValue
 taiwan_payments ecpay decrypt 'BASE64'   # 解開電子發票的加密內容
+taiwan_payments newebpay checkout --open # 用你自己的測試金鑰開啟藍新的測試付款頁
+taiwan_payments newebpay decrypt 'HEX'   # 解開藍新的通知內容
 ```
 
 ## 文件
@@ -266,11 +290,12 @@ taiwan_payments ecpay decrypt 'BASE64'   # 解開電子發票的加密內容
 - [台灣金流入門](docs/taiwan-payments-101.zh-TW.md)（[English](docs/taiwan-payments-101.md)、[日本語](docs/taiwan-payments-101.ja.md)）
 - [ECPay payments](docs/ecpay-payments.md)：綠界金流
 - [ECPay e-invoices](docs/ecpay-invoices.md)：綠界電子發票
+- [NewebPay payments](docs/newebpay-payments.md)：藍新金流（實驗性支援）
 - [Webhooks](docs/webhooks.md)：付款通知
 - [Rails](docs/rails.md)
 - [Testing](docs/testing.md)：測試
 - [Sandbox setup](docs/sandbox-setup.md)：測試環境
-- 對照表（中英並列）：[名詞解釋](docs/glossary/concepts.md)、[綠界金流欄位](docs/glossary/ecpay-payment.md)、[綠界電子發票欄位](docs/glossary/ecpay-invoice.md)。日文版：[用語](docs/glossary/concepts.ja.md)、[決済フィールド](docs/glossary/ecpay-payment.ja.md)、[電子発票フィールド](docs/glossary/ecpay-invoice.ja.md)
+- 對照表（中英並列）：[名詞解釋](docs/glossary/concepts.md)、[綠界金流欄位](docs/glossary/ecpay-payment.md)、[綠界電子發票欄位](docs/glossary/ecpay-invoice.md)、[藍新金流欄位](docs/glossary/newebpay-payment.md)。日文版：[用語](docs/glossary/concepts.ja.md)、[ECPay 決済フィールド](docs/glossary/ecpay-payment.ja.md)、[電子発票フィールド](docs/glossary/ecpay-invoice.ja.md)、[NewebPay 決済フィールド](docs/glossary/newebpay-payment.ja.md)
 
 ## 開發
 
