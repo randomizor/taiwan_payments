@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "ezpay/aes_cipher"
+require_relative "ezpay/signature"
 
 module TaiwanPayments
   # ezPay (簡單付電子發票, formerly Pay2go 智付寶). E-invoices only: it is the

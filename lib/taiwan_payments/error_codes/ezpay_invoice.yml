@@ -1,0 +1,207 @@
+# ezPay (簡單付電子發票) e-invoice status codes: issuing, voiding, allowances,
+# lookups, and the mobile barcode and donation code checks.
+# zh is ezPay's wording; en and ja are our translations, with the usual cause
+# added where the manual gives one.
+# Sources: section 9 of ezPay's manual EZP_INVI_1.2.2 (電子發票技術串接手冊),
+# section 6 of EZP_BDV_1.0.1 (手機條碼與捐贈碼驗證技術串接手冊), and section 5 of
+# the allowance and void lookup manual, version 1.0.1.
+"KEY10002":
+  zh: "資料解密錯誤"
+  en: "ezPay could not decrypt PostData_. The hash key or IV is wrong (test keys do not work in production, or the reverse), or the data was not padded to a 32-byte block."
+  ja: "ezPay が PostData_ を復号できませんでした。ハッシュキーまたは IV が誤っている（テスト用の鍵は本番環境では使えず、その逆も同様です）か、データが 32 バイトのブロックにパディングされていません。"
+"KEY10004":
+  zh: "資料不齊全"
+  en: "The request is incomplete: a required field is missing."
+  ja: "リクエストが不完全です。必須フィールドが不足しています。"
+"KEY10006":
+  zh: "商店未申請啟用電子發票"
+  en: "This merchant has not been enabled for e-invoices. ezPay reviews a new merchant before switching the service on."
+  ja: "この加盟店では電子発票が有効になっていません。ezPay は新しい加盟店を審査したうえでサービスを有効にします。"
+"KEY10007":
+  zh: "頁面停留超過 30 分鐘"
+  en: "The page was open for more than 30 minutes."
+  ja: "ページを開いたまま 30 分以上が経過しました。"
+"KEY10010":
+  zh: "商店代號空白"
+  en: "MerchantID_ is missing. Note the underscore at the end of the field name."
+  ja: "MerchantID_ が空です。フィールド名の末尾にアンダースコアが付く点に注意してください。"
+"KEY10011":
+  zh: "PostData_欄位空白"
+  en: "PostData_ is missing. Note the underscore at the end of the field name."
+  ja: "PostData_ が空です。フィールド名の末尾にアンダースコアが付く点に注意してください。"
+"KEY10012":
+  zh: "資料傳遞錯誤"
+  en: "The data was not transmitted correctly. Send it as an ordinary form POST."
+  ja: "データが正しく送信されませんでした。通常のフォーム POST で送信してください。"
+"KEY10013":
+  zh: "資料空白"
+  en: "The request carried no data."
+  ja: "リクエストにデータがありません。"
+"KEY10014":
+  zh: "TimeOut"
+  en: "The request timed out at ezPay, or its TimeStamp is too old. Check the server clock."
+  ja: "ezPay 側でリクエストがタイムアウトしたか、TimeStamp が古すぎます。サーバーの時刻を確認してください。"
+"KEY10015":
+  zh: "發票金額格式錯誤"
+  en: "The invoice amount (TotalAmt) is not a whole number."
+  ja: "発票金額（TotalAmt）が整数ではありません。"
+"INV10002":
+  zh: "欄位資料格式錯誤"
+  en: "A field has the wrong format. ezPay's message names it."
+  ja: "フィールドの形式に誤りがあります。ezPay のメッセージに該当フィールドが示されます。"
+"INV10003":
+  zh: "商品資訊格式錯誤或缺少資料"
+  en: "The item fields are malformed or incomplete. ItemName, ItemCount, ItemUnit, ItemPrice and ItemAmt must each list the same number of items, separated by |."
+  ja: "品目フィールドの形式に誤りがあるか、不足しています。ItemName、ItemCount、ItemUnit、ItemPrice、ItemAmt は、それぞれ同じ数の品目を | で区切って並べる必要があります。"
+"INV10004":
+  zh: "商品資訊的商品小計計算錯誤"
+  en: "An item subtotal is wrong: ItemAmt must equal ItemCount times ItemPrice."
+  ja: "品目の小計に誤りがあります。ItemAmt は ItemCount × ItemPrice と一致する必要があります。"
+"INV10006":
+  zh: "稅率格式錯誤"
+  en: "TaxRate is malformed. Send 5 for ordinary taxable sales and 0 for zero-rated or exempt ones."
+  ja: "TaxRate の形式に誤りがあります。通常の課税販売は 5、ゼロ税率または免税は 0 を指定してください。"
+"INV10012":
+  zh: "發票金額、課稅別驗證錯誤"
+  en: "The amounts do not agree with each other or with the tax type: TotalAmt must equal Amt plus TaxAmt."
+  ja: "金額どうし、または金額と課税区分が一致しません。TotalAmt は Amt + TaxAmt と等しい必要があります。"
+"INV10013":
+  zh: "發票欄位資料不齊全或格式錯誤"
+  en: "An invoice field is missing or malformed. ezPay's message usually names it."
+  ja: "発票のフィールドが不足しているか、形式に誤りがあります。通常は ezPay のメッセージに該当フィールドが示されます。"
+"INV10014":
+  zh: "自訂編號格式錯誤"
+  en: "MerchantOrderNo is malformed. It takes up to 20 letters, digits and underscores."
+  ja: "MerchantOrderNo の形式に誤りがあります。英数字とアンダースコアで 20 文字以内です。"
+"INV10015":
+  zh: "無未稅金額"
+  en: "The sales amount before tax (Amt) is missing."
+  ja: "税抜きの売上金額（Amt）がありません。"
+"INV10016":
+  zh: "無稅金"
+  en: "The tax amount (TaxAmt) is missing."
+  ja: "税額（TaxAmt）がありません。"
+"INV10017":
+  zh: "輸入的版本不支援混合稅率功能"
+  en: "The Version sent does not support mixed tax types."
+  ja: "指定した Version は混合税率に対応していません。"
+"INV10019":
+  zh: "資料含有控制碼"
+  en: "The data contains control characters. Remove line breaks, tabs and the like from every field."
+  ja: "データに制御文字が含まれています。すべてのフィールドから改行やタブなどを取り除いてください。"
+"INV10020":
+  zh: "暫停使用"
+  en: "The service is suspended for this merchant."
+  ja: "この加盟店ではサービスが一時停止されています。"
+"INV10021":
+  zh: "異常終止"
+  en: "ezPay stopped processing the request abnormally. Look the invoice up before trying again."
+  ja: "ezPay 側でリクエストの処理が異常終了しました。再試行する前に発票を照会してください。"
+"INV20006":
+  zh: "查無發票資料"
+  en: "No such invoice."
+  ja: "該当する発票がありません。"
+"INV70001":
+  zh: "欄位資料格式錯誤"
+  en: "A field has the wrong format."
+  ja: "フィールドの形式に誤りがあります。"
+"INV70002":
+  zh: "上傳失敗之發票不得作廢"
+  en: "An invoice whose upload to the Ministry of Finance failed cannot be voided."
+  ja: "財政部へのアップロードに失敗した発票は無効化できません。"
+"INV90005":
+  zh: "未簽定合約或合約已到期"
+  en: "The merchant has no contract with ezPay, or it has expired."
+  ja: "ezPay との契約が締結されていないか、契約期限が切れています。"
+"INV90006":
+  zh: "可開立張數已用罄"
+  en: "The invoices the merchant may issue are used up. Buy more, or add an invoice number track (字軌) in the back office."
+  ja: "発行可能な発票の枚数を使い切りました。追加購入するか、管理画面で発票番号の割当枠（字軌）を追加してください。"
+"NOR10001":
+  zh: "網路連線異常"
+  en: "A network error at ezPay. Look the invoice up before trying again."
+  ja: "ezPay 側でネットワークエラーが発生しました。再試行する前に発票を照会してください。"
+"LIB10003":
+  zh: "商店自訂編號重覆"
+  en: "This MerchantOrderNo already has an invoice."
+  ja: "この MerchantOrderNo の発票はすでに存在します。"
+"LIB10005":
+  zh: "發票已作廢過"
+  en: "The invoice has already been voided."
+  ja: "この発票はすでに無効化されています。"
+"LIB10007":
+  zh: "無法作廢"
+  en: "The invoice cannot be voided because an allowance has been issued against it."
+  ja: "この発票には折譲が発行されているため、無効化できません。"
+"LIB10008":
+  zh: "超過可作廢期限"
+  en: "The time for voiding has passed. An invoice can be voided until the 14th of the odd month after its two-month period; issue an allowance instead."
+  ja: "無効化できる期限を過ぎています。発票を無効化できるのは、その 2 か月の期間の翌奇数月 14 日までです。代わりに折譲を発行してください。"
+"LIB10009":
+  zh: "發票已開立，但未上傳至財政部，無法作廢"
+  en: "The invoice is issued but not yet uploaded to the Ministry of Finance, so it cannot be voided yet. ezPay uploads each day's invoices the next morning."
+  ja: "発票は発行済みですが、まだ財政部へアップロードされていないため無効化できません。ezPay は各日の発票を翌朝アップロードします。"
+"IAI10001":
+  zh: "缺少參數"
+  en: "A required field is missing."
+  ja: "必須フィールドが不足しています。"
+"IAI10002":
+  zh: "查詢失敗"
+  en: "The lookup failed: ezPay has no such allowance."
+  ja: "照会に失敗しました。該当する折譲が ezPay にありません。"
+"IAI10003":
+  zh: "更新失敗"
+  en: "ezPay could not update the allowance."
+  ja: "ezPay が折譲を更新できませんでした。"
+"IAI10004":
+  zh: "參數錯誤"
+  en: "A field is invalid. On the lookup APIs this code also means that nothing was found."
+  ja: "フィールドに誤りがあります。照会 API では、該当データがないことも示します。"
+"IAI10005":
+  zh: "新增失敗"
+  en: "ezPay could not record the voiding of the allowance."
+  ja: "ezPay が折譲の無効化を登録できませんでした。"
+"IAI10006":
+  zh: "異常終止"
+  en: "ezPay stopped processing the request abnormally."
+  ja: "ezPay 側でリクエストの処理が異常終了しました。"
+"API10001":
+  zh: "缺少參數"
+  en: "A required field is missing."
+  ja: "必須フィールドが不足しています。"
+"API10002":
+  zh: "查詢失敗"
+  en: "The lookup failed."
+  ja: "照会に失敗しました。"
+"API10004":
+  zh: "參數錯誤"
+  en: "A field is invalid."
+  ja: "フィールドに誤りがあります。"
+"CBC10001":
+  zh: "欄位資料空白"
+  en: "The mobile barcode is missing."
+  ja: "モバイルバーコードが空です。"
+"CBC10002":
+  zh: "欄位資料格式錯誤"
+  en: "The mobile barcode is malformed. It is a slash followed by 7 characters from 0-9, A-Z, +, - and ."
+  ja: "モバイルバーコードの形式に誤りがあります。「/」に続けて 0-9、A-Z、+、-、. の 7 文字です。"
+"CBC10003":
+  zh: "異常終止"
+  en: "ezPay stopped processing the mobile barcode check abnormally."
+  ja: "ezPay 側でモバイルバーコードの確認が異常終了しました。"
+"CBC10004":
+  zh: "財政部大平台網路連線異常"
+  en: "ezPay could not reach the Ministry of Finance's e-invoice platform. Try again later."
+  ja: "ezPay が財政部の電子発票プラットフォームに接続できませんでした。しばらくしてから再試行してください。"
+"CLC10001":
+  zh: "欄位資料空白"
+  en: "The donation code is missing."
+  ja: "寄付コードが空です。"
+"CLC10002":
+  zh: "欄位資料格式錯誤"
+  en: "The donation code is malformed. It is 3 to 7 digits."
+  ja: "寄付コードの形式に誤りがあります。3〜7 桁の数字です。"
+"CLC10003":
+  zh: "異常終止"
+  en: "ezPay stopped processing the donation code check abnormally."
+  ja: "ezPay 側で寄付コードの確認が異常終了しました。"
