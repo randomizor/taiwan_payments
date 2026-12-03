@@ -8,12 +8,13 @@ Gem::Specification.new do |spec|
   spec.authors = ["Jay W"]
   spec.email = ["randomjay@gmail.com"]
 
-  spec.summary = "ECPay and NewebPay payments plus Taiwanese e-invoicing for Ruby and Rails."
+  spec.summary = "Payments and e-invoices for Taiwan: ECPay (綠界) today, NewebPay and ezPay next."
   spec.description = <<~DESC
-    A zero-dependency, framework-agnostic client for Taiwan's payment gateways and
-    e-invoice providers (ECPay 綠界, NewebPay 藍新, ezPay 簡單付), with an optional
-    Rails layer, signed webhook test doubles, bilingual (English / 繁體中文) errors
-    and documentation, and crypto verified against the vendors' published test vectors.
+    Take payments and issue e-invoices (電子發票) in Taiwan from Ruby. Supports ECPay
+    (綠界) payments and e-invoices, with NewebPay (藍新) and ezPay planned. No runtime
+    dependencies, an optional Rails layer, signed test doubles for callbacks, errors
+    and documentation in English and Traditional Chinese, and crypto verified against
+    ECPay's published test vectors.
   DESC
   spec.homepage = "https://github.com/randomizor/taiwan_payments"
   spec.license = "MIT"

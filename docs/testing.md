@@ -1,0 +1,140 @@
+# Testing your integration
+
+`taiwan_payments/testing` builds vendor payloads that are signed and encrypted exactly as the vendor would, with the keys of the client you pass in. Your specs can exercise real verification code with no network and no sandbox account.
+
+```ruby
+# spec/rails_helper.rb or test/test_helper.rb
+require "taiwan_payments/testing"
+```
+
+It is not loaded by `require "taiwan_payments"`, so it never ships in your production code path.
+
+## Payment callbacks
+
+```ruby
+client = TaiwanPayments.ecpay_payments # or PaymentClient.sandbox
+
+# Paid
+params = TaiwanPayments::Testing.ecpay_payment_notification(client, order_no: "ORD1001", amount: 1200)
+
+# Failed
+TaiwanPayments::Testing.ecpay_payment_notification(client, order_no: "ORD1001", amount: 1200, paid: false)
+
+# The back office "simulate payment" button
+TaiwanPayments::Testing.ecpay_payment_notification(client, order_no: "ORD1001", amount: 1200, simulated: true)
+
+# Any raw ECPay field can be set. The payload is signed after your changes.
+TaiwanPayments::Testing.ecpay_payment_notification(client, order_no: "ORD1001", amount: 1200,
+  PaymentType: "WebATM_TAISHIN", CustomField1: "user-42")
+```
+
+Each returns a Hash of Strings, ready to post:
+
+```ruby
+RSpec.describe "ECPay webhook", type: :request do
+  let(:client) { TaiwanPayments.ecpay_payments }
+  let(:order) { create(:order, number: "ORD1001", total: 1200) }
+
+  it "marks the order paid" do
+    post webhooks_ecpay_payment_path,
+      params: TaiwanPayments::Testing.ecpay_payment_notification(client, order_no: order.number, amount: 1200)
+
+    expect(response.body).to eq("1|OK")
+    expect(order.reload).to be_paid
+  end
+
+  it "ignores a simulated payment" do
+    post webhooks_ecpay_payment_path,
+      params: TaiwanPayments::Testing.ecpay_payment_notification(client, order_no: order.number, amount: 1200, simulated: true)
+
+    expect(order.reload).not_to be_paid
+  end
+
+  it "rejects a forged callback" do
+    forged = TaiwanPayments::Testing.ecpay_payment_notification(client, order_no: order.number, amount: 1200)
+
+    post webhooks_ecpay_payment_path, params: forged.merge("TradeAmt" => "1")
+
+    expect(response).to have_http_status(:bad_request)
+  end
+end
+```
+
+## Payment codes
+
+For ATM, convenience store code and barcode payments, the first callback says a code was issued:
+
+```ruby
+params = TaiwanPayments::Testing.ecpay_payment_code_notification(client, order_no: "ORD1001", amount: 1200, payment_method: :atm)
+
+notification = client.notification(params)
+notification.awaiting_payment?                    # => true
+notification.payment_instructions.virtual_account # => "5219111811417485"
+```
+
+`payment_method:` is `:atm`, `:cvs` or `:barcode`. `expires_at:` sets the deadline.
+
+## Order queries
+
+`query` makes an HTTP call, so stub it with the body ECPay would return:
+
+```ruby
+stub_request(:post, "https://payment-stage.ecpay.com.tw/Cashier/QueryTradeInfo/V5")
+  .to_return(body: TaiwanPayments::Testing.ecpay_trade_query_body(client, order_no: "ORD1001", amount: 1200, status: :paid))
+```
+
+`status:` is `:paid`, `:unpaid` or `:failed`. The example uses WebMock. Any HTTP stubbing library works.
+
+## E-invoice calls
+
+E-invoice responses are encrypted. These helpers encrypt with the invoice client's keys:
+
+```ruby
+invoices = TaiwanPayments.ecpay_invoices # or InvoiceClient.sandbox
+issue_url = "https://einvoice-stage.ecpay.com.tw/B2CInvoice/Issue"
+
+# A successful issue
+stub_request(:post, issue_url)
+  .to_return(body: TaiwanPayments::Testing.ecpay_invoice_issued_body(invoices, invoice_no: "AB12345678"))
+
+# A refusal, raised by the client as ApiError
+stub_request(:post, issue_url)
+  .to_return(body: TaiwanPayments::Testing.ecpay_invoice_error_body(invoices, code: 5070357, message: "自訂編號重覆"))
+
+# Any other response, from its decrypted fields
+stub_request(:post, "https://einvoice-stage.ecpay.com.tw/B2CInvoice/Invalid")
+  .to_return(body: TaiwanPayments::Testing.ecpay_invoice_body(invoices, "RtnCode" => 1, "InvoiceNo" => "AB12345678"))
+```
+
+To assert on what your code sent, decrypt the request:
+
+```ruby
+expect(a_request(:post, issue_url).with { |request|
+  sent = TaiwanPayments::Testing.ecpay_invoice_request(invoices, request.body)
+  sent["SalesAmount"] == 1200 && sent["CarrierType"] == "3"
+}).to have_been_made
+```
+
+The endpoint names and the fields of each response are listed in the [ECPay e-invoice glossary](glossary/ecpay-invoice.md).
+
+## Resetting configuration
+
+If a test changes the global configuration, put it back:
+
+```ruby
+after { TaiwanPayments.reset_configuration! }
+```
+
+## Testing against ECPay itself
+
+The public test merchants work from anywhere, so an occasional end-to-end check costs nothing:
+
+```ruby
+invoices = TaiwanPayments::ECPay::InvoiceClient.sandbox
+invoice = TaiwanPayments::Invoice.new(order_no: "T#{Time.now.to_i}", buyer: {email: "test@example.com"},
+  items: [{name: "Test", unit_price: 100}])
+result = invoices.issue(invoice)
+invoices.void(invoice_no: result.invoice_no, issued_on: result.issued_at, reason: "test")
+```
+
+The stage environment is shared by every developer in Taiwan, so do not send real customer data to it, and keep such tests out of the suite you run on every commit.

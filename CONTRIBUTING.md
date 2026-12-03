@@ -1,0 +1,63 @@
+# Contributing
+
+Thank you for helping. Bug reports, vendor quirks you have run into, corrections to the Chinese text and new provider integrations are all welcome.
+
+## Setup
+
+```sh
+git clone <your fork>
+cd taiwan_payments
+bundle install
+bundle exec rake # specs and lint
+```
+
+Ruby 3.2 or newer. To run the suite against a particular Rails release:
+
+```sh
+RAILS_VERSION=7.2 bundle update railties
+RAILS_VERSION=7.2 bundle exec rspec
+```
+
+## Specs
+
+Specs are the product here. A change is not finished until it has them.
+
+- Line and branch coverage are both at 100%. Please keep them there.
+- Prefer a recorded vendor response over a hand-written one. Fixtures under `spec/fixtures` are real responses from ECPay's stage environment.
+- `TAIWAN_PAYMENTS_SANDBOX=1 bundle exec rspec --tag sandbox` runs the specs that call ECPay's stage environment. They use ECPay's public test merchants, so they need no secrets.
+
+### Recording fixtures
+
+- Record only with a vendor's public test keys or your own sandbox keys. **Never commit a response produced with production keys.**
+- Remove anything personal before committing: IP addresses, real names, emails and phone numbers. Encrypted fixtures have to be decrypted, scrubbed and encrypted again. See `spec/fixtures/README.md`.
+
+## The glossary
+
+Vendor fields live in `lib/taiwan_payments/glossary/*.yml`. After editing them, regenerate the docs:
+
+```sh
+bundle exec rake docs:glossary
+```
+
+A spec fails if the code sends or receives a field the glossary does not explain, or if the generated pages are stale.
+
+## Documentation
+
+- The READMEs' Ruby examples are executed by `spec/docs/readme_spec.rb`, including the values after `# =>`. If you change one README, change the other. The spec compares their code.
+- Corrections to Chinese wording from native speakers are especially valuable.
+
+## Style
+
+- `bundle exec standardrb --fix` formats the code.
+- Comments explain why, not what. If the code needs a comment to say what it does, rename things instead.
+- No runtime dependencies. The gem uses only Ruby's standard library.
+- Validate what a caller can plausibly get wrong, with a message naming both our argument and the vendor's field. Do not guard against things that cannot happen.
+- Every error message has an English and a Chinese version.
+
+## Adding a provider
+
+Open an issue first so we can agree on the shape. A provider needs crypto verified against the vendor's published test vectors, fixtures recorded from its sandbox, a glossary table, `Testing` helpers and documentation.
+
+## Security
+
+Please do not open a public issue for a vulnerability. See [SECURITY.md](SECURITY.md).

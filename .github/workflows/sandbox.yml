@@ -1,0 +1,24 @@
+name: Sandbox
+
+# Calls ECPay's stage environment with its public test merchants, so a change
+# on ECPay's side is noticed here before a user reports it.
+on:
+  schedule:
+    - cron: "17 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sandbox:
+    runs-on: ubuntu-latest
+    env:
+      TAIWAN_PAYMENTS_SANDBOX: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - run: bundle exec rspec --tag sandbox
