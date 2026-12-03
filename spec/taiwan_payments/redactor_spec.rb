@@ -13,6 +13,10 @@ RSpec.describe TaiwanPayments::Redactor do
     )
   end
 
+  it "masks NewebPay's request checksum" do
+    expect(described_class.call("MerchantOrderNo" => "ORD1", "CheckValue" => "ABC")).to eq("MerchantOrderNo" => "ORD1", "CheckValue" => "[REDACTED]")
+  end
+
   it "walks nested hashes and arrays" do
     redacted = described_class.call(params: {"Items" => [{"ItemName" => "Widget", "email" => "a@b.tw"}]})
 

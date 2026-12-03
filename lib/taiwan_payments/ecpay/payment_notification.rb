@@ -2,15 +2,9 @@
 
 module TaiwanPayments
   module ECPay
-    # Where and how the customer pays when the method is not instant.
-    #
-    # @!attribute payment_method [Symbol] :atm, :cvs or :barcode
-    # @!attribute bank_code [String, nil] ATM: bank to transfer to
-    # @!attribute virtual_account [String, nil] ATM: account to transfer to
-    # @!attribute payment_no [String, nil] CVS: code typed into the store kiosk
-    # @!attribute barcodes [Array<String>] BARCODE: three barcode segments
-    # @!attribute expires_at [Time, nil] payment deadline
-    PaymentInstructions = Data.define(:payment_method, :bank_code, :virtual_account, :payment_no, :barcodes, :expires_at)
+    # Kept under this name for code written against 0.1, when the type was
+    # ECPay's alone.
+    PaymentInstructions = TaiwanPayments::PaymentInstructions
 
     # A verified callback from ECPay about a payment. The same shape arrives at
     # ReturnURL (paid), OrderResultURL (browser copy of the result) and

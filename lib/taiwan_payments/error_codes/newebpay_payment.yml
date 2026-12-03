@@ -1,0 +1,505 @@
+# NewebPay (藍新金流) payment status codes: the MPG payment page, trade query,
+# credit card capture/refund/cancel and e-wallet refund.
+# zh is NewebPay's wording, shortened where one code covers several causes;
+# en and ja are our translations.
+# Source: section 5 of NewebPay's manual NDNF-1.2.6 (線上交易─幕前支付技術串接手冊).
+"MPG01002":
+  zh: "時間戳記不可空白"
+  en: "TimeStamp is missing. Also check the parameter names and their case, and that test keys are not being sent to production or the reverse."
+  ja: "TimeStamp が空です。パラメータ名とその大文字・小文字、テスト用の鍵を本番環境に（またはその逆に）送っていないかも確認してください。"
+"MPG01005":
+  zh: "TokenTerm 不可空白/設定錯誤"
+  en: "TokenTerm is missing or invalid."
+  ja: "TokenTerm が空、または設定に誤りがあります。"
+"MPG01008":
+  zh: "分期參數設定錯誤"
+  en: "The instalment setting (InstFlag) is invalid."
+  ja: "分割払いの設定（InstFlag）に誤りがあります。"
+"MPG01009":
+  zh: "商店代號不可空白"
+  en: "MerchantID is missing."
+  ja: "MerchantID が空です。"
+"MPG01010":
+  zh: "程式版本設定錯誤"
+  en: "The Version value is invalid."
+  ja: "Version の値に誤りがあります。"
+"MPG01011":
+  zh: "回傳規格設定錯誤"
+  en: "RespondType is invalid. Use JSON or String."
+  ja: "RespondType に誤りがあります。JSON または String を指定してください。"
+"MPG01012":
+  zh: "商店訂單編號不可空白/設定錯誤"
+  en: "MerchantOrderNo is missing or invalid. It allows letters, digits and underscores, up to 30 characters."
+  ja: "MerchantOrderNo が空、または誤りがあります。使用できるのは英数字とアンダースコアで、30 文字以内です。"
+"MPG01013":
+  zh: "付款人電子信箱設定錯誤"
+  en: "The payer's Email is invalid."
+  ja: "支払人の Email に誤りがあります。"
+"MPG01014":
+  zh: "網址設定錯誤"
+  en: "A URL is invalid: ReturnURL, NotifyURL, CustomerURL or ClientBackURL."
+  ja: "URL に誤りがあります。ReturnURL、NotifyURL、CustomerURL、ClientBackURL のいずれかです。"
+"MPG01015":
+  zh: "訂單金額不可空白/設定錯誤"
+  en: "Amt is missing or invalid, or the order exceeds the merchant's limit for a single payment."
+  ja: "Amt が空、または誤りがあります。あるいは、注文金額が加盟店の 1 回あたりの上限を超えています。"
+"MPG01016":
+  zh: "檢查碼不可空白"
+  en: "CheckValue is missing."
+  ja: "CheckValue が空です。"
+"MPG01017":
+  zh: "商品資訊不可空白"
+  en: "ItemDesc is missing."
+  ja: "ItemDesc が空です。"
+"MPG01018":
+  zh: "繳費有效期限設定錯誤"
+  en: "ExpireDate is invalid. Use yyyymmdd, at most 180 days ahead."
+  ja: "ExpireDate に誤りがあります。yyyymmdd 形式で、180 日以内の日付を指定してください。"
+"MPG01023":
+  zh: "交易加密資料不可空白"
+  en: "TradeInfo is missing."
+  ja: "TradeInfo が空です。"
+"MPG01024":
+  zh: "交易加密 SHA 資料不可空白"
+  en: "TradeSha is missing."
+  ja: "TradeSha が空です。"
+"MPG01025":
+  zh: "金融機構格式錯誤"
+  en: "BankType is malformed. It takes bank codes separated by commas, and the codes are case-sensitive."
+  ja: "BankType の形式に誤りがあります。銀行コードをカンマで区切って指定します。コードは大文字と小文字を区別します。"
+"MPG01026":
+  zh: "金融機構格式錯誤，不接受 XXX 參數"
+  en: "BankType names a bank that is not supported."
+  ja: "BankType に対応していない銀行が指定されています。"
+"MPG01027":
+  zh: "一銀維護中，請選擇其他金融機構"
+  en: "First Bank is under maintenance. Choose another bank."
+  ja: "第一銀行はメンテナンス中です。別の銀行を指定してください。"
+"MPG01028":
+  zh: "訂單細項格式錯誤"
+  en: "OrderDetail is malformed. It is required when AFTEE or OPPAY is enabled."
+  ja: "OrderDetail の形式に誤りがあります。AFTEE または OPPAY を有効にする場合は必須です。"
+"MPG01029":
+  zh: "訂單金額與訂單細項總金額不相符"
+  en: "The items in OrderDetail do not add up to Amt."
+  ja: "OrderDetail の各明細の合計が Amt と一致しません。"
+"MPG01030":
+  zh: "訂單細項品項編號不可重複"
+  en: "Two items in OrderDetail share an ItemOrderNo."
+  ja: "OrderDetail の中で ItemOrderNo が重複しています。"
+"MPG02001":
+  zh: "檢查碼錯誤"
+  en: "CheckValue is wrong. Check hash_key and hash_iv."
+  ja: "CheckValue が正しくありません。hash_key と hash_iv を確認してください。"
+"MPG02002":
+  zh: "查無商店開啟任何金流服務"
+  en: "The merchant has no payment method enabled."
+  ja: "加盟店で有効になっている決済方法がありません。"
+"MPG02003":
+  zh: "支付方式未啟用，請洽客服中心"
+  en: "This payment method is not enabled for the merchant. Contact NewebPay if the back office shows it as on."
+  ja: "この決済方法は加盟店で有効になっていません。管理画面で有効と表示されている場合は NewebPay に問い合わせてください。"
+"MPG02004":
+  zh: "頁面已逾時失效，請重新確認"
+  en: "The payment page has expired. Submit the form within 120 seconds of its TimeStamp, and check the server clock and the encryption."
+  ja: "決済ページの有効期限が切れました。TimeStamp から 120 秒以内にフォームを送信してください。サーバーの時刻と暗号化も確認してください。"
+"MPG02005":
+  zh: "驗證資料錯誤(來源不合法)"
+  en: "The request did not come from a browser form post. NewebPay refuses iframes, proxies and server-side posts to the payment page."
+  ja: "ブラウザーのフォーム送信によるリクエストではありません。NewebPay は、iframe、プロキシ、サーバー側からの POST による決済ページの利用を拒否します。"
+"MPG02006":
+  zh: "信用卡收單機構系統發生異常，請洽客服中心"
+  en: "The card acquirer's system failed. Contact NewebPay."
+  ja: "カードのアクワイアラーのシステムで異常が発生しました。NewebPay に問い合わせてください。"
+"MPG02007":
+  zh: "本商店強制指定需檢核轉出行，請先啟用智慧 ATM2.0 服務"
+  en: "The merchant requires the payer's bank account to be checked, but Smart ATM 2.0 is not enabled."
+  ja: "加盟店は振込元口座の確認を必須にしていますが、スマート ATM 2.0 が有効になっていません。"
+"MPG02008":
+  zh: "SourceType 參數錯誤，本商店強制指定需檢核轉出行"
+  en: "SourceType is invalid for a merchant that requires the payer's bank account to be checked."
+  ja: "振込元口座の確認を必須にしている加盟店に対して、SourceType の値が正しくありません。"
+"MPG02009":
+  zh: "不可修改銀行代號與帳號時，須提供指定轉帳的銀行代號與帳號"
+  en: "SourceBankId and SourceAccountNo are required when the payer may not change the bank account."
+  ja: "支払人が銀行口座を変更できない設定の場合は、SourceBankId と SourceAccountNo が必須です。"
+"MPG02010":
+  zh: "此版本不支援，請升級至 v2.3"
+  en: "This MPG Version is no longer supported. Send Version 2.3."
+  ja: "この MPG の Version はサポートが終了しています。Version 2.3 を送信してください。"
+"MPG03001":
+  zh: "FormPost 加密失敗"
+  en: "The form post could not be encrypted."
+  ja: "フォーム送信データの暗号化に失敗しました。"
+"MPG03002":
+  zh: "拒絕交易 IP"
+  en: "The payer's IP address is blocked."
+  ja: "支払人の IP アドレスは取引を拒否されています。"
+"MPG03003":
+  zh: "IP 交易次數限制"
+  en: "Too many payments from this IP address in a short time."
+  ja: "この IP アドレスからの取引回数が、短時間の上限を超えました。"
+"MPG03004":
+  zh: "商店狀態已被暫停或是關閉，無法進行交易"
+  en: "The merchant is suspended or closed and cannot take payments."
+  ja: "加盟店が停止または閉鎖されているため、取引できません。"
+"MPG03005":
+  zh: "回傳參數資料不存在/解密失敗"
+  en: "The returned data is missing or could not be decrypted."
+  ja: "返されたデータが存在しないか、復号に失敗しました。"
+"MPG03006":
+  zh: "回傳參數資料不存在/解密失敗"
+  en: "The returned data is missing or could not be decrypted, or the order no longer exists (store pickup)."
+  ja: "返されたデータが存在しないか、復号に失敗しました。または、注文の取引情報が存在しません（コンビニ受け取り）。"
+"MPG03007":
+  zh: "查無此商店代號"
+  en: "No such merchant, or the MerchantID inside TradeInfo differs from the MerchantID posted beside it."
+  ja: "この加盟店 ID は存在しません。または、TradeInfo 内の MerchantID が、併せて送信した MerchantID と一致しません。"
+"MPG03008":
+  zh: "已存在相同的商店訂單編號"
+  en: "This MerchantOrderNo has already been used."
+  ja: "この MerchantOrderNo はすでに使用されています。"
+"MPG03009":
+  zh: "交易失敗"
+  en: "The payment failed. Causes include a TradeSha that does not verify, a TradeInfo that cannot be decrypted, a wrong EncryptType, or the bank declining; Message carries the detail."
+  ja: "取引に失敗しました。TradeSha の検証失敗、TradeInfo の復号失敗、EncryptType の誤り、銀行による拒否などが原因です。詳細は Message に入ります。"
+"MPG03010":
+  zh: "驗證資料不存在或錯誤"
+  en: "The verification data is missing or wrong (E.SUN Wallet, Taiwan Pay and BitoPro)."
+  ja: "検証データが存在しないか、誤っています（玉山 Wallet、台湾 Pay、BitoPro）。"
+"MPG03011":
+  zh: "訂單資料已不存在，請重新交易"
+  en: "The order no longer exists. Start the payment again (E.SUN Wallet, Taiwan Pay and BitoPro)."
+  ja: "注文データが存在しません。もう一度取引をやり直してください（玉山 Wallet、台湾 Pay、BitoPro）。"
+"MPG05001":
+  zh: "未有信用卡驗證資料"
+  en: "The card verification data is missing or could not be decrypted."
+  ja: "カードの検証データがないか、復号に失敗しました。"
+"MPG05002":
+  zh: "本商店不支援此信用卡付款，請改用其它發卡行所核發之信用卡"
+  en: "The card number is too short, the merchant is missing, or the merchant does not accept this card. Try a card from another issuer."
+  ja: "カード番号の桁数が足りない、加盟店 ID がない、または加盟店がこのカードに対応していません。別の発行会社のカードを使ってください。"
+"MPG05003":
+  zh: "此信用卡不支援一次付清、分期付款或紅利付款，請改用其他信用卡或支付方式"
+  en: "This card does not support the chosen way of paying (one-off, instalments or reward points). Use another card or method."
+  ja: "このカードは、選択した支払い方法（一括払い、分割払い、ポイント払い）に対応していません。別のカードまたは決済方法を使ってください。"
+"MPG05004":
+  zh: "發卡行暫時無法提供信用卡分期付款服務"
+  en: "The card issuer cannot offer instalments at the moment."
+  ja: "カード発行会社は現在、分割払いを提供できません。"
+"MPG05005":
+  zh: "警示交易"
+  en: "The payment was flagged as suspicious."
+  ja: "警告対象の取引と判定されました。"
+"MPG05006":
+  zh: "物流設定參數[LgsType]錯誤"
+  en: "LgsType is invalid. Use C2C or B2C."
+  ja: "LgsType に誤りがあります。C2C または B2C を指定してください。"
+"MPG05007":
+  zh: "請開啟其他支付方式，才能使用超商取貨不付款服務"
+  en: "Store pickup without payment needs another payment method enabled beside it."
+  ja: "コンビニ受け取り（店頭払いなし）を使うには、ほかの決済方法も有効にする必要があります。"
+"MPG05008":
+  zh: "因金額限制關係，無法使用物流服務"
+  en: "The amount is too large for store pickup. It must be under 20,000 TWD."
+  ja: "金額の上限により、コンビニ受け取りを利用できません。注文金額は 20,000 TWD 未満である必要があります。"
+"MPG05009":
+  zh: "超商取貨服務未啟用，請洽客服中心"
+  en: "Store pickup (with or without payment at the counter) is not enabled for the merchant. Contact NewebPay."
+  ja: "コンビニ受け取り（店頭払いあり・なし）が加盟店で有効になっていません。NewebPay に問い合わせてください。"
+"ACC10005":
+  zh: "會員已被暫時停權/永久停權，請洽藍新金流客服中心查詢"
+  en: "The member account is suspended, temporarily or permanently. Contact NewebPay."
+  ja: "会員アカウントが一時的または永久に停止されています。NewebPay に問い合わせてください。"
+"MEM40008":
+  zh: "必填欄位資料不可空白"
+  en: "A required field is empty. Message names it."
+  ja: "必須フィールドが空です。該当のフィールドは Message に示されます。"
+"MEM40012":
+  zh: "必填欄位資料傳遞錯誤"
+  en: "PostData_ is empty."
+  ja: "PostData_ が空です。"
+"MEM40013":
+  zh: "必填欄位資料不齊全"
+  en: "Required fields are missing. Send the request as a URL-encoded form post with every required parameter."
+  ja: "必須フィールドが不足しています。URL エンコードしたフォーム送信で、すべての必須パラメータを送ってください。"
+"MEM40014":
+  zh: "傳送時間錯誤"
+  en: "The request time is wrong. Check the server clock."
+  ja: "送信時刻に誤りがあります。サーバーの時刻を確認してください。"
+"NOR1001":
+  zh: "連線異常"
+  en: "Connection error."
+  ja: "接続に異常が発生しました。"
+"TRA10001":
+  zh: "商店資料取得失敗"
+  en: "The merchant's data could not be loaded."
+  ja: "加盟店データの取得に失敗しました。"
+"TRA10003":
+  zh: "金額必須為數字"
+  en: "The amount must be a number."
+  ja: "金額は数字である必要があります。"
+"TRA10008":
+  zh: "資料加密錯誤"
+  en: "PostData_ could not be decrypted. Check hash_key and hash_iv."
+  ja: "PostData_ を復号できませんでした。hash_key と hash_iv を確認してください。"
+"TRA10009":
+  zh: "商店代號不可空白"
+  en: "The merchant ID is missing."
+  ja: "加盟店 ID が空です。"
+"TRA10012":
+  zh: "商店代號停用"
+  en: "The merchant is disabled."
+  ja: "加盟店 ID は停止されています。"
+"TRA10013":
+  zh: "商店信用卡資格停用"
+  en: "The merchant can no longer take credit cards."
+  ja: "加盟店のクレジットカード取扱資格が停止されています。"
+"TRA10015":
+  zh: "網路連線失敗"
+  en: "Network connection failed."
+  ja: "ネットワーク接続に失敗しました。"
+"TRA10018":
+  zh: "資料不足"
+  en: "The request is missing data."
+  ja: "データが不足しています。"
+"TRA10021":
+  zh: "查無該筆交易或該筆交易不為信用卡交易"
+  en: "No such trade, or the trade is not a credit card payment."
+  ja: "該当する取引が存在しないか、クレジットカード取引ではありません。"
+"TRA10026":
+  zh: "此訂單非授權成功狀態，不可請款"
+  en: "The order is not authorised, so it cannot be captured."
+  ja: "この注文はオーソリ成功の状態ではないため、売上請求できません。"
+"TRA10027":
+  zh: "此訂單已申請過請款，不可重覆請款"
+  en: "A capture has already been requested for this order."
+  ja: "この注文はすでに売上請求を申請済みのため、重複して請求できません。"
+"TRA10028":
+  zh: "請退款金額超過授權金額，請確認"
+  en: "The amount is more than was authorised."
+  ja: "売上請求または返金の金額がオーソリ金額を超えています。"
+"TRA10029":
+  zh: "請款超過授權日 N 天，已不得請(退)款"
+  en: "Too many days have passed since authorisation to capture or refund."
+  ja: "オーソリ日から所定の日数を過ぎているため、売上請求・返金はできません。"
+"TRA10030":
+  zh: "請款/退款資料新增失敗"
+  en: "The capture or refund could not be recorded."
+  ja: "売上請求または返金データの登録に失敗しました。"
+"TRA10031":
+  zh: "銀聯卡交易只接受全額請退款"
+  en: "UnionPay payments can only be captured or refunded in full."
+  ja: "銀聯カードの取引は、全額の売上請求・返金のみ可能です。"
+"TRA10032":
+  zh: "單號類型只能為數字 1 或 2"
+  en: "IndexType must be 1 (merchant order number) or 2 (NewebPay trade number)."
+  ja: "IndexType は 1（加盟店の注文番号）または 2（NewebPay の取引番号）である必要があります。"
+"TRA10033":
+  zh: "選擇使用商店自訂單號不可空白"
+  en: "MerchantOrderNo is required when IndexType is 1."
+  ja: "IndexType が 1 の場合、MerchantOrderNo は必須です。"
+"TRA10035":
+  zh: "該交易非授權成功或已請款完成狀態，請確認"
+  en: "The payment is neither authorised nor captured, so this action is not possible yet."
+  ja: "この取引はオーソリ成功または売上請求完了の状態ではないため、この操作はまだ実行できません。"
+"TRA10036":
+  zh: "已超過剩餘可退款金額，請確認"
+  en: "RespondType is malformed, or the amount is more than can still be refunded."
+  ja: "RespondType の形式に誤りがあるか、金額が返金可能な残額を超えています。"
+"TRA10037":
+  zh: "商家自訂單號錯誤，只允許英數字及_符號"
+  en: "MerchantOrderNo is invalid. Only letters, digits and underscores are allowed."
+  ja: "MerchantOrderNo に誤りがあります。使用できるのは英数字とアンダースコアのみです。"
+"TRA10038":
+  zh: "選擇使用系統單號格式錯誤"
+  en: "TradeNo is malformed."
+  ja: "TradeNo の形式に誤りがあります。"
+"TRA10039":
+  zh: "退款金額已超過請款金額，請確認"
+  en: "The refund is more than was captured."
+  ja: "返金額が売上請求額を超えています。"
+"TRA10041":
+  zh: "網址格式錯誤"
+  en: "A URL is malformed."
+  ja: "URL の形式に誤りがあります。"
+"TRA10045":
+  zh: "該筆交易正在退款中或退款失敗"
+  en: "A refund for this payment is in progress or has failed."
+  ja: "この取引は返金処理中であるか、返金に失敗しています。"
+"TRA10046":
+  zh: "該筆交易撥款狀態異常，無法執行退款"
+  en: "The payout for this payment is in an abnormal state, so it cannot be refunded."
+  ja: "この取引の入金状態に異常があるため、返金できません。"
+"TRA10047":
+  zh: "該交易不為授權成功狀態，不可放棄授權"
+  en: "The payment is not authorised, so the authorisation cannot be cancelled; or it has not been paid out yet, so it cannot be refunded."
+  ja: "この取引はオーソリ成功の状態ではないため、オーソリを取り消せません。または、まだ入金処理が始まっていないため、返金できません。"
+"TRA10048":
+  zh: "該交易正在請款狀態"
+  en: "A capture is in progress for this payment."
+  ja: "この取引は売上請求の処理中です。"
+"TRA10049":
+  zh: "該交易正在退款狀態"
+  en: "A refund is in progress for this payment."
+  ja: "この取引は返金の処理中です。"
+"TRA10050":
+  zh: "金額不符"
+  en: "The amount does not match the payment."
+  ja: "金額が取引と一致しません。"
+"TRA10051":
+  zh: "取消授權失敗"
+  en: "The authorisation could not be cancelled."
+  ja: "オーソリの取り消しに失敗しました。"
+"TRA10054":
+  zh: "檢查碼 CheckValue 有錯誤"
+  en: "CheckValue is wrong. Check hash_key, hash_iv, the amount and the order number."
+  ja: "CheckValue が正しくありません。hash_key、hash_iv、金額、注文番号を確認してください。"
+"TRA10058":
+  zh: "動態貨幣轉換交易只接授全額請款"
+  en: "Dynamic currency conversion payments can only be captured in full."
+  ja: "DCC（動的通貨換算）の取引は、全額の売上請求のみ可能です。"
+"TRA10070":
+  zh: "銀聯卡交易無需請款"
+  en: "UnionPay payments do not need capturing."
+  ja: "銀聯カードの取引は売上請求が不要です。"
+"TRA10071":
+  zh: "因查無交易資料次數已達上限，已鎖定交易查詢功能，請待四小時解鎖"
+  en: "Too many queries for orders that do not exist. NewebPay has locked the query API for this merchant for four hours."
+  ja: "存在しない注文の照会回数が上限に達しました。NewebPay はこの加盟店の照会 API を 4 時間ロックしています。"
+"TRA10077":
+  zh: "只能退未撥金額"
+  en: "Only the amount not yet paid out can be refunded."
+  ja: "返金できるのは、まだ入金されていない金額のみです。"
+"TRA10094":
+  zh: "資料取消失敗"
+  en: "The cancellation failed."
+  ja: "取り消しに失敗しました。"
+"TRA10095":
+  zh: "此筆交易已過關帳時間，不可取消"
+  en: "The settlement cut-off has passed, so this can no longer be cancelled."
+  ja: "この取引は締め時刻を過ぎているため、取り消せません。"
+"TRA10675":
+  zh: "紅利交易只接授全額請退款"
+  en: "Reward-point payments can only be captured or refunded in full."
+  ja: "ポイント払いの取引は、全額の売上請求・返金のみ可能です。"
+"TRA10678":
+  zh: "銀聯卡退款失敗"
+  en: "The UnionPay refund failed."
+  ja: "銀聯カードの返金に失敗しました。"
+"TRA10702":
+  zh: "因達到執行請退款筆數上限，您的商店暫時無法使用本功能，請待 1 小時後解鎖"
+  en: "Too many capture and refund calls. NewebPay has locked this API for the merchant for one hour."
+  ja: "売上請求・返金の実行件数が上限に達しました。NewebPay はこの加盟店に対して本 API を 1 時間ロックしています。"
+"TRA11002":
+  zh: "因失敗過多您的商店暫時無法使用本功能，請待 4 小時解鎖"
+  en: "Too many failed calls. NewebPay has locked this API for the merchant for four hours."
+  ja: "失敗が多すぎるため、NewebPay はこの加盟店に対して本 API を 4 時間ロックしています。"
+"TRA20001":
+  zh: "金融機構取消授權批次處理中"
+  en: "The bank will cancel the authorisation in its next batch run."
+  ja: "オーソリの取り消しは、金融機関が次回のバッチ処理で実行します。"
+"TRA20002":
+  zh: "查無交易資料"
+  en: "No such trade."
+  ja: "該当する取引データがありません。"
+"TRA20004":
+  zh: "商店訂單編號重覆"
+  en: "The merchant order number is duplicated."
+  ja: "加盟店の注文番号が重複しています。"
+"TRA20011":
+  zh: "該筆交易已請款"
+  en: "The payment has already been captured."
+  ja: "この取引はすでに売上請求済みです。"
+"TRA20027":
+  zh: "此訂單已申請過退款，退款中"
+  en: "A refund has already been requested for this order and is in progress."
+  ja: "この注文はすでに返金を申請済みで、返金処理中です。"
+"TRA20028":
+  zh: "可退款金額不足"
+  en: "Not enough remains to refund this amount. See NewebPay's FAQ."
+  ja: "返金可能な金額が不足しています。NewebPay の FAQ を参照してください。"
+"TRA40014":
+  zh: "TimeStamp 欄位錯誤"
+  en: "TimeStamp is wrong. NewebPay allows 120 seconds of difference; check the server clock."
+  ja: "TimeStamp に誤りがあります。NewebPay が許容する誤差は 120 秒です。サーバーの時刻を確認してください。"
+"1101":
+  zh: "退款失敗"
+  en: "The e-wallet refund failed."
+  ja: "電子ウォレットの返金に失敗しました。"
+"1102":
+  zh: "查無商店"
+  en: "No such merchant."
+  ja: "該当する加盟店がありません。"
+"1103":
+  zh: "查無訂單資料"
+  en: "No such order."
+  ja: "該当する注文データがありません。"
+"1104":
+  zh: "訂單狀態不為可請/退款狀態"
+  en: "The order is not in a state that allows capture or refund."
+  ja: "注文は売上請求・返金が可能な状態ではありません。"
+"1105":
+  zh: "可退金額不足"
+  en: "Not enough remains to refund this amount."
+  ja: "返金可能な金額が不足しています。"
+"1106":
+  zh: "錢包類型不符"
+  en: "PaymentType does not match the wallet the order was paid with."
+  ja: "PaymentType が、注文の支払いに使われたウォレットと一致しません。"
+"1107":
+  zh: "尚未請款"
+  en: "The payment has not been captured yet."
+  ja: "まだ売上請求されていません。"
+"1108":
+  zh: "僅支援全額退款"
+  en: "This wallet only supports refunding the full amount."
+  ja: "このウォレットは全額返金のみに対応しています。"
+"1109":
+  zh: "退款交易申請中，請稍後"
+  en: "A refund for this order is already being processed. Try again later."
+  ja: "この注文の返金を申請中です。しばらくしてからやり直してください。"
+"1110":
+  zh: "商店支付方式未啟用"
+  en: "This payment method is not enabled for the merchant."
+  ja: "この決済方法は加盟店で有効になっていません。"
+"1111":
+  zh: "查詢商店閘道設定，查無資料"
+  en: "The merchant has no gateway settings for this wallet."
+  ja: "加盟店のゲートウェイ設定が見つかりません。"
+"1116":
+  zh: "可退款金額不足"
+  en: "Not enough remains to refund this amount. See NewebPay's FAQ."
+  ja: "返金可能な金額が不足しています。NewebPay の FAQ を参照してください。"
+"2100":
+  zh: "最低金額為 1"
+  en: "The minimum amount is 1."
+  ja: "金額の下限は 1 です。"
+"4101":
+  zh: "EncryptData_ 不可為空白"
+  en: "EncryptData_ is missing."
+  ja: "EncryptData_ が空です。"
+"4102":
+  zh: "HashData_ 不可為空白"
+  en: "HashData_ is missing."
+  ja: "HashData_ が空です。"
+"4103":
+  zh: "HashData_ 資料檢查不符合"
+  en: "HashData_ does not verify. Check hash_key and hash_iv."
+  ja: "HashData_ の検証に失敗しました。hash_key と hash_iv を確認してください。"
+"4104":
+  zh: "加密資料有誤，請確認 Hash_Key 與 Hash_IV 是否正確"
+  en: "The encrypted data is wrong. Check hash_key and hash_iv."
+  ja: "暗号化データに誤りがあります。hash_key と hash_iv が正しいか確認してください。"
+"4105":
+  zh: "TimeStamp 為空"
+  en: "TimeStamp is missing."
+  ja: "TimeStamp が空です。"
+"4106":
+  zh: "UID_ 不可為空白"
+  en: "UID_ is missing."
+  ja: "UID_ が空です。"
+"9000":
+  zh: "網路連線失敗"
+  en: "Network connection failed."
+  ja: "ネットワーク接続に失敗しました。"

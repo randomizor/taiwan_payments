@@ -125,4 +125,177 @@ RSpec.describe TaiwanPayments::Testing do
       expect { invoices.issue(invoice) }.to raise_error(TaiwanPayments::DecryptionError)
     end
   end
+
+  describe "NewebPay helpers" do
+    let(:newebpay) { newebpay_client }
+    let(:other) { TaiwanPayments::NewebPay::PaymentClient.new(merchant_id: "MS9", hash_key: "k" * 32, hash_iv: "i" * 16, env: :sandbox) }
+
+    describe ".newebpay_payment_notification" do
+      it "builds the envelope NewebPay posts, which the client accepts as a real payment" do
+        params = described_class.newebpay_payment_notification(newebpay, order_no: "ORD1", amount: 500)
+
+        expect(params.keys).to eq(%w[Status MerchantID Version TradeInfo TradeSha])
+        expect(params).to include("Status" => "SUCCESS", "MerchantID" => "MS127874575", "Version" => "2.3")
+        expect(params.values).to all(be_a(String))
+        expect(newebpay.notification(params)).to have_attributes(order_no: "ORD1", amount: 500, paid?: true)
+      end
+
+      it "has the fields of the callback in NewebPay's manual" do
+        manual = TaiwanPayments::NewebPay::ResponseBody.parse(manual_notification_vector[:plaintext])
+        built = newebpay.notification(described_class.newebpay_payment_notification(newebpay, order_no: "ORD1", amount: 500))
+
+        expect(built.raw.keys).to match_array(manual.keys)
+      end
+
+      it "builds a failed payment, whose envelope says so too" do
+        params = described_class.newebpay_payment_notification(newebpay, order_no: "ORD1", amount: 500, paid: false)
+
+        expect(params["Status"]).to eq("MPG03009")
+        expect(newebpay.notification(params)).to have_attributes(status: :failed, paid_at: nil)
+      end
+
+      it "builds either response format" do
+        json = described_class.newebpay_payment_notification(newebpay, order_no: "ORD1", amount: 500)
+        string = described_class.newebpay_payment_notification(newebpay, order_no: "ORD1", amount: 500, respond_type: "String")
+
+        expect(newebpay.decrypt(json["TradeInfo"])).to start_with('{"Status":"SUCCESS"')
+        expect(newebpay.decrypt(string["TradeInfo"])).to start_with("Status=SUCCESS&Message=")
+        expect(newebpay.notification(string)).to be_paid
+      end
+
+      it "re-signs after applying raw field overrides" do
+        params = described_class.newebpay_payment_notification(newebpay, order_no: "ORD1", amount: 500, payment_type: "WEBATM", PayBankCode: "008")
+
+        expect(newebpay.notification(params)).to have_attributes(payment_method: :web_atm, paid?: true)
+        expect(newebpay.notification(params).raw).to include("PayBankCode" => "008").and(satisfy { |raw| !raw.key?("Card6No") })
+      end
+
+      it "signs with the given client's keys, so another merchant rejects it" do
+        params = described_class.newebpay_payment_notification(other, order_no: "ORD1", amount: 500)
+
+        expect(other.notification(params)).to be_paid
+        expect { newebpay.notification(params) }.to raise_error(TaiwanPayments::SignatureError)
+      end
+    end
+
+    describe ".newebpay_payment_code_notification" do
+      %i[atm cvs barcode].each do |method|
+        it "builds a verifiable #{method} payment code" do
+          params = described_class.newebpay_payment_code_notification(newebpay, order_no: "ORD1", amount: 500, payment_method: method)
+          notification = newebpay.notification(params)
+
+          expect(notification).to have_attributes(status: :awaiting_payment, payment_method: method)
+          expect(notification.payment_instructions.expires_at).to be_within(5).of(Time.now + (7 * 86_400))
+        end
+      end
+
+      it "is an ATM transfer unless told otherwise" do
+        params = described_class.newebpay_payment_code_notification(newebpay, order_no: "ORD1", amount: 500)
+
+        expect(newebpay.notification(params).payment_method).to eq(:atm)
+      end
+
+      # The manual says "235959"; what NewebPay sends has colons.
+      it "writes the deadline the way recorded callbacks do" do
+        params = described_class.newebpay_payment_code_notification(newebpay, order_no: "ORD1", amount: 500,
+          expires_at: Time.new(2026, 12, 10, 23, 59, 59, "+08:00"))
+
+        expect(newebpay.notification(params).raw).to include("ExpireDate" => "2026-12-10", "ExpireTime" => "23:59:59")
+      end
+
+      it "rejects methods that have no payment code" do
+        expect { described_class.newebpay_payment_code_notification(newebpay, order_no: "ORD1", amount: 500, payment_method: :credit) }
+          .to raise_error(ArgumentError, "payment_method must be :atm, :cvs or :barcode")
+      end
+    end
+
+    describe ".newebpay_trade_query_body" do
+      let(:url) { "#{NewebPayHelpers::HOST}/API/QueryTradeInfo" }
+
+      it "has the same shape as the response in NewebPay's manual" do
+        real = JSON.parse(fixture("newebpay/manual/query_response.json"))
+        built = JSON.parse(described_class.newebpay_trade_query_body(newebpay, order_no: "ORD1", amount: 500))
+
+        expect(built.keys).to eq(real.keys)
+        expect(built["Result"].keys).to match_array(real["Result"].keys)
+        expect(built["Result"]).to include("Amt" => 500, "TradeStatus" => "1", "CloseAmt" => nil)
+      end
+
+      it "carries a CheckCode the client verifies, for every status" do
+        %i[paid unpaid failed cancelled refunded].each do |status|
+          stub_request(:post, url).to_return(body: described_class.newebpay_trade_query_body(newebpay, order_no: "ORD1", amount: 500, status: status))
+
+          expect(newebpay.query(order_no: "ORD1", amount: 500).status).to eq(status)
+        end
+      end
+
+      # Recorded from NewebPay's test environment: not an empty value.
+      it "gives an order nobody paid a zero date" do
+        built = JSON.parse(described_class.newebpay_trade_query_body(newebpay, order_no: "ORD1", amount: 500, status: :unpaid))
+
+        expect(built["Result"]["PayTime"]).to eq("0000-00-00 00:00:00")
+      end
+
+      it "leaves the card fields out for other payment methods" do
+        stub_request(:post, url).to_return(body: described_class.newebpay_trade_query_body(newebpay, order_no: "ORD1", amount: 500, payment_type: "VACC"))
+
+        trade = newebpay.query(order_no: "ORD1", amount: 500)
+
+        expect(trade).to have_attributes(payment_method: :atm, capture_status: nil, refundable_amount: nil)
+        expect(trade.raw.keys).not_to include("Card6No", "CloseStatus")
+      end
+
+      it "re-signs after applying raw field overrides" do
+        stub_request(:post, url).to_return(body: described_class.newebpay_trade_query_body(newebpay, order_no: "ORD1", amount: 500, CloseStatus: "3", TradeNo: "T1"))
+
+        expect(newebpay.query(order_no: "ORD1", amount: 500)).to have_attributes(capture_status: :completed, trade_no: "T1")
+      end
+
+      it "rejects a status NewebPay does not have" do
+        expect { described_class.newebpay_trade_query_body(newebpay, order_no: "ORD1", amount: 500, status: :simulated) }
+          .to raise_error(ArgumentError, "unknown status :simulated")
+      end
+    end
+
+    describe "bodies for capture, refund and cancellation" do
+      let(:url) { "#{NewebPayHelpers::HOST}/API/CreditCard/Close" }
+
+      it "builds a result the client accepts" do
+        stub_request(:post, url).to_return(body: described_class.newebpay_credit_action_body(newebpay, order_no: "ORD1", amount: 500))
+
+        expect(newebpay.refund(order_no: "ORD1", amount: 500)).to have_attributes(order_no: "ORD1", amount: 500, pending?: false)
+      end
+
+      it "builds a refusal the client raises as an ApiError" do
+        stub_request(:post, url).to_return(body: described_class.newebpay_error_body(code: "TRA10035"))
+
+        expect { newebpay.refund(order_no: "ORD1", amount: 500) }.to raise_error(TaiwanPayments::ApiError, /TRA10035/)
+      end
+
+      it "decrypts what the client sent" do
+        stub_request(:post, url).to_return(body: described_class.newebpay_credit_action_body(newebpay, order_no: "ORD1", amount: 500))
+        newebpay.refund(order_no: "ORD1", amount: 500)
+
+        expect(a_request(:post, url).with { |request|
+          described_class.newebpay_request(newebpay, request.body).values_at("MerchantOrderNo", "Amt", "CloseType") == %w[ORD1 500 2]
+        }).to have_been_made
+      end
+    end
+
+    describe ".newebpay_wallet_refund_body" do
+      let(:url) { "#{NewebPayHelpers::HOST}/API/EWallet/refund" }
+
+      it "builds a refund the client reads, and decrypts the JSON the client sent" do
+        stub_request(:post, url).to_return(body: described_class.newebpay_wallet_refund_body(newebpay, order_no: "ORD1", amount: 500))
+
+        result = newebpay.refund_wallet(order_no: "ORD1", amount: 500, payment_method: :line_pay)
+
+        expect(result).to have_attributes(order_no: "ORD1", amount: 500)
+        expect(result.refunded_at).to be_within(5).of(Time.now)
+        expect(a_request(:post, url).with { |request|
+          described_class.newebpay_request(newebpay, request.body).values_at("MerchantOrderNo", "Amount", "PaymentType") == %w[ORD1 500 LINEPAY]
+        }).to have_been_made
+      end
+    end
+  end
 end

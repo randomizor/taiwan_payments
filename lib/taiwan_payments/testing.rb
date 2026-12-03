@@ -12,6 +12,8 @@ module TaiwanPayments
   #   post "/webhooks/ecpay", params: params
   module Testing
     ECPAY_TIME = "%Y/%m/%d %H:%M:%S"
+    NEWEBPAY_TIME = "%Y-%m-%d %H:%M:%S"
+    NEWEBPAY_NO_TIME = "0000-00-00 00:00:00"
 
     module_function
 
@@ -129,6 +131,163 @@ module TaiwanPayments
       credentials = client.credentials
       ECPay::AesCipher.decrypt(JSON.parse(body).fetch("Data"), hash_key: credentials.hash_key, hash_iv: credentials.hash_iv)
     end
+
+    # A payment result as NewebPay POSTs it to NotifyURL and ReturnURL: an
+    # envelope around a TradeInfo encrypted with the client's keys.
+    #
+    #   params = TaiwanPayments::Testing.newebpay_payment_notification(client, order_no: "ORD1", amount: 500)
+    #   post "/webhooks/newebpay", params: params
+    #
+    # @param client [NewebPay::PaymentClient]
+    # @param paid [Boolean] false builds a failed payment
+    # @param respond_type [String] "JSON", which the gem's checkout asks for, or "String"
+    # @param vendor_fields [Hash] extra or overriding raw fields inside TradeInfo
+    # @return [Hash{String => String}] Status, MerchantID, Version, TradeInfo and TradeSha
+    def newebpay_payment_notification(client, order_no:, amount:, paid: true, payment_type: "CREDIT", trade_no: nil,
+      paid_at: Time.now, respond_type: "JSON", **vendor_fields)
+      result = newebpay_common_fields(client, order_no, amount, trade_no, paid_at, payment_type).merge(
+        "RespondType" => respond_type, "PayTime" => paid ? TaipeiTime.format(paid_at, NEWEBPAY_TIME) : "",
+        "IP" => "203.0.113.7", "EscrowBank" => "HNCB"
+      )
+      # Exp is in every recorded card callback, though not in the manual's table.
+      result.merge!(NEWEBPAY_CARD_FIELDS, "Exp" => "2912", "TokenUseStatus" => "0") if payment_type == "CREDIT"
+      status, message = paid ? %w[SUCCESS 授權成功] : %w[MPG03009 交易失敗]
+      newebpay_envelope(client, status, message, result, vendor_fields, respond_type)
+    end
+
+    # A "payment code issued" callback as NewebPay POSTs it to CustomerURL
+    # for ATM, convenience store code and barcode payments.
+    #
+    # @param payment_method [Symbol] :atm, :cvs or :barcode
+    # @return [Hash{String => String}] Status, MerchantID, Version, TradeInfo and TradeSha
+    def newebpay_payment_code_notification(client, order_no:, amount:, payment_method: :atm, trade_no: nil,
+      expires_at: Time.now + (7 * 86_400), respond_type: "JSON", **vendor_fields)
+      specifics =
+        case payment_method
+        when :atm then {"PaymentType" => "VACC", "BankCode" => "008", "CodeNo" => "9103522175887271"}
+        when :cvs then {"PaymentType" => "CVS", "CodeNo" => "CAT16412345678"}
+        when :barcode
+          {"PaymentType" => "BARCODE", "Barcode_1" => "1511236EA", "Barcode_2" => "3453011539919158", "Barcode_3" => "151123000000100"}
+        else
+          raise ArgumentError, "payment_method must be :atm, :cvs or :barcode"
+        end
+      result = newebpay_common_fields(client, order_no, amount, trade_no, Time.now, specifics.fetch("PaymentType")).merge(
+        # The manual gives ExpireTime as "235959"; recorded callbacks have colons.
+        "ExpireDate" => TaipeiTime.format(expires_at, "%Y-%m-%d"), "ExpireTime" => TaipeiTime.format(expires_at, "%H:%M:%S")
+      ).merge(specifics)
+      newebpay_envelope(client, "SUCCESS", "取號成功", result, vendor_fields, respond_type)
+    end
+
+    # The body QueryTradeInfo answers with, for stubbing the HTTP call.
+    #
+    # @param status [Symbol] :paid, :unpaid, :failed, :cancelled or :refunded
+    # @return [String]
+    def newebpay_trade_query_body(client, order_no:, amount:, status: :paid, payment_type: "CREDIT", trade_no: nil,
+      paid_at: Time.now, **vendor_fields)
+      paid = status == :paid
+      result = newebpay_common_fields(client, order_no, amount, trade_no, paid_at, payment_type).merge(
+        "TradeStatus" => NewebPay::Trade::STATUSES.key(status) || raise(ArgumentError, "unknown status #{status.inspect}"),
+        "CreateTime" => TaipeiTime.format(paid_at - 60, NEWEBPAY_TIME),
+        # An order nobody paid comes back with a zero date, not an empty value.
+        "PayTime" => paid ? TaipeiTime.format(paid_at, NEWEBPAY_TIME) : NEWEBPAY_NO_TIME,
+        "FundTime" => "0000-00-00"
+      )
+      if payment_type == "CREDIT"
+        result.merge!(NEWEBPAY_CARD_FIELDS, "CloseAmt" => nil, "CloseStatus" => "0",
+          "BackBalance" => amount.to_s, "BackStatus" => "0", "RespondMsg" => "授權成功")
+      end
+      result.merge!(vendor_fields.transform_keys(&:to_s))
+      result["CheckCode"] = NewebPay::Signature.check_code(result, **newebpay_keys(client))
+      JSON.generate("Status" => "SUCCESS", "Message" => "查詢成功", "Result" => result)
+    end
+
+    # The body a credit card capture, refund or cancellation answers with.
+    #
+    # @param status [String] "SUCCESS", or "TRA20001" for a cancellation the bank will batch
+    # @return [String]
+    def newebpay_credit_action_body(client, order_no:, amount:, trade_no: nil, status: "SUCCESS", message: "請款資料新增成功")
+      result = newebpay_common_fields(client, order_no, amount, trade_no, Time.now, nil).except("PaymentType")
+      JSON.generate("Status" => status, "Message" => message, "Result" => result)
+    end
+
+    # The body a successful e-wallet refund answers with: its details are
+    # encrypted with the client's keys, as NewebPay's are.
+    #
+    # @return [String]
+    def newebpay_wallet_refund_body(client, order_no:, amount:, trade_no: nil, refunded_at: Time.now)
+      details = {
+        "TradeNo" => trade_no || newebpay_trade_no(refunded_at), "BankMessage" => "", "BankCode" => "", "MerchantOrderNo" => order_no,
+        "RefundAmount" => amount.to_s, "RefundDate" => TaipeiTime.format(refunded_at, NEWEBPAY_TIME)
+      }
+      encrypted = client.encrypt(JSON.generate(details))
+      JSON.generate("Status" => "1000", "Message" => "退款申請完成", "EncryptData" => encrypted, "HashData" => client.trade_sha(encrypted),
+        "UID" => client.credentials.merchant_id, "Version" => "1.0", "Encoding" => "")
+    end
+
+    # A refusal from any NewebPay API, e.g. code "TRA10035" when a payment
+    # cannot be refunded yet.
+    #
+    # @return [String]
+    def newebpay_error_body(code:, message: "")
+      JSON.generate("Status" => code, "Message" => message, "Result" => [])
+    end
+
+    # Decrypts a request body the PaymentClient sent to a capture, refund or
+    # cancel API, to assert on what would have reached NewebPay.
+    #
+    #   expect(a_request(:post, %r{/API/CreditCard/Close}).with { |request|
+    #     TaiwanPayments::Testing.newebpay_request(client, request.body)["Amt"] == "500"
+    #   }).to have_been_made
+    #
+    # @return [Hash{String => String}] the vendor fields
+    def newebpay_request(client, body)
+      form = PhpCompat.parse_query(body)
+      plaintext = client.decrypt(form["PostData_"] || form.fetch("EncryptData_"))
+      # The e-wallet API encrypts JSON; the others a query string.
+      plaintext.start_with?("{") ? JSON.parse(plaintext) : PhpCompat.parse_query(plaintext)
+    end
+
+    NEWEBPAY_CARD_FIELDS = {
+      "RespondCode" => "00", "Auth" => "115468", "Card6No" => "400022", "Card4No" => "1111", "AuthBank" => "KGI",
+      "Inst" => 0, "InstFirst" => 0, "InstEach" => 0, "ECI" => "", "PaymentMethod" => "CREDIT"
+    }.freeze
+    private_constant :NEWEBPAY_CARD_FIELDS
+
+    def newebpay_common_fields(client, order_no, amount, trade_no, time, payment_type)
+      {
+        "MerchantID" => client.credentials.merchant_id,
+        "Amt" => amount,
+        "TradeNo" => trade_no || newebpay_trade_no(time),
+        "MerchantOrderNo" => order_no,
+        "PaymentType" => payment_type
+      }
+    end
+    private_class_method :newebpay_common_fields
+
+    def newebpay_trade_no(time)
+      TaipeiTime.format(time, "%y%m%d%H%M%S") + "00001"
+    end
+    private_class_method :newebpay_trade_no
+
+    def newebpay_keys(client)
+      {hash_key: client.credentials.hash_key, hash_iv: client.credentials.hash_iv}
+    end
+    private_class_method :newebpay_keys
+
+    # NewebPay answers in the format the checkout asked for: with "JSON" the
+    # details sit under Result with numbers as numbers, with "String"
+    # everything is one flat query string.
+    def newebpay_envelope(client, status, message, result, overrides, respond_type)
+      result = result.merge(overrides.transform_keys(&:to_s))
+      head = {"Status" => status, "Message" => message}
+      plaintext = (respond_type == "String") ? PhpCompat.http_build_query(head.merge(result)) : JSON.generate(head.merge("Result" => result))
+      trade_info = client.encrypt(plaintext)
+      {
+        "Status" => status, "MerchantID" => client.credentials.merchant_id, "Version" => NewebPay::Checkout::VERSION,
+        "TradeInfo" => trade_info, "TradeSha" => client.trade_sha(trade_info)
+      }
+    end
+    private_class_method :newebpay_envelope
 
     def ecpay_common_fields(client, order_no, amount, trade_no, time)
       {

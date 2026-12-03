@@ -16,3 +16,19 @@ To record new ones, run the sandbox specs (`TAIWAN_PAYMENTS_SANDBOX=1 bundle
 exec rspec --tag sandbox`) or call the stage API with the sandbox clients and
 save `response.body` here. Never commit a response produced with real
 merchant keys.
+
+## NewebPay
+
+Files under `newebpay/manual/` are not recordings. They are the sample values
+printed in NewebPay's own manual (NDNF-1.2.6, 線上交易─幕前支付技術串接手冊),
+copied character for character, and made with the sample merchant the manual
+prints beside them (`MS127874575`):
+
+- `checkout_trade_info.txt`: the encrypted `TradeInfo` of section 4.1.1.
+- `notify_trade_info.txt`: the `TradeInfo` of the NotifyURL callback in
+  sections 4.1.3 and 4.2.2.
+- `query_response.json`: the QueryTradeInfo response of section 4.3.2.
+
+The gem has not been run against NewebPay's test environment yet, so there
+are no recorded responses. When there are, they go beside these, recorded
+with a test merchant's keys and never a production merchant's.

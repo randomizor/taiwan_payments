@@ -6,7 +6,7 @@ module TaiwanPayments
   # and customer PII; matching ignores case since vendor fields are PascalCase.
   module Redactor
     SENSITIVE_KEYS = %w[
-      hash_key hashkey hash_iv hashiv checkmacvalue
+      hash_key hashkey hash_iv hashiv checkmacvalue checkvalue
       customername customeraddr customerphone customeremail notifymail notifyphone carriernum
       email phone
     ].freeze

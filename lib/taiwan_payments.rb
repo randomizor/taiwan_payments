@@ -17,10 +17,12 @@ require_relative "taiwan_payments/redactor"
 require_relative "taiwan_payments/instrumentation"
 require_relative "taiwan_payments/http_client"
 require_relative "taiwan_payments/hosted_form"
+require_relative "taiwan_payments/payment_instructions"
 require_relative "taiwan_payments/error_codes"
 require_relative "taiwan_payments/tax_id"
 require_relative "taiwan_payments/invoice"
 require_relative "taiwan_payments/ecpay"
+require_relative "taiwan_payments/newebpay"
 require_relative "taiwan_payments/configuration"
 
 # Unit specs load the gem before Rails; spec/taiwan_payments/loading_spec.rb
@@ -29,8 +31,8 @@ require_relative "taiwan_payments/configuration"
 require_relative "taiwan_payments/railtie" if defined?(::Rails::Railtie)
 # :nocov:
 
-# Payments and e-invoicing for Taiwan: ECPay (綠界) today, NewebPay (藍新) and
-# ezPay (簡單付) next. See README.md for a quick start.
+# Payments and e-invoicing for Taiwan: ECPay (綠界), NewebPay (藍新, payments,
+# experimental), and ezPay (簡單付) next. See README.md for a quick start.
 module TaiwanPayments
   class << self
     # Language used for Error#message. Vendor messages are Chinese, so English

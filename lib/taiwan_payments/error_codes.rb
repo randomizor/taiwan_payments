@@ -3,10 +3,10 @@
 require "yaml"
 
 module TaiwanPayments
-  # English and Japanese renderings of vendor status codes. The vendors only publish their
-  # full code lists inside the merchant back office, in Chinese, so each table
-  # holds the codes confirmed from public docs or observed in the sandbox.
-  # Unknown codes fall back to the vendor's own message.
+  # English and Japanese renderings of vendor status codes. The vendors
+  # publish their code lists in Chinese, and ECPay only inside the merchant
+  # back office, so each table holds the codes confirmed from public docs or
+  # observed in the sandbox. Unknown codes fall back to the vendor's own message.
   module ErrorCodes
     TABLES = Dir[File.join(__dir__, "error_codes", "*.yml")].to_h do |path|
       [File.basename(path, ".yml").to_sym, YAML.safe_load_file(path).freeze]
