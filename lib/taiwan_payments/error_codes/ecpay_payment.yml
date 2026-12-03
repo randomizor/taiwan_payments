@@ -1,0 +1,45 @@
+# ECPay all-in-one payment (全方位金流) status codes.
+# zh is ECPay's wording; en is our translation.
+# Sources: https://developers.ecpay.com.tw/5740/ and responses observed on the stage environment.
+"10100058":
+  zh: "Pay fail."
+  en: "Payment failed."
+"10100248":
+  zh: "因應資訊安全及避免有心人利用錯誤訊息進行測試。故錯誤代碼及訊息無法詳盡告知。"
+  en: "The card issuer declined the transaction. ECPay withholds the detailed reason for security."
+"10200047":
+  zh: "查無訂單資料"
+  en: "No trade exists for this order number."
+"10200073":
+  zh: "CheckMacValue Error"
+  en: "CheckMacValue verification failed. Check hash_key and hash_iv, and that they belong to this environment."
+"10200084":
+  zh: "TimeStamp 已逾時"
+  en: "The request TimeStamp is outside ECPay's 3-minute window. Check the server clock."
+"10200095":
+  zh: "交易訂單未成立，消費者未完成付款作業"
+  en: "The order was not completed: the customer did not finish paying."
+"10200141":
+  zh: "商店未開啟收款服務"
+  en: "The merchant has not enabled payment collection."
+"10200146":
+  zh: "此商店不支援信用卡分期"
+  en: "This merchant does not support credit card instalments."
+"10200163":
+  zh: "無卡分期申請失敗"
+  en: "The buy-now-pay-later application was not approved."
+"10300023":
+  zh: "本次交易未提供任何付款方式"
+  en: "No payment method is available for this transaction."
+"10300024":
+  zh: "資料驗證錯誤，請回到原廠商頁面重新操作"
+  en: "Data validation failed. Return to the merchant site and start again."
+"10800001":
+  zh: "此刷卡行為已觸動綠界風險控管條件(連續刷卡，可疑電話號碼..等)。"
+  en: "The card activity triggered ECPay's risk controls (repeated charges, suspicious phone number, etc.)."
+"5100070":
+  zh: "建立訂單失敗"
+  en: "Order creation failed: the amount is outside the allowed range or no payment method supports it."
+"5100071":
+  zh: "建立訂單失敗"
+  en: "Order creation failed: the service is not enabled for embedded checkout."

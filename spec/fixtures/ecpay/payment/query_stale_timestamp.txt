@@ -1,0 +1,1 @@
+HandlingCharge=0&ItemName=&MerchantID=3002607&MerchantTradeNo=TWP1796291299&PaymentDate=&PaymentType=&PaymentTypeChargeFee=0&TradeAmt=0&TradeDate=&TradeNo=&TradeStatus=10200084&CheckMacValue=123685F32C528CF1F59D53AFA5C5519531AE32133DD84C5BA357622815AFB2E5

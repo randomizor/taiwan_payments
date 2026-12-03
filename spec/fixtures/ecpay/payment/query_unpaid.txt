@@ -1,0 +1,1 @@
+CustomField1=a b c&d=e&CustomField2=&CustomField3=&CustomField4=&HandlingCharge=0&ItemName=Test item A#測試商品 B (x2)&MerchantID=3002607&MerchantTradeNo=TWP1796291299&PaymentDate=&PaymentType=&PaymentTypeChargeFee=0&StoreID=&TradeAmt=100&TradeDate=2026/12/03 17:48:19&TradeNo=2612031748193837&TradeStatus=0&CheckMacValue=E928A7FB6D685C5DD976B021C8F4CB3D0442E8FD7159CF90C9D3795C1CB798C0

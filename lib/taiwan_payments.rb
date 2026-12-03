@@ -16,6 +16,8 @@ require_relative "taiwan_payments/redactor"
 require_relative "taiwan_payments/instrumentation"
 require_relative "taiwan_payments/http_client"
 require_relative "taiwan_payments/hosted_form"
+require_relative "taiwan_payments/error_codes"
+require_relative "taiwan_payments/ecpay"
 
 # Payments and e-invoicing for Taiwan: ECPay (綠界) today, NewebPay (藍新) and
 # ezPay (簡單付) next. See README.md for a quick start.

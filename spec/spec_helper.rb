@@ -8,6 +8,7 @@ SimpleCov.start do
 end
 
 require "taiwan_payments"
+require "taiwan_payments/testing"
 require "webmock/rspec"
 
 Dir[File.join(__dir__, "support", "**", "*.rb")].sort.each { |file| require file }
