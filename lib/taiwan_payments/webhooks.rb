@@ -25,7 +25,9 @@ module TaiwanPayments
       # controllers have no CSRF protection to skip.
       skip_forgery_protection if respond_to?(:skip_forgery_protection)
 
-      rescue_from TaiwanPayments::SignatureError, with: :reject_unverified_callback
+      # A callback that verifies but cannot be decrypted is no more
+      # trustworthy than one that fails to verify.
+      rescue_from TaiwanPayments::SignatureError, TaiwanPayments::DecryptionError, with: :reject_unverified_callback
     end
 
     private
@@ -42,6 +44,19 @@ module TaiwanPayments
     # ECPay keeps retrying a callback until it reads exactly this body.
     def render_ecpay_ack
       render plain: ECPay::PaymentNotification::ACK
+    end
+
+    # @param client [NewebPay::PaymentClient] defaults to the configured one
+    # @return [NewebPay::PaymentNotification] verified and decrypted with the merchant's keys
+    # @raise [SignatureError, DecryptionError] answered with HTTP 400 unless the action rescues it
+    def newebpay_payment_notification(client = TaiwanPayments.newebpay_payments)
+      client.notification(request.request_parameters)
+    end
+
+    # For NotifyURL. NewebPay counts a notification as delivered only on
+    # HTTP 200, and gives up after three more attempts.
+    def render_newebpay_ack
+      render plain: NewebPay::PaymentNotification::ACK
     end
 
     def reject_unverified_callback(error)

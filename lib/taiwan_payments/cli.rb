@@ -8,7 +8,7 @@ require_relative "glossary"
 module TaiwanPayments
   # The `taiwan_payments` command: small tools for the moments when an
   # integration misbehaves and you need to see what the vendor sees, plus a
-  # way to try ECPay's test environment before writing any code.
+  # way to try a vendor's test environment before writing any code.
   class CLI
     USAGE = <<~TEXT
       Usage: taiwan_payments COMMAND [options]
@@ -33,6 +33,17 @@ module TaiwanPayments
         ecpay invoice          Issue a test invoice
                                [--amount N] [--order-no NO] [--item NAME] [--email EMAIL]
 
+      Debug and try NewebPay (experimental; needs your own test merchant)
+        newebpay decrypt DATA  Decrypt a TradeInfo, PostData_ or EncryptData value.
+                               DATA is the hex text, a whole callback as a form body
+                               or JSON object, or - for stdin.
+        newebpay sha DATA      Compute a TradeSha, or verify the one in DATA.
+        newebpay checkout      Write a checkout page for a test payment
+                               [--amount N] [--order-no NO] [--item NAME]
+                               [--notify-url URL] [--output PATH] [--open]
+        newebpay query ORDER_NO --amount N
+                               Ask NewebPay for the state of an order
+
       Common options
             --zh               Show messages in Chinese where available
             --ja               Show messages in Japanese where available
@@ -40,13 +51,18 @@ module TaiwanPayments
         -h, --help             Show this help
         -v, --version          Show the version
 
-      Keys come from the environment, and default to ECPay's public test merchants:
-        payments   ECPAY_MERCHANT_ID  ECPAY_HASH_KEY  ECPAY_HASH_IV
-        invoices   ECPAY_INVOICE_MERCHANT_ID  ECPAY_INVOICE_HASH_KEY  ECPAY_INVOICE_HASH_IV
+      Keys come from the environment. ECPay's default to its public test merchants;
+      NewebPay has none, so its keys are always required:
+        ECPay payments   ECPAY_MERCHANT_ID  ECPAY_HASH_KEY  ECPAY_HASH_IV
+        ECPay invoices   ECPAY_INVOICE_MERCHANT_ID  ECPAY_INVOICE_HASH_KEY  ECPAY_INVOICE_HASH_IV
+        NewebPay         NEWEBPAY_MERCHANT_ID  NEWEBPAY_HASH_KEY  NEWEBPAY_HASH_IV
     TEXT
 
     # Published by ECPay for its stage environment.
     TEST_CARD = "4311-9522-2222-2222, any future expiry, security code 222, SMS code 1234"
+    # From the test script in NewebPay's manual.
+    NEWEBPAY_TEST_CARD = "4000-2211-1111-1111, any future expiry, any security code"
+    NEWEBPAY_ENCRYPTED_FIELDS = %w[TradeInfo PostData_ EncryptData_ EncryptData].freeze
     OPENERS = {/darwin/ => %w[open], /linux|bsd/ => %w[xdg-open], /mswin|mingw|cygwin/ => ["cmd", "/c", "start", ""]}.freeze
 
     class UsageError < StandardError; end
@@ -92,6 +108,7 @@ module TaiwanPayments
       when "glossary" then glossary
       when "tax-id" then tax_id
       when "ecpay" then ecpay(@argv.shift)
+      when "newebpay" then newebpay(@argv.shift)
       else raise UsageError, "unknown command: #{command}"
       end
     end
@@ -104,6 +121,16 @@ module TaiwanPayments
       when "query" then ecpay_query
       when "invoice" then ecpay_invoice
       else raise UsageError, "unknown ecpay command: #{command.inspect}"
+      end
+    end
+
+    def newebpay(command)
+      case command
+      when "decrypt" then newebpay_decrypt
+      when "sha" then newebpay_sha
+      when "checkout" then newebpay_checkout
+      when "query" then newebpay_query
+      else raise UsageError, "unknown newebpay command: #{command.inspect}"
       end
     end
 
@@ -236,6 +263,75 @@ module TaiwanPayments
         "order #{options[:order_no]}, at #{result.issued_at}")
     end
 
+    # The value is usually copied out of a log together with the callback
+    # around it, so the whole callback is accepted and the hex picked out.
+    def newebpay_fields(text)
+      return json_object(text, "DATA").transform_values(&:to_s) if text.start_with?("{")
+
+      text.include?("=") ? PhpCompat.parse_query(text) : {"TradeInfo" => text}
+    end
+
+    def newebpay_decrypt
+      fields = newebpay_fields(text_argument!("DATA"))
+      data = fields.values_at(*NEWEBPAY_ENCRYPTED_FIELDS).compact.first
+      raise UsageError, "DATA has none of #{NEWEBPAY_ENCRYPTED_FIELDS.join(", ")} to decrypt" if data.nil?
+
+      plaintext = newebpay_client.decrypt(data)
+      parsed = NewebPay::ResponseBody.parse(plaintext)
+      say(parsed.empty? ? plaintext : JSON.pretty_generate(parsed))
+    end
+
+    def newebpay_sha
+      fields = newebpay_fields(text_argument!("DATA"))
+      trade_info = fields["TradeInfo"] || raise(UsageError, "DATA has no TradeInfo")
+      expected = newebpay_client.trade_sha(trade_info)
+      given = fields["TradeSha"]
+      return say(expected) if given.nil?
+      return say("TradeSha is valid.") if expected.casecmp?(given)
+
+      fail_with("TradeSha does NOT match.\n  given:    #{given}\n  expected: #{expected}\n" \
+        "Check that the keys belong to this merchant and this environment.")
+    end
+
+    def newebpay_checkout
+      options = {amount: 100, order_no: "TWP#{Time.now.to_i}", item: "Test item", notify_url: nil, output: nil, open: false}
+      OptionParser.new do |parser|
+        parser.on("--amount N", Integer) { |value| options[:amount] = value }
+        parser.on("--order-no NO") { |value| options[:order_no] = value }
+        parser.on("--item NAME") { |value| options[:item] = value }
+        parser.on("--notify-url URL") { |value| options[:notify_url] = value }
+        parser.on("--output PATH") { |value| options[:output] = value }
+        parser.on("--open") { options[:open] = true }
+      end.parse!(@argv)
+
+      form = newebpay_client.checkout(order_no: options[:order_no], amount: options[:amount], description: options[:item],
+        notify_url: options[:notify_url])
+      path = options[:output] || File.join(Dir.tmpdir, "taiwan_payments_checkout_#{options[:order_no]}.html")
+      File.write(path, "<!doctype html>\n<meta charset=\"utf-8\">\n<title>NewebPay checkout #{options[:order_no]}</title>\n#{form.to_html}")
+
+      @out.puts "Order #{options[:order_no]} for NT$#{options[:amount]}: checkout page written to #{path}"
+      @out.puts "Test card: #{NEWEBPAY_TEST_CARD}" unless @production
+      @out.puts "Afterwards: taiwan_payments newebpay query #{options[:order_no]} --amount #{options[:amount]}"
+      @opener.call(path) if options[:open]
+      0
+    end
+
+    def newebpay_query
+      amount = nil
+      OptionParser.new { |parser| parser.on("--amount N", Integer) { |value| amount = value } }.parse!(@argv)
+      order_no = argument!("ORDER_NO")
+      raise UsageError, "newebpay query needs --amount N: NewebPay signs a query with the order's amount" if amount.nil?
+
+      trade = newebpay_client.query(order_no: order_no, amount: amount)
+      if trade.nil?
+        return fail_with("NewebPay has no trade for #{order_no}. The customer may never have reached the payment page.\n" \
+          "Do not retry in a loop: after too many misses NewebPay locks queries for four hours.")
+      end
+
+      say("#{trade.order_no}: #{trade.status} (TradeStatus #{trade.status_code}), NT$#{trade.amount}, " \
+        "NewebPay trade no #{trade.trade_no}, paid at #{trade.paid_at || "-"}")
+    end
+
     def fail_with(message)
       @err.puts message
       1
@@ -249,16 +345,22 @@ module TaiwanPayments
       build_client(ECPay::InvoiceClient, "ECPAY_INVOICE")
     end
 
+    def newebpay_client
+      build_client(NewebPay::PaymentClient, "NEWEBPAY")
+    end
+
     def build_client(client_class, prefix)
       keys = {merchant_id: @env["#{prefix}_MERCHANT_ID"], hash_key: @env["#{prefix}_HASH_KEY"], hash_iv: @env["#{prefix}_HASH_IV"]}
       return client_class.new(**keys, env: @production ? :production : :sandbox) if keys.values.any?
-      return client_class.sandbox unless @production
+      return client_class.sandbox if !@production && client_class.respond_to?(:sandbox)
 
       # The public test keys are useless against production, and silently
-      # falling back to them would look like a signature bug.
-      raise ConfigurationError.new("--production needs #{prefix}_MERCHANT_ID, #{prefix}_HASH_KEY and #{prefix}_HASH_IV in the environment",
-        zh: "使用 --production 時必須設定環境變數 #{prefix}_MERCHANT_ID、#{prefix}_HASH_KEY、#{prefix}_HASH_IV",
-        ja: "--production を使うには、環境変数 #{prefix}_MERCHANT_ID、#{prefix}_HASH_KEY、#{prefix}_HASH_IV の設定が必要です")
+      # falling back to them would look like a signature bug. NewebPay has
+      # no public test keys at all.
+      needed = @production ? "--production needs" : "this command needs"
+      raise ConfigurationError.new("#{needed} #{prefix}_MERCHANT_ID, #{prefix}_HASH_KEY and #{prefix}_HASH_IV in the environment",
+        zh: "必須設定環境變數 #{prefix}_MERCHANT_ID、#{prefix}_HASH_KEY、#{prefix}_HASH_IV",
+        ja: "環境変数 #{prefix}_MERCHANT_ID、#{prefix}_HASH_KEY、#{prefix}_HASH_IV の設定が必要です")
     end
 
     def open_in_browser(path)

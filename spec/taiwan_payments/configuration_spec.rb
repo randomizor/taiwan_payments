@@ -70,6 +70,46 @@ RSpec.describe TaiwanPayments::Configuration do
     expect(TaiwanPayments.ecpay_payments.credentials.merchant_id).to eq("3002607")
   end
 
+  describe "NewebPay" do
+    let(:newebpay_keys) { {merchant_id: "MS12345678", hash_key: "k" * 32, hash_iv: "i" * 16} }
+
+    it "builds the payment client from its credentials and the shared environment" do
+      TaiwanPayments.configure do |config|
+        config.env = :sandbox
+        config.newebpay_payments = newebpay_keys
+      end
+
+      expect(TaiwanPayments.newebpay_payments).to be_a(TaiwanPayments::NewebPay::PaymentClient).and have_attributes(env: :sandbox)
+      expect(TaiwanPayments.newebpay_payments.credentials.merchant_id).to eq("MS12345678")
+    end
+
+    it "passes per-client options through, such as an HTTP client with another name" do
+      http = TaiwanPayments::HttpClient.new(user_agent: "ExampleShop/1.0")
+      TaiwanPayments.configure { |config| config.newebpay_payments = newebpay_keys.merge(env: :production, http: http) }
+      stub = stub_request(:post, "https://core.newebpay.com/API/QueryTradeInfo").with(headers: {"User-Agent" => "ExampleShop/1.0"})
+        .to_return(body: TaiwanPayments::Testing.newebpay_error_body(code: "TRA10021"))
+
+      TaiwanPayments.newebpay_payments.query(order_no: "ORD1", amount: 1)
+
+      expect(stub).to have_been_requested
+    end
+
+    # ECPay publishes a test merchant anyone may use. NewebPay does not.
+    it "explains that there is no public test merchant when asked for :sandbox" do
+      TaiwanPayments.configure { |config| config.newebpay_payments = :sandbox }
+
+      expect { TaiwanPayments.newebpay_payments }.to raise_error(TaiwanPayments::ConfigurationError) { |error|
+        expect(error.message).to start_with("config.newebpay_payments = :sandbox is not available: this vendor has no public test merchant")
+        expect(error.message_zh).to include("沒有公開的測試商店")
+        expect(error.message_ja).to include("公開のテスト加盟店がありません")
+      }
+    end
+
+    it "says how to fix it when it was never configured" do
+      expect { TaiwanPayments.newebpay_payments }.to raise_error(TaiwanPayments::ConfigurationError, /newebpay_payments is not configured/)
+    end
+  end
+
   it "says how to fix a client that was never configured, only when it is used" do
     TaiwanPayments.configure { |config| config.ecpay_payments = nil }
 

@@ -49,6 +49,23 @@ module RailsTestApp
     end
   end
 
+  class NewebpayWebhooksController < ActionController::Base
+    include TaiwanPayments::Webhooks
+
+    cattr_accessor :received, default: []
+
+    def payment
+      received << newebpay_payment_notification
+      render_newebpay_ack
+    end
+
+    def other_merchant
+      client = TaiwanPayments::NewebPay::PaymentClient.new(merchant_id: "MS9", hash_key: "k" * 32, hash_iv: "i" * 16, env: :sandbox)
+      received << newebpay_payment_notification(client)
+      render_newebpay_ack
+    end
+  end
+
   class ApiWebhooksController < ActionController::API
     include TaiwanPayments::Webhooks
 
@@ -79,6 +96,8 @@ Rails.application.routes.draw do
   scope module: "rails_test_app" do
     post "webhooks/ecpay/payment/:id", to: "ecpay_webhooks#payment"
     post "webhooks/ecpay/other", to: "ecpay_webhooks#other_merchant"
+    post "webhooks/newebpay/payment", to: "newebpay_webhooks#payment"
+    post "webhooks/newebpay/other", to: "newebpay_webhooks#other_merchant"
     post "api/webhooks/ecpay", to: "api_webhooks#payment"
     post "protected", to: "protected#payment"
     get "checkout", to: "checkouts#show"
@@ -88,5 +107,8 @@ end
 RSpec.configure do |config|
   config.include Rack::Test::Methods, :rails
   config.include(Module.new { def app = Rails.application }, :rails)
-  config.before(:each, :rails) { RailsTestApp::EcpayWebhooksController.received.clear }
+  config.before(:each, :rails) do
+    RailsTestApp::EcpayWebhooksController.received.clear
+    RailsTestApp::NewebpayWebhooksController.received.clear
+  end
 end

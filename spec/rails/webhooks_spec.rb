@@ -72,6 +72,81 @@ RSpec.describe TaiwanPayments::Webhooks, :rails do
     expect(received.last.order_no).to eq("ORD2")
   end
 
+  describe "NewebPay" do
+    before do
+      TaiwanPayments.configure { |config| config.newebpay_payments = NewebPayHelpers::MANUAL_CREDENTIALS.merge(env: :sandbox) }
+    end
+
+    let(:newebpay) { TaiwanPayments.newebpay_payments }
+    let(:newebpay_received) { RailsTestApp::NewebpayWebhooksController.received }
+    let(:notification) { TaiwanPayments::Testing.newebpay_payment_notification(newebpay, order_no: "ORD1001", amount: 1200) }
+
+    def with_log
+      log = StringIO.new
+      original_logger = RailsTestApp::NewebpayWebhooksController.logger
+      RailsTestApp::NewebpayWebhooksController.logger = ActiveSupport::Logger.new(log)
+      yield
+      log.string
+    ensure
+      RailsTestApp::NewebpayWebhooksController.logger = original_logger
+    end
+
+    it "verifies and decrypts a notification, and answers with HTTP 200" do
+      post "/webhooks/newebpay/payment", notification
+
+      expect(last_response.status).to eq(200)
+      expect(last_response.body).to eq("OK")
+      expect(last_response.media_type).to eq("text/plain")
+      expect(newebpay_received.last).to have_attributes(order_no: "ORD1001", amount: 1200, paid?: true)
+    end
+
+    it "reads the callback printed in NewebPay's manual" do
+      post "/webhooks/newebpay/payment", manual_notification_vector[:params]
+
+      expect(last_response.status).to eq(200)
+      expect(newebpay_received.last).to have_attributes(order_no: "Vanespl_ec_1695795668", amount: 30)
+    end
+
+    it "accepts the callback without a CSRF token" do
+      expect { post "/webhooks/newebpay/payment", notification }.not_to raise_error
+    end
+
+    it "reads only the POST body, so a query string cannot stand in for it" do
+      post "/webhooks/newebpay/payment?TradeSha=#{"0" * 64}&Status=MPG03009", notification
+
+      expect(last_response.status).to eq(200)
+      expect(newebpay_received.last).to be_paid
+    end
+
+    it "answers 400 and logs when TradeSha does not verify" do
+      log = with_log { post "/webhooks/newebpay/payment", notification.merge("TradeSha" => "0" * 64) }
+
+      expect(last_response.status).to eq(400)
+      expect(last_response.body).to be_empty
+      expect(newebpay_received).to be_empty
+      expect(log).to include("[taiwan_payments] rejected a callback: NewebPay notification failed TradeSha verification")
+    end
+
+    it "answers 400 and logs when a signed callback cannot be read" do
+      log = with_log { post "/webhooks/newebpay/payment", notification.merge("EncryptType" => "1") }
+
+      expect(last_response.status).to eq(400)
+      expect(newebpay_received).to be_empty
+      expect(log).to include("[taiwan_payments] rejected a callback: NewebPay sent this notification with EncryptType=1")
+    end
+
+    it "refuses a callback signed for a different merchant, and accepts an explicit client" do
+      other = TaiwanPayments::NewebPay::PaymentClient.new(merchant_id: "MS9", hash_key: "k" * 32, hash_iv: "i" * 16, env: :sandbox)
+
+      post "/webhooks/newebpay/other", notification
+      expect(last_response.status).to eq(400)
+
+      post "/webhooks/newebpay/other", TaiwanPayments::Testing.newebpay_payment_notification(other, order_no: "ORD2", amount: 50)
+      expect(last_response.body).to eq("OK")
+      expect(newebpay_received.last.order_no).to eq("ORD2")
+    end
+  end
+
   it "works in API-only controllers, which have no CSRF protection to skip" do
     post "/api/webhooks/ecpay", payload
 

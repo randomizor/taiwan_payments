@@ -35,7 +35,8 @@ RSpec.describe TaiwanPayments::CLI do
       expect(err.string).to start_with("unknown command: refund-everything\n\nUsage:")
       expect(run("ecpay", "teleport")).to eq(2)
       expect(run("ecpay")).to eq(2)
-      expect(err.string).to include('unknown ecpay command: "teleport"', "unknown ecpay command: nil")
+      expect(run("newebpay", "teleport")).to eq(2)
+      expect(err.string).to include('unknown ecpay command: "teleport"', "unknown ecpay command: nil", 'unknown newebpay command: "teleport"')
       expect(out.string).to be_empty
     end
 
@@ -318,6 +319,197 @@ RSpec.describe TaiwanPayments::CLI do
       run("--ja", "ecpay", "invoice")
 
       expect(TaiwanPayments.locale).to eq(:en)
+    end
+  end
+
+  describe "NewebPay" do
+    let(:client) { newebpay_client }
+    let(:env) do
+      {"NEWEBPAY_MERCHANT_ID" => "MS127874575", "NEWEBPAY_HASH_KEY" => "Fs5cX1TGqYM2PpdbE14a9H83YQSQF5jn", "NEWEBPAY_HASH_IV" => "C6AcmfqJILwgnhIP"}
+    end
+    let(:callback) { manual_notification_vector[:params] }
+
+    it "is in the usage text, marked experimental" do
+      run("help")
+
+      expect(out.string).to include("NewebPay (experimental", "newebpay decrypt DATA", "newebpay checkout", "NEWEBPAY_HASH_KEY")
+    end
+
+    describe "newebpay decrypt" do
+      it "decrypts the TradeInfo in NewebPay's manual" do
+        expect(run("newebpay", "decrypt", callback["TradeInfo"])).to eq(0)
+        expect(JSON.parse(out.string)).to include("Status" => "SUCCESS", "MerchantOrderNo" => "Vanespl_ec_1695795668", "Amt" => "30", "PayTime" => "2023-09-27 14:21:59")
+      end
+
+      it "picks the value out of a whole callback, as a form body, as JSON or from standard input" do
+        expect(run("newebpay", "decrypt", TaiwanPayments::PhpCompat.http_build_query(callback))).to eq(0)
+        expect(run("newebpay", "decrypt", JSON.generate(callback))).to eq(0)
+        expect(run("newebpay", "decrypt", "-", stdin: "#{callback["TradeInfo"]}\n")).to eq(0)
+        expect(out.string.scan('"TradeNo": "23092714215835071"').size).to eq(3)
+      end
+
+      it "decrypts what the gem itself sends to the refund APIs" do
+        post_data = client.encrypt("Amt" => 500, "MerchantOrderNo" => "ORD1", "CloseType" => 2)
+        wallet = client.encrypt(JSON.generate("MerchantOrderNo" => "ORD1", "Amount" => "300"))
+
+        expect(run("newebpay", "decrypt", "MerchantID_=MS127874575&PostData_=#{post_data}")).to eq(0)
+        expect(run("newebpay", "decrypt", "UID_=MS127874575&EncryptData_=#{wallet}")).to eq(0)
+        expect(out.string).to include('"CloseType": "2"', '"Amount": "300"')
+      end
+
+      it "prints text that is neither JSON nor a form as it is" do
+        expect(run("newebpay", "decrypt", client.encrypt("{half a response"))).to eq(0)
+        expect(out.string).to eq("{half a response\n")
+      end
+
+      it "explains that the keys are wrong when the data will not decrypt" do
+        env["NEWEBPAY_HASH_KEY"] = "k" * 32
+
+        expect(run("newebpay", "decrypt", callback["TradeInfo"])).to eq(1)
+        expect(err.string).to start_with("Error: could not decrypt NewebPay data").and include("check hash_key and hash_iv")
+      end
+
+      it "rejects input with nothing to decrypt, and malformed JSON" do
+        expect(run("newebpay", "decrypt", "Status=SUCCESS&MerchantID=MS127874575")).to eq(2)
+        expect(run("newebpay", "decrypt", "{nope")).to eq(2)
+        expect(err.string).to include("DATA has none of TradeInfo, PostData_, EncryptData_, EncryptData to decrypt", "DATA looks like JSON but could not be parsed")
+      end
+    end
+
+    describe "newebpay sha" do
+      it "computes the TradeSha in NewebPay's manual" do
+        expect(run("newebpay", "sha", manual_checkout_vector[:trade_info])).to eq(0)
+        expect(out.string).to eq("#{manual_checkout_vector[:trade_sha]}\n")
+      end
+
+      it "verifies a TradeSha that is included, ignoring its letter case" do
+        expect(run("newebpay", "sha", JSON.generate(callback.merge("TradeSha" => callback["TradeSha"].downcase)))).to eq(0)
+        expect(out.string).to eq("TradeSha is valid.\n")
+      end
+
+      it "shows the expected value when the TradeSha does not match" do
+        expect(run("newebpay", "sha", "TradeInfo=#{callback["TradeInfo"]}&TradeSha=#{"0" * 64}")).to eq(1)
+        expect(err.string).to include("TradeSha does NOT match.", "given:    #{"0" * 64}", "expected: #{callback["TradeSha"]}")
+      end
+
+      it "rejects input without a TradeInfo" do
+        expect(run("newebpay", "sha", "Status=SUCCESS&TradeSha=ABC")).to eq(2)
+        expect(err.string).to start_with("DATA has no TradeInfo")
+      end
+    end
+
+    describe "newebpay checkout" do
+      around do |example|
+        Dir.mktmpdir("taiwan_payments_cli") do |directory|
+          @directory = directory
+          example.run
+        end
+      end
+
+      let(:path) { File.join(@directory, "checkout.html") }
+
+      def sent_params
+        trade_info = File.read(path)[/name="TradeInfo" value="(\h+)"/, 1]
+        TaiwanPayments::PhpCompat.parse_query(client.decrypt(trade_info))
+      end
+
+      it "writes a self-submitting page for a test payment and says how to pay" do
+        expect(run("newebpay", "checkout", "--order-no", "CLI1001", "--amount", "250", "--item", "Oolong tea", "--output", path)).to eq(0)
+
+        page = File.read(path)
+        expect(page).to start_with("<!doctype html>\n<meta charset=\"utf-8\">\n<title>NewebPay checkout CLI1001</title>")
+        expect(page).to include('action="https://ccore.newebpay.com/MPG/mpg_gateway"', 'name="MerchantID" value="MS127874575"',
+          'name="Version" value="2.3"', 'name="TradeSha"', "<script>")
+        expect(sent_params).to include("MerchantOrderNo" => "CLI1001", "Amt" => "250", "ItemDesc" => "Oolong tea")
+        expect(sent_params).not_to have_key("NotifyURL")
+        expect(out.string).to include("Order CLI1001 for NT$250: checkout page written to #{path}", "Test card: 4000-2211-1111-1111",
+          "taiwan_payments newebpay query CLI1001 --amount 250")
+        expect(opened).to be_empty
+      end
+
+      it "opens the page in a browser on request, and accepts a callback URL" do
+        expect(run("newebpay", "checkout", "--output", path, "--open", "--notify-url", "https://shop.example/hook")).to eq(0)
+        expect(opened).to eq([path])
+        expect(sent_params).to include("NotifyURL" => "https://shop.example/hook", "Amt" => "100", "ItemDesc" => "Test item")
+      end
+
+      it "writes to the temporary directory by default" do
+        allow(Dir).to receive(:tmpdir).and_return(@directory)
+
+        expect(run("newebpay", "checkout", "--order-no", "CLI1002")).to eq(0)
+        expect(File).to exist(File.join(@directory, "taiwan_payments_checkout_CLI1002.html"))
+      end
+
+      it "reports invalid input without writing anything" do
+        expect(run("newebpay", "checkout", "--output", path, "--order-no", "CLI-1001")).to eq(1)
+        expect(err.string).to start_with("Error: order_no (MerchantOrderNo)")
+        expect(File).not_to exist(path)
+      end
+
+      it "targets production without advertising the test card" do
+        expect(run("--production", "newebpay", "checkout", "--output", path)).to eq(0)
+        expect(File.read(path)).to include('action="https://core.newebpay.com/MPG/mpg_gateway"')
+        expect(out.string).not_to include("Test card")
+      end
+
+      # ECPay commands fall back to its public test merchant. NewebPay has none.
+      it "says which keys it needs when there are none, in the test environment too" do
+        env.clear
+
+        expect(run("newebpay", "checkout", "--output", path)).to eq(1)
+        expect(err.string).to eq("Error: this command needs NEWEBPAY_MERCHANT_ID, NEWEBPAY_HASH_KEY and NEWEBPAY_HASH_IV in the environment\n")
+        expect(run("--production", "newebpay", "checkout", "--output", path)).to eq(1)
+        expect(err.string).to include("Error: --production needs NEWEBPAY_MERCHANT_ID")
+        expect(File).not_to exist(path)
+      end
+
+      it "names a key that is the wrong size" do
+        env["NEWEBPAY_HASH_IV"] = "short"
+
+        expect(run("newebpay", "checkout", "--output", path)).to eq(1)
+        expect(err.string).to eq("Error: hash_iv must be 16 characters for NewebPay (got 5)\n")
+      end
+    end
+
+    describe "newebpay query" do
+      let(:url) { "#{NewebPayHelpers::HOST}/API/QueryTradeInfo" }
+
+      it "prints the state of a paid order" do
+        stub_request(:post, url).to_return(body: TaiwanPayments::Testing.newebpay_trade_query_body(client, order_no: "CLI1001",
+          amount: 250, trade_no: "26120318300000001", paid_at: Time.new(2026, 12, 3, 18, 30, 0, "+08:00")))
+
+        expect(run("newebpay", "query", "CLI1001", "--amount", "250")).to eq(0)
+        expect(out.string).to eq("CLI1001: paid (TradeStatus 1), NT$250, NewebPay trade no 26120318300000001, paid at 2026-12-03 18:30:00 +0800\n")
+      end
+
+      it "prints an unpaid order without a payment time" do
+        stub_request(:post, url).to_return(body: TaiwanPayments::Testing.newebpay_trade_query_body(client, order_no: "CLI1001", amount: 250, status: :unpaid))
+
+        expect(run("newebpay", "query", "--amount", "250", "CLI1001")).to eq(0)
+        expect(out.string).to include("CLI1001: unpaid (TradeStatus 0)", "paid at -")
+      end
+
+      it "fails when NewebPay has no such order, and warns against retrying in a loop" do
+        stub_request(:post, url).to_return(body: TaiwanPayments::Testing.newebpay_error_body(code: "TRA10021", message: "查無交易資料"))
+
+        expect(run("newebpay", "query", "NOPE", "--amount", "1")).to eq(1)
+        expect(err.string).to start_with("NewebPay has no trade for NOPE.").and include("locks queries for four hours")
+      end
+
+      it "needs the amount, which NewebPay signs the query with" do
+        expect(run("newebpay", "query", "CLI1001")).to eq(2)
+        expect(run("newebpay", "query", "--amount", "250")).to eq(2)
+        expect(err.string).to include("newebpay query needs --amount N", "missing ORDER_NO")
+        expect(a_request(:any, /newebpay/)).not_to have_been_made
+      end
+
+      it "reports NewebPay's refusal in English, or in Chinese with --zh" do
+        stub_request(:post, url).to_return(body: TaiwanPayments::Testing.newebpay_error_body(code: "TRA10071", message: "查詢次數過多"))
+
+        expect(run("newebpay", "query", "CLI1001", "--amount", "250")).to eq(1)
+        expect(run("--zh", "newebpay", "query", "CLI1001", "--amount", "250")).to eq(1)
+        expect(err.string).to include("Error: NewebPay error TRA10071: Too many queries", "NewebPay 錯誤 TRA10071：")
+      end
     end
   end
 
