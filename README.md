@@ -2,6 +2,8 @@
 
 **English** | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
 
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/randomizor)
+
 Take payments and issue e-invoices in Taiwan from Ruby. ECPay (綠界) payments and e-invoices work today. NewebPay (藍新) payments and ezPay e-invoices are next.
 
 ```ruby
@@ -277,6 +279,10 @@ TAIWAN_PAYMENTS_SANDBOX=1 bundle exec rspec --tag sandbox # also call ECPay's st
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as described in [SECURITY.md](SECURITY.md).
+
+## Support
+
+If this gem saved you time, you can [buy me a coffee](https://buymeacoffee.com/randomizor).
 
 ## License
 

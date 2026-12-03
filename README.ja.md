@@ -2,6 +2,8 @@
 
 [English](README.md) | [繁體中文](README.zh-TW.md) | **日本語**
 
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/randomizor)
+
 Ruby で台湾の決済を受け付け、電子発票（電子發票）を発行できます。現在は ECPay（綠界科技）の決済と電子発票に対応しています。次に NewebPay（藍新金流）の決済と ezPay（簡單付）の電子発票に対応する予定です。
 
 ```ruby
@@ -279,6 +281,10 @@ TAIWAN_PAYMENTS_SANDBOX=1 bundle exec rspec --tag sandbox # ECPay のテスト�
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。セキュリティ上の問題は、[SECURITY.md](SECURITY.md) に記載の方法で報告してください。
+
+## サポート
+
+この gem が役に立ったら、[コーヒーをおごって](https://buymeacoffee.com/randomizor)いただけるとうれしいです。
 
 ## ライセンス
 

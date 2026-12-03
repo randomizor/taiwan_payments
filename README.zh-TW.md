@@ -2,6 +2,8 @@
 
 [English](README.md) | **繁體中文** | [日本語](README.ja.md)
 
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/randomizor)
+
 用 Ruby 在台灣收款並開立電子發票。目前支援綠界（ECPay）金流與電子發票，接下來會加入藍新（NewebPay）金流與 ezPay 電子發票。
 
 ```ruby
@@ -279,6 +281,10 @@ TAIWAN_PAYMENTS_SANDBOX=1 bundle exec rspec --tag sandbox # 同時呼叫綠界�
 ```
 
 請見 [CONTRIBUTING.md](CONTRIBUTING.md)。安全性問題請依 [SECURITY.md](SECURITY.md) 的方式回報。
+
+## 支持這個專案
+
+如果這個 gem 幫你省下了時間，歡迎[請我喝杯咖啡](https://buymeacoffee.com/randomizor)。
 
 ## 授權
 

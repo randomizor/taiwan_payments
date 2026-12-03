@@ -26,6 +26,7 @@ Gem::Specification.new do |spec|
     "changelog_uri" => "#{spec.homepage}/blob/main/CHANGELOG.md",
     "documentation_uri" => "#{spec.homepage}/blob/main/README.md",
     "bug_tracker_uri" => "#{spec.homepage}/issues",
+    "funding_uri" => "https://buymeacoffee.com/randomizor",
     "rubygems_mfa_required" => "true"
   }
 
