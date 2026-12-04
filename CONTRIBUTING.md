@@ -78,7 +78,7 @@ Open an issue first so we can agree on the shape. A provider needs crypto verifi
 For maintainers.
 
 1. Set the version in `lib/taiwan_payments/version.rb`, and give the section in `CHANGELOG.md` its version and date.
-2. Commit, tag and push: `git tag -a v0.2.0 -m "taiwan_payments 0.2.0"`, then `git push origin main v0.2.0`.
+2. Commit, tag and push: `git tag -a v0.3.0 -m "taiwan_payments 0.3.0"`, then `git push origin main v0.3.0`.
 3. The Release workflow builds the gem from the tag and publishes it to RubyGems.org through [trusted publishing](https://guides.rubygems.org/trusted-publishing/). No API key is stored anywhere.
 
 The tag has to match the version in `version.rb`.

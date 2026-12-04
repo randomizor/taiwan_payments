@@ -2,7 +2,7 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-04
 
 ezPay e-invoices, marked experimental until they have been run against ezPay's sandbox.
 
@@ -14,6 +14,7 @@ ezPay e-invoices, marked experimental until they have been run against ezPay's s
 - `TaiwanPayments::Testing` builders for ezPay's answers: `ezpay_invoice_issued_body`, `ezpay_invoice_body`, `ezpay_invoice_error_body`, `ezpay_check_body` and `ezpay_invoice_request`.
 - `taiwan_payments ezpay decrypt`, `invoice` and `find`.
 - A glossary of ezPay's e-invoice fields, and English and Japanese explanations for every error code in its manuals.
+- The guide site covers ezPay in English, Traditional Chinese and Japanese: how its e-invoice API differs from ECPay's, and how to build `PostData_` and verify `CheckCode`, with examples in six languages that reproduce the sample values of ezPay's manual.
 
 ## [0.2.0] - 2026-12-04
 

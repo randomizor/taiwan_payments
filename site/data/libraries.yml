@@ -13,7 +13,7 @@ languages:
         package: {name: RubyGems, url: "https://rubygems.org/gems/taiwan_payments"}
         kind: ours
         covers: [ecpay_payment, ecpay_invoice, newebpay, ezpay]
-        updated: "0.2.0"
+        updated: "0.3.0"
         note:
           en: The gem behind this guide. Every Ruby tab on this site uses it. NewebPay payments are experimental, from version 0.2.0, and ezPay e-invoices from 0.3.0. Neither has been verified against its vendor's sandbox yet.
           zh-TW: 本指南背後的 gem，站上所有 Ruby 範例都使用它。藍新金流自 0.2.0 版起、ezPay 電子發票自 0.3.0 版起提供實驗性支援，兩者都尚未在廠商的測試環境實際驗證。
